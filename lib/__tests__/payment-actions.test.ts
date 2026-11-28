@@ -71,6 +71,8 @@ describe("payment actions (F14)", () => {
     const other = await previewPayment(statementId, "COP", { kind: "other", date: "2026-11-30", amount: "300.000" });
     if (!other.ok) throw new Error(other.error);
     expect(other.preview.candidates.map((item) => [item.label, item.detail])).toEqual([["Compra", "Compra del 20 nov · 1 cuota"], ["Nevera", "Compra del 10 oct · 6 cuotas"]]);
+    // Plan before the payment: two installments billed by the payment date (15 oct and 15 nov), four still to bill.
+    expect(other.preview.candidates.map((item) => item.plan)).toEqual([null, { count: 6, billed: 2, unbilled: 4 }]);
     expect(other.preview.prepayments).toEqual([
       { transactionId: singleId, amount: "50000", assumed: false, remainingInstallments: null, nextInstallment: null },
       { transactionId: purchaseId, amount: "100000", assumed: false, remainingInstallments: 3, nextInstallment: "100000" },

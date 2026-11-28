@@ -2,7 +2,14 @@ import type { Currency } from "@/lib/domain/money";
 import type { AllocationRule, PaymentKind, PrepaymentEffect } from "@/lib/domain/payments";
 
 /** A movement that can receive the prepayment, as shown in the payment form. Amounts are decimal strings. */
-export type PaymentCandidateView = { id: string; label: string; detail: string; pending: string };
+export type PaymentCandidateView = {
+  id: string; label: string; detail: string; pending: string;
+  /**
+   * Installments of the effective plan, billed at the payment date (previous ones included) and still to bill, before
+   * this payment. Null for single-installment charges.
+   */
+  plan: { count: number; billed: number; unbilled: number } | null;
+};
 
 /** A prepayment of the plan and its effect on the movement (R9). */
 export type PaymentPrepaymentView = {

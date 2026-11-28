@@ -12,6 +12,7 @@ import { loadMonthList } from "../month-list";
 import { loadMonthPage } from "../month-page";
 import { loadSettings } from "../settings";
 import { loadStatementDetail } from "../statement-detail";
+import { loadPaymentPage, loadReconcilePage } from "../statement-forms";
 import { loadStatementView } from "../statement-view";
 import { loadSubscriptionList } from "../subscription-list";
 import { loadTransactionDetail } from "../transaction-detail";
@@ -124,6 +125,15 @@ describe.skipIf(!enabled)("page loaders against local Supabase", () => {
       expect(view.payments).toEqual([]);
       expect(view.categories).toBeInstanceOf(Map);
       expect(view.reconciledByCurrency).toEqual({ COP: null, USD: null });
+      const payment = (await loadPaymentPage(client, userId, visa, "2026-11-15", today))!;
+      expect(payment).toMatchObject({ statement: { id: v2 }, closed: true, period: { periodStart: "2026-10-16", dueDate: "2026-12-02" } });
+      expect(payment.visible.map((summary) => summary.currency)).toEqual(["COP"]);
+      expect((await loadPaymentPage(client, userId, visa, "2026-12-15", today))!.closed).toBe(false);
+      expect(await loadPaymentPage(client, userId, visa, "2026-11-16", today)).toBeNull();
+      const reconcile = (await loadReconcilePage(client, userId, master, "2026-11-25", today))!;
+      expect(reconcile.visible.map((summary) => summary.currency)).toEqual(["USD"]);
+      expect(reconcile.closes.map((close) => [close.currency, close.purchases.map((item) => item.id)])).toEqual([["USD", [curso]]]);
+      expect((await loadReconcilePage(client, userId, visa, "2026-12-15", today))!.closes).toEqual([]);
     } finally {
       if (created) sql(`
         begin;

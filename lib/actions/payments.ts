@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { todayInBogota } from "@/lib/domain/dates";
-import { buildPaymentPlan, paymentDateError, paymentPayload, roundUpToUnit, type PrepaymentTargetType } from "@/lib/domain/payments";
+import { buildPaymentPlan, isBilledAt, paymentDateError, paymentPayload, roundUpToUnit, type PrepaymentTargetType } from "@/lib/domain/payments";
 import { formatDateShort } from "@/lib/format";
 import type { PaymentPreview } from "@/lib/payment-types";
 import { loadPaymentContext, type PaymentContext } from "@/lib/queries/payments";
@@ -64,6 +64,13 @@ export async function previewPayment(statementId: unknown, currency: unknown, in
     totalAmount = null;
   }
   const today = todayInBogota();
+  const targets = new Map(context.targets.map((target) => [target.id, target]));
+  const planOf = (id: string) => {
+    const rows = targets.get(id)?.rows ?? [];
+    if (!rows.length) return null;
+    const billed = rows.filter((row) => isBilledAt(row, data.date)).length;
+    return { count: rows.length, billed, unbilled: rows.length - billed };
+  };
   const position = new Map(result.prepayments.map((prepayment, index) => [prepayment.transactionId, index]));
   const order = (id: string) => position.get(id) ?? result.prepayments.length;
   return { ok: true, preview: {
@@ -73,7 +80,7 @@ export async function previewPayment(statementId: unknown, currency: unknown, in
     // The proposal's order first (the bank's order), then the rest by date.
     candidates: [...result.candidates].sort((a, b) => order(a.id) - order(b.id) || a.date.localeCompare(b.date)).map((candidate) => {
       const label = context.labels.get(candidate.id)!;
-      return { id: candidate.id, label: label.merchant || typeLabels[label.type], pending: candidate.pending.toFixed(),
+      return { id: candidate.id, label: label.merchant || typeLabels[label.type], pending: candidate.pending.toFixed(), plan: planOf(candidate.id),
         detail: `${typeLabels[label.type]} del ${formatDateShort(label.date, today)} · ${label.installmentsCount > 1 ? `${label.installmentsCount} cuotas` : "1 cuota"}` };
     }),
     prepayments: result.prepayments.map((prepayment) => ({
