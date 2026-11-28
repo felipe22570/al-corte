@@ -138,7 +138,7 @@ describe("buildMonths", () => {
     expect(months[0]).toMatchObject({ month: "2026-11", kind: "current", status: null });
   });
 
-  it("prioritizes overdue and keeps future estimates and paid historical months", () => {
+  it("prioritizes overdue, keeps paid historical months and leaves a real statement not yet cut open (D65)", () => {
     const months = buildMonths([
       { ...statement, dueDate: "2026-10-05", cutoffDate: "2026-09-30" },
       { ...statement, dueDate: "2026-10-06", cutoffDate: "2026-09-30", paidAt: "2026-10-01" },
@@ -146,11 +146,11 @@ describe("buildMonths", () => {
       { ...statement, dueDate: "2026-09-05", cutoffDate: "2026-08-31", paidAt: "2026-09-01" },
     ], "2026-11-13");
     expect(months.map(({ month, status }) => [month, status])).toEqual([
-      ["2026-09", "paid"], ["2026-10", "overdue"], ["2026-11", null], ["2026-12", "estimated"],
+      ["2026-09", "paid"], ["2026-10", "overdue"], ["2026-11", null], ["2026-12", "open"],
     ]);
   });
 
-  it("keeps unconverted charges distinct from known COP and marks projections pending", () => {
+  it("keeps unconverted charges distinct from known COP and marks a month with only virtual statements estimated (D65)", () => {
     const [month] = buildMonths([{
       ...statement,
       origin: "virtual",
@@ -160,7 +160,7 @@ describe("buildMonths", () => {
     }], "2026-11-13");
     expect(month).toBeDefined();
     if (!month) throw new Error("Falta el mes actual");
-    expect(month).toMatchObject({ complete: false, status: "pending" });
+    expect(month).toMatchObject({ complete: false, status: "estimated" });
     expect(month.total.isZero()).toBe(true);
     expect(month.unconvertedCharges[0]?.amountUsd.toString()).toBe("15.99");
   });
@@ -223,6 +223,55 @@ describe("buildMonths", () => {
       if (!month) throw new Error("Falta el mes");
       expect(cardCompositionPercentages(month)).toBeNull();
     }
+  });
+});
+
+describe("estado de los meses (D65)", () => {
+  // Cards with cutoff on the 15th and payment on the 2nd, on 22 November 2026.
+  const today = "2026-11-22";
+  const real = (cardId: string, cutoffDate: string, dueDate: string, extra: Partial<MonthStatement> = {}): MonthStatement => ({
+    id: `${cardId}-${cutoffDate}`, cardId, origin: "real", cutoffDate, dueDate, paidAt: null,
+    recordedTotal: new Decimal(100), projectedTotal: new Decimal(0), unconvertedCharges: [], ...extra,
+  });
+  const virtual = (cardId: string, cutoffDate: string, dueDate: string): MonthStatement => ({ ...real(cardId, cutoffDate, dueDate), id: undefined, origin: "virtual", recordedTotal: new Decimal(0), projectedTotal: new Decimal(80) });
+  const status = (statements: MonthStatement[], month: string) => buildMonths(statements, today).find((item) => item.month === month)?.status;
+
+  it("reads each month from its statements: December to pay, January open, February estimated", () => {
+    const months = buildMonths([
+      real("visa", "2026-10-15", "2026-11-02", { paidAt: "2026-11-01" }),
+      real("visa", "2026-11-15", "2026-12-02"),
+      real("visa", "2026-12-15", "2027-01-02"),
+      virtual("visa", "2027-01-15", "2027-02-02"),
+    ], today);
+    expect(months.map(({ month, kind, status }) => [month, kind, status])).toEqual([
+      ["2026-11", "current", "paid"], ["2026-12", "future", "pending"], ["2027-01", "future", "open"], ["2027-02", "future", "estimated"],
+    ]);
+    const [november, december, january] = months;
+    expect(monthComparison(december, november)).toMatchObject({ kind: "comparable", diff: new Decimal(0) });
+    expect(monthComparison(january, december).kind).toBe("unavailable");
+  });
+
+  it("puts to pay before open, and open before estimated, within one month", () => {
+    expect(status([real("visa", "2026-11-15", "2026-12-02"), real("master", "2026-11-25", "2026-12-10")], "2026-12")).toBe("pending");
+    expect(status([real("visa", "2026-12-15", "2027-01-02"), virtual("master", "2026-12-25", "2027-01-10")], "2027-01")).toBe("open");
+    // A statement not yet cut stays open even when it is marked paid.
+    expect(status([real("visa", "2026-12-15", "2027-01-02", { paidAt: "2026-11-20" })], "2027-01")).toBe("open");
+  });
+
+  it("puts overdue first and pays a month only when every statement is real, cut and marked", () => {
+    expect(status([real("visa", "2026-10-15", "2026-11-02"), real("master", "2026-11-15", "2026-11-30", { paidAt: "x" })], "2026-11")).toBe("overdue");
+    expect(status([real("visa", "2026-11-15", "2026-12-02", { paidAt: "x" }), real("master", "2026-11-18", "2026-12-05", { paidAt: "x" })], "2026-12")).toBe("paid");
+    expect(status([real("visa", "2026-11-15", "2026-12-02", { paidAt: "x" }), virtual("master", "2026-11-25", "2026-12-10")], "2026-12")).toBe("estimated");
+  });
+
+  it("keeps the current month without statements and does not compare a later month with projections", () => {
+    expect(buildMonths([], today)[0]).toMatchObject({ month: "2026-11", kind: "current", status: null });
+    const months = buildMonths([
+      real("visa", "2026-10-15", "2026-11-02", { paidAt: "x" }),
+      real("visa", "2026-11-15", "2026-12-02", { projectedTotal: new Decimal(20) }),
+    ], today);
+    expect(months[1]?.status).toBe("pending");
+    expect(monthComparison(months[1], months[0]).kind).toBe("unavailable");
   });
 });
 

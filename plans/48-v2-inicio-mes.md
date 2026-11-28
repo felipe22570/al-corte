@@ -1,8 +1,8 @@
 # Paso 48 — Navegación, Inicio y Mes
 
 - **Hito PRD:** H13 (parte 3 de 11)
-- **Estado:** ⬜ Pendiente
-- **Inicio:**
+- **Estado:** 🟡 En progreso
+- **Inicio:** 2026-11-27
 - **Fin:**
 - **Commit:**
 - **Depende de:** 47
@@ -84,4 +84,10 @@ pnpm build && pnpm start
 
 ## Notas de progreso
 
-<!-- Fecha — nota -->
+- 2026-11-27 — Plan aprobado con las recomendaciones: la interfaz actual conserva "Pendiente" (D62) y solo gana "Abierto", que el estado nuevo necesita; los enlaces a tarjeta, extracto, registrar pago y conciliar apuntan a sus rutas definitivas de v2 y muestran el "no encontrado" de v2 hasta los pasos 49 y 50.
+- 2026-11-27 — D65 en `lib/domain/months.ts`, con las pruebas escritas antes: `monthStatus` calcula el estado de un mes a partir de sus extractos con la prioridad Vencido, Por pagar (`pending`), Abierto (`open`), Estimado y Pagado, sin importar si el mes es pasado o futuro. Un extracto real sin cortar sigue Abierto aunque esté marcado. `monthComparison` ya no excluye meses futuros: exige extractos reales, cortados y sin proyección. Se ajustaron dos pruebas que esperaban la regla anterior (mes futuro siempre Estimado y mes con solo virtuales Pendiente). Dominio al 100 %.
+- 2026-11-27 — Efecto en la interfaz actual, comprobado comparando el HTML antes y después: diciembre pasa de "Estimado" a "Pendiente" y muestra su comparación con noviembre; enero y febrero (con extractos reales sin cortar) pasan a "Abierto". Ningún otro cambio en las 37 rutas. Solo cambió `lib/month-status.ts` (etiqueta `open`), ningún componente de la interfaz actual.
+- 2026-11-27 — Pantallas: `/v2` (`components/v2/home/home-view.tsx`), `/v2/meses` y `/v2/meses/[mes]` (`components/v2/months/`), sobre los cargadores `home`, `month-list` y `month-page` del paso 46. La lógica de presentación (estados, fechas, columnas, conceptos y categorías) vive en `components/v2/months/month-model.ts`, con pruebas. "Marcar pagado" y "Deshacer pagado" van en el menú "···" de cada extracto cortado, por moneda, con la fecha de pago en un diálogo y las acciones de siempre (D26). Se agregaron `AmountPair` (pesos y dólares; si solo hay dólares, van primero) y `formatDateLong` ("Viernes 27 de noviembre").
+- 2026-11-27 — Decisiones de forma: Inicio muestra ocho columnas alrededor del mes del próximo pago (dos antes) y la tabla compacta con ese mes, los dos siguientes y el anterior. Sin pago próximo, el bloque principal muestra el mes actual con su estado ("Sin extractos" si no tiene). En Meses, los próximos se muestran de cinco en cinco con "Ver N meses más". En Mes, la deuda total y "Pendiente de confirmar pago" solo aparecen con extractos cortados, porque en un mes abierto repiten "Registrado". En un mes estimado los conceptos van dentro del bloque principal, con pesos y dólares en la misma línea, como en `mes-futuro.html`, y no hay paneles de conceptos ni categorías. La barra de conceptos no se dibuja si hay un concepto negativo (devoluciones), con la misma regla de R7 que la barra por tarjeta. "Sin categoría" cuenta los cargos en pesos sin categoría. Los alertas de conciliación del mes se conservan como alertas neutras con "Conciliar".
+- 2026-11-27 — Comprobado en el navegador con datos ficticios: Inicio, Meses y los tres tipos de Mes a 1440 px en oscuro, y a 360 px sin scroll horizontal (las tablas tienen su propio scroll).
+- 2026-11-27 — Verificación: `pnpm typecheck`, `pnpm lint`, `pnpm test` (929 pruebas), `pnpm test:coverage` (dominio al 100 %), integración local (83) y `pnpm build` en verde.

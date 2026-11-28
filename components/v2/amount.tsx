@@ -49,12 +49,20 @@ const secondSizes: Record<AmountSize, string> = {
  * `text-2` and, for dollars, an optional COP reference with "≈". A zero second currency is not shown.
  */
 export function Amount({ value, currency, second, equivalent, size = "body", stacked = false, className }: Money & {
-  second?: Money | null; equivalent?: Value | null; size?: AmountSize; stacked?: boolean; className?: string;
+  second?: Money | null; equivalent?: Value | null; size?: AmountSize;
+  /** One currency per line, aligned to the end (lists) or to the start (summary figures). */
+  stacked?: boolean | "start"; className?: string;
 }) {
   const showSecond = second && !isZero(second.value);
-  return <span className={cx("ui:inline-flex ui:min-w-0 ui:tabular-nums", stacked ? "ui:flex-col ui:items-end" : "ui:flex-wrap ui:items-baseline ui:gap-x-3 ui:gap-y-1", className)}>
+  return <span className={cx("ui:inline-flex ui:min-w-0 ui:tabular-nums", stacked === "start" ? "ui:flex-col ui:items-start" : stacked ? "ui:flex-col ui:items-end" : "ui:flex-wrap ui:items-baseline ui:gap-x-3 ui:gap-y-1", className)}>
     <span className={cx(size === "body" ? "" : "ui:font-display", mainSizes[size])}>{formatMoney(value, currency)}</span>
     {showSecond && <span className={cx(size === "body" ? "" : "ui:font-display", "ui:text-text-2", secondSizes[size])}>y {formatMoney(second.value, second.currency)}</span>}
     {equivalent !== undefined && equivalent !== null && <span className="ui:text-support ui:text-text-3">≈ {formatMoney(equivalent, "COP")}</span>}
   </span>;
+}
+
+/** Pesos and dollars of one figure (D33): pesos lead, dollars follow, and an amount only in dollars leads with dollars. */
+export function AmountPair({ cop, usd, size = "body", stacked = false, className }: { cop: Value; usd: Value; size?: AmountSize; stacked?: boolean | "start"; className?: string }) {
+  const pair = currencyPair(cop, usd);
+  return <Amount {...pair.main} second={pair.second} size={size} stacked={stacked} className={className} />;
 }

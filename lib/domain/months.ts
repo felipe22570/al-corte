@@ -395,10 +395,29 @@ export function projectStatements(input: ProjectionInput): { statements: Project
   return { statements: result, hasLaterCommitments };
 }
 
+export type MonthStatus = "overdue" | "pending" | "open" | "estimated" | "paid";
+
+/** D65: state of a month from its statements, by priority. Projected charges in a real statement do not change it. */
+export function monthStatus(statements: Array<Pick<MonthStatement, "origin" | "cutoffDate" | "dueDate" | "paidAt">>, today: IsoDate): MonthStatus | null {
+  if (!statements.length) return null;
+  const real = statements.filter((statement) => statement.origin === "real");
+  const cut = (statement: Pick<MonthStatement, "cutoffDate">) => compareIsoDates(statement.cutoffDate, today) < 0;
+  if (real.some((statement) => !statement.paidAt && compareIsoDates(statement.dueDate, today) < 0)) return "overdue";
+  if (real.some((statement) => !statement.paidAt && cut(statement))) return "pending";
+  if (real.some((statement) => !cut(statement))) return "open";
+  if (real.length < statements.length) return "estimated";
+  return "paid";
+}
+
 export type PaymentMonthSummary = {
   month: string;
   kind: "past" | "current" | "future";
-  status: "overdue" | "pending" | "paid" | "estimated" | null;
+  /**
+   * D65: read from the month's statements, whatever the month: overdue (real, unpaid, due before today), pending ("Por
+   * pagar": real, cut and unpaid), open (real, not cut yet), estimated (virtual), paid (all real, cut and marked). Null only
+   * for the current month without statements ("Sin extractos").
+   */
+  status: MonthStatus | null;
   statements: MonthStatement[];
   /** Pesos to pay in the month (D33); dollars go apart in `totalUsd`. */
   total: Decimal;
@@ -477,8 +496,6 @@ export function buildMonths(statements: MonthStatement[], today: IsoDate): Payme
     let usdEquivalentCop = new Decimal(0);
     const debt = { COP: new Decimal(0), USD: new Decimal(0) };
     let hasDebt = false;
-    let hasOverdue = false;
-    let hasUnpaid = false;
     let hasProjection = false;
     const unconvertedCharges: UnconvertedCharge[] = [];
     const cards = new Map<string, MonthCardSummary>();
@@ -501,10 +518,6 @@ export function buildMonths(statements: MonthStatement[], today: IsoDate): Payme
         else openRecorded = openRecorded.plus(statement.recordedTotal);
         if (!currencyPaidAt(statement, "COP")) pendingConfirmation = pendingConfirmation.plus(statement.recordedTotal);
         if (!currencyPaidAt(statement, "USD")) pendingConfirmationUsd = pendingConfirmationUsd.plus(statement.recordedUsd ?? 0);
-        if (!statement.paidAt) {
-          hasUnpaid = true;
-          if (compareIsoDates(statement.dueDate, today) < 0) hasOverdue = true;
-        }
         if (statement.debt) {
           hasDebt = true;
           debt.COP = debt.COP.plus(statement.debt.COP);
@@ -517,12 +530,8 @@ export function buildMonths(statements: MonthStatement[], today: IsoDate): Payme
         || statement.charges?.some((charge) => charge.origin === "projected")) hasProjection = true;
     }
 
-    const status = kind === "future" ? "estimated"
-      : hasOverdue ? "overdue"
-        : hasUnpaid || hasProjection ? "pending"
-          : group.length > 0 ? "paid" : null;
     return {
-      month, kind, status, statements: group,
+      month, kind, status: monthStatus(group, today), statements: group,
       total: billed.plus(openRecorded).plus(projected),
       billed, openRecorded, projected, pendingConfirmation, totalUsd, projectedUsd, pendingConfirmationUsd, usdEquivalentCop, debt: hasDebt ? debt : null,
       complete: unconvertedCharges.length === 0, unconvertedCharges,
@@ -576,8 +585,12 @@ export function overdueStatements(statements: MonthStatement[], today: IsoDate) 
   return { months, total, totalUsd };
 }
 
+/**
+ * D29, D65: compares two consecutive payment months only when both have statements, all real and cut, without projections,
+ * also after the current month.
+ */
 export function monthComparison(current: PaymentMonthSummary | undefined, previous: PaymentMonthSummary | undefined) {
-  if (!current || !previous || current.kind === "future" || previous.kind === "future"
+  if (!current || !previous
     || current.statements.length === 0 || previous.statements.length === 0
     || current.hasOpenStatements || previous.hasOpenStatements || current.hasProjection || previous.hasProjection
     || monthKey(addMonths(`${current.month}-01`, -1)) !== previous.month) {

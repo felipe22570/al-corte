@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { formatCop, formatCopCompact, formatDateShort, formatDateWithWeekday, formatMoney, formatMonth, formatPercent, formatRate, formatSignedMoney, formatSpendingComparison, formatUsd } from "@/lib/format";
+import { formatCop, formatCopCompact, formatDateLong, formatDateShort, formatDateWithWeekday, formatMoney, formatMonth, formatPercent, formatRate, formatSignedMoney, formatSpendingComparison, formatUsd } from "@/lib/format";
 
 it("formatea dinero sin perder precisión", () => {
   expect(formatCop("1284500")).toBe("$1.284.500");
@@ -57,4 +57,10 @@ it("formatea fechas y porcentajes", () => {
   expect(formatPercent("0")).toBe("0%");
   expect(formatPercent("1")).toBe("100%");
   expect(formatRate("0.2845")).toBe("28,45% E.A.");
+});
+
+it("writes long dates with the weekday and the year only when it is not the current one", () => {
+  expect(formatDateLong("2026-11-22", "2026-11-22")).toBe("Domingo 22 de noviembre");
+  expect(formatDateLong("2027-01-06", "2026-11-22")).toBe("Miércoles 6 de enero de 2027");
+  expect(formatDateLong("2026-12-05", "2026-11-22")).toBe("Sábado 5 de diciembre");
 });

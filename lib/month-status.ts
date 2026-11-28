@@ -1,11 +1,16 @@
+import type { MonthStatus } from "@/lib/domain/months";
 import type { StatusTone } from "@/lib/ui-status";
 
 type Label = { text: string; tone: StatusTone };
 
-/** Month states from R7, always with text; color is never the only signal. */
-export const monthStatusLabels: Record<"overdue" | "pending" | "paid" | "estimated", Label> = {
+/**
+ * Month states from R7 and D65, always with text; color is never the only signal. The current interface keeps its
+ * "Pendiente" (D62); the new one says "Por pagar".
+ */
+export const monthStatusLabels: Record<MonthStatus, Label> = {
   overdue: { text: "Vencido", tone: "danger" },
   pending: { text: "Pendiente", tone: "neutral" },
+  open: { text: "Abierto", tone: "neutral" },
   paid: { text: "Pagado", tone: "ok" },
   estimated: { text: "Estimado", tone: "neutral" },
 };

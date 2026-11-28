@@ -41,6 +41,13 @@ export function formatDateWithWeekday(date: IsoDate, today: IsoDate) {
   const weekday = (y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) + offsets[month - 1]! + day) % 7;
   return `${weekdays[weekday]} ${formatDateShort(date, today)}`;
 }
+/** "Domingo 22 de noviembre", with the year when it is not the current one. */
+export function formatDateLong(date: IsoDate, today: IsoDate) {
+  const { year, month, day } = parseIsoDate(date);
+  const weekday = formatDateWithWeekday(date, date).split(" ")[0]!;
+  const names: Record<string, string> = { dom: "Domingo", lun: "Lunes", mar: "Martes", "mié": "Miércoles", jue: "Jueves", vie: "Viernes", "sáb": "Sábado" };
+  return `${names[weekday]} ${day} de ${monthNames[month - 1]!.toLocaleLowerCase("es-CO")}${year === parseIsoDate(today).year ? "" : ` de ${year}`}`;
+}
 export function formatDateInput(date: string) {
   if (!isValidIsoDate(date)) return date;
   const [year, month, day] = date.split("-");

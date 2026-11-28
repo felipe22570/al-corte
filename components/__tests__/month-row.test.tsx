@@ -31,6 +31,13 @@ describe("MonthRow", () => {
     expect(html).not.toContain("h-2 overflow-hidden");
   });
 
+  it("shows the D65 state of a later month: Abierto while its statement is not cut, Pendiente once cut", () => {
+    const open = buildMonths([real({ cutoffDate: "2026-12-10", dueDate: "2026-12-20" })], "2026-11-15").find((item) => item.month === "2026-12")!;
+    expect(renderToStaticMarkup(<MonthRow month={open} cards={[visa]} subscriptionNames={{}} today="2026-11-15" />)).toContain("Abierto");
+    const cut = buildMonths([real({ cutoffDate: "2026-11-25", dueDate: "2026-12-05" })], "2026-11-27").find((item) => item.month === "2026-12")!;
+    expect(renderToStaticMarkup(<MonthRow month={cut} cards={[visa]} subscriptionNames={{}} today="2026-11-27" />)).toContain("Pendiente");
+  });
+
   it("labels a complete future month as an estimated total", () => {
     const summaries = buildMonths([real({ cutoffDate: "2026-12-10", dueDate: "2026-12-20" })], "2026-11-15");
     const html = renderToStaticMarkup(<MonthRow month={summaries.find((item) => item.month === "2026-12")!} cards={[visa]} subscriptionNames={{}} today="2026-11-15" />);
