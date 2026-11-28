@@ -1,10 +1,10 @@
 # Paso 51 — Movimientos, detalle y Nuevo gasto
 
 - **Hito PRD:** H13 (parte 6 de 11)
-- **Estado:** 🟡 En progreso
+- **Estado:** ✅ Terminado y verificado
 - **Inicio:** 2026-11-28
-- **Fin:**
-- **Commit:**
+- **Fin:** 2026-11-28
+- **Commit:** b8940e3
 - **Depende de:** 48
 - **Decisiones aplicables (decididas, ver README):** D6, D31, D40, D53, D54, D66
 
