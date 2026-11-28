@@ -4,7 +4,7 @@
 - **Estado:** ✅ Terminado y verificado
 - **Inicio:** 2026-11-28
 - **Fin:** 2026-11-28
-- **Commit:**
+- **Commit:** 58e398d
 - **Depende de:** 48
 - **Decisiones aplicables (decididas, ver README):** D31, D32, D33, D52, D61, D65, D66
 

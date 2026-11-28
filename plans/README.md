@@ -76,7 +76,7 @@ Prompt sugerido para el agente al iniciar un paso:
 | 46 | [Preparación: datos compartidos y rutas neutrales](46-v2-preparacion.md) | H13 | ✅ | c802f2c |
 | 47 | [Base de v2: estilos, componentes y galería](47-v2-base.md) | H13 | ✅ | 41f66eb |
 | 48 | [Navegación, Inicio y Mes](48-v2-inicio-mes.md) | H13 | ✅ | e16c2f5 |
-| 49 | [Tarjetas, Tarjeta y Extracto](49-v2-tarjetas-extracto.md) | H13 | 🟡 | |
+| 49 | [Tarjetas, Tarjeta y Extracto](49-v2-tarjetas-extracto.md) | H13 | ✅ | 58e398d |
 | 50 | [Registrar pago y Conciliar](50-v2-pago-conciliar.md) | H13 | ⬜ | |
 | 51 | [Movimientos, detalle y Nuevo gasto](51-v2-movimientos.md) | H13 | ⬜ | |
 | 52 | [Por confirmar](52-v2-por-confirmar.md) | H13 | ⬜ | |
