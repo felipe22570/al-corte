@@ -1,10 +1,10 @@
 # Paso 53 — Suscripciones, Ajustes, Importar e inicio de sesión
 
 - **Hito PRD:** H13 (parte 8 de 11)
-- **Estado:** 🟡 En progreso
+- **Estado:** ✅ Terminado y verificado
 - **Inicio:** 2026-11-28
-- **Fin:**
-- **Commit:**
+- **Fin:** 2026-11-28
+- **Commit:** 212b583
 - **Depende de:** 51
 - **Decisiones aplicables (decididas, ver README):** D35, D55, D61, D66
 
