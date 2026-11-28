@@ -78,7 +78,7 @@ Prompt sugerido para el agente al iniciar un paso:
 | 48 | [Navegación, Inicio y Mes](48-v2-inicio-mes.md) | H13 | ✅ | e16c2f5 |
 | 49 | [Tarjetas, Tarjeta y Extracto](49-v2-tarjetas-extracto.md) | H13 | ✅ | 58e398d |
 | 50 | [Registrar pago y Conciliar](50-v2-pago-conciliar.md) | H13 | ✅ | 771be51 |
-| 51 | [Movimientos, detalle y Nuevo gasto](51-v2-movimientos.md) | H13 | ⬜ | |
+| 51 | [Movimientos, detalle y Nuevo gasto](51-v2-movimientos.md) | H13 | 🟡 | |
 | 52 | [Por confirmar](52-v2-por-confirmar.md) | H13 | ⬜ | |
 | 53 | [Suscripciones, Ajustes, Importar e inicio de sesión](53-v2-suscripciones-ajustes.md) | H13 | ⬜ | |
 | 54 | [Celular, modo claro y estados](54-v2-celular-claro.md) | H13 | ⬜ | |
@@ -334,3 +334,4 @@ Anota aquí cada decisión tomada durante la implementación (fecha, paso, decis
 | 2026-11-27 | 48 | Plan del paso 48 aprobado con las recomendaciones: la interfaz actual conserva "Pendiente" (D62) y solo agrega "Abierto" para D65; los enlaces de v2 a tarjeta, extracto, registrar pago y conciliar apuntan a sus rutas definitivas aunque esas pantallas lleguen en los pasos 49 y 50. | Respuesta del dueño al plan del paso. |
 | 2026-11-28 | 49 | Plan del paso 49 aprobado: "Cuotas en curso" incluye los avances a cuotas y "Ver los N" movimientos del extracto despliega la lista en la misma pantalla. | Respuesta del dueño al plan del paso. |
 | 2026-11-28 | 50 | Plan del paso 50 aprobado: la vista previa del pago agrega cuotas del plan, facturadas y por facturar de cada compra; Conciliar compara intereses corrientes, deja la mora sin resultado hasta escribirla y muestra el mínimo y la deuda de Al Corte ajustados; el saldo por compra muestra la diferencia; "Guardar conciliación" guarda cada moneda en orden y reporta la que falle. | Respuesta del dueño al plan del paso. |
+| 2026-11-28 | 51 | Plan del paso 51 aprobado: formulario de v2 con los helpers de `lib/`; lista con "Cuota k de N" o "N cuotas" y totales por moneda; cuotas previas agrupadas y "Ver las N restantes" en el detalle; historial con el efecto del abono; Nuevo gasto vuelve a Inicio con "Gasto guardado"; borradores en el paso 52. | Respuesta del dueño al plan del paso. |

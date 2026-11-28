@@ -15,6 +15,7 @@ import { cardsInMonths, cutoffMonthName, homeMonthColumns, homeMonthRows, monthC
 import { MonthsTable } from "../months/months-table";
 import { HeroPanel, Panel } from "../panel";
 import { PageHeader } from "../page-header";
+import { SavedToast } from "./saved-toast";
 import { Row, RowList } from "../row";
 import { StackedBar } from "../stacked-bar";
 import { UtilizationBar } from "../utilization-bar";
@@ -105,7 +106,7 @@ function attentionRow(item: AttentionItem, cards: Map<string, CardIdentity>) {
 }
 
 /** Inicio of the new interface (plan 48): next payment, cards with "Cupo usado", "Para atender" and payment months. */
-export function HomeView({ home, today }: { home: Home; today: IsoDate }) {
+export function HomeView({ home, today, saved = false }: { home: Home; today: IsoDate; /** Back from Nuevo gasto (plan 51). */ saved?: boolean }) {
   const identities: CardIdentity[] = home.cards.map((card) => ({ id: card.id, name: card.name, last4: card.last4, color: card.color, archived: card.archived }));
   const byId = new Map(identities.map((card) => [card.id, card]));
   const months = orderedMonths(home.overview);
@@ -124,6 +125,7 @@ export function HomeView({ home, today }: { home: Home; today: IsoDate }) {
     </>;
   }
   return <>
+    {saved && <SavedToast text="Gasto guardado" />}
     <PageHeader eyebrow={formatDateLong(today, today)} title="Inicio" />
     <NextPayment home={home} cards={byId} today={today} />
     {incomplete && <Alert tone="warning" title="Falta la TRM" action={<Link href={v2Routes.month(home.overview.current.month)}>Ver detalle</Link>}>Cobros en dólares sin equivalente en pesos</Alert>}

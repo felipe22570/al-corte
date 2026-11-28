@@ -1,8 +1,8 @@
 # Paso 51 — Movimientos, detalle y Nuevo gasto
 
 - **Hito PRD:** H13 (parte 6 de 11)
-- **Estado:** ⬜ Pendiente
-- **Inicio:**
+- **Estado:** 🟡 En progreso
+- **Inicio:** 2026-11-28
 - **Fin:**
 - **Commit:**
 - **Depende de:** 48
@@ -39,7 +39,9 @@ Los HTML de `docs/mockups/v2/` no se corrigen. Esta lista manda sobre ellos: lo 
 | Mockup | Qué cambia al implementar |
 | --- | --- |
 | `nuevo-gasto.html`, `nuevo-gasto-movil.html` | Sin "Cupo después": la vista previa no lo calcula. El tipo no queda solo en "Más opciones": "Compra · Avance" va a la vista. |
-| `movimiento.html`, `movimiento-historial.html` | La tabla de cuotas incluye interés, total y saldo cuando la tarjeta cobra interés en cada cuota, y el equivalente en pesos en compras en dólares (`components/amortization-table.tsx`). Las cuotas previas dicen "Pagada antes de Al Corte" sin extracto (el ejemplo les pone "Julio y agosto"). En el costo de diferir, "Hasta hoy" pasa a "Hasta el último corte" (`components/deferral-cost.tsx`). |
+| `movimiento.html`, `movimiento-historial.html` | La tabla de cuotas incluye interés, total y saldo cuando la tarjeta cobra interés en cada cuota, y el equivalente en pesos en compras en dólares (`components/amortization-table.tsx`). Las cuotas previas dicen "Pagada antes de Al Corte" sin extracto (el ejemplo les pone "Julio y agosto"). En el costo de diferir, "Hasta hoy" pasa a "Hasta el último corte" (`components/deferral-cost.tsx`). En "Historial", el abono dice "reduce el plazo" o "reduce la cuota" en lugar de "de 12 a 11 cuotas", porque ese dato no se guarda. |
+| `movimientos.html` | Sin la etiqueta "$75.700 al mes" en la fila (el mockup la pone en una sola compra sin un criterio claro). La columna de tipo dice "Cuota k de N" cuando ya se facturó alguna cuota y "N cuotas" si no. |
+| `movimientos-movil.html` | Tarjeta, categoría y tipo se conservan en celular, detrás de "Filtros", para no perder los filtros que hoy existen. |
 
 ### Sin dibujar
 
@@ -71,4 +73,9 @@ pnpm build && pnpm start
 
 ## Notas de progreso
 
-<!-- Fecha — nota -->
+- 2026-11-28 — Plan aprobado con las siete recomendaciones: la orquestación del formulario se reescribe en v2 con los helpers de `lib/` (la copia sale en el paso 56); la lista muestra "Cuota k de N" cuando ya se facturó alguna cuota y "N cuotas" si no, sin la etiqueta "al mes"; totales por día y al pie en pesos y dólares por separado, con pagos y devoluciones restando, y "Ver más" de 100 en 100; las cuotas previas se agrupan en una fila y se muestran hasta la abierta más tres, con "Ver las N restantes"; el historial dice "reduce el plazo" o "reduce la cuota"; un gasto nuevo vuelve a Inicio con "Gasto guardado" y una edición al detalle; confirmar borradores queda para el paso 52.
+- 2026-11-28 — Datos: nuevo `lib/queries/movement-view.ts` (solo v2) con `loadMovementList` (historial por mes de compra más la posición de cada plan de cuotas) y `loadMovementView` (detalle más el estado de cada cuota según su extracto, la comisión del avance y el nombre de la suscripción). El historial lee además `subscription_id` y la edición en modo "solo datos" devuelve los valores bloqueados (valor, tarjeta, fecha y cuotas); la interfaz actual los ignora. Probado con funciones puras y contra la base local.
+- 2026-11-28 — Pantallas en `components/v2/movements/`: lista con flechas de mes de compra, filtros en una fila (los selectores se aplican al cambiar y la búsqueda con Enter) y tabla por día con totales en pesos y dólares por separado; detalle con resumen y avance del plan, cuotas (previas agrupadas, "Ver las N restantes"), costo de diferir, historial con "Deshacer" en el último cambio de cuotas, datos y "Eliminar movimiento" con diálogo; diálogo "Cambiar cuotas" con cuota, "Antes", "Termina" e intereses frente a los de hoy; formulario de gasto con "Compra · Avance", valor con COP/USD, sugerencia por comercio con "Quitar", borrador de la pestaña, compra en curso y "Así queda"; edición de solo datos con el panel "No se pueden cambiar". Un gasto nuevo vuelve a Inicio con el aviso "Gasto guardado". La lógica del formulario se reescribió en `expense-form.tsx` con los helpers de `lib/`; la copia de la interfaz actual sale en el paso 56.
+- 2026-11-28 — Decisiones de forma: en celular el formulario usa filas (etiqueta a la izquierda, control a la derecha) y una barra fija sobre la navegación con la cuota, los intereses estimados y "Guardar"; la fecha va después de las cuotas, como en `nuevo-gasto-movil.html`. Las tablas de cuotas con interés o en dólares ocupan todo el ancho, y en celular se pliegan a N.º, Extracto con su estado debajo y Valor. Una nota vacía no se muestra en "Datos" (regla 7). "Sin intereses" y "Ya pagué cuotas" quedan sobre "Más opciones" también en celular.
+- 2026-11-28 — Comprobado en el navegador con datos ficticios a 1440 px en oscuro y a 360 px sin scroll horizontal: lista, detalle de compra en pesos y en dólares, avance y pago, sugerencia por comercio, avance y dólares en el formulario, guardar con el aviso en Inicio, editar, cambiar cuotas, deshacer, eliminar y edición de solo datos. Después borré el gasto de prueba y los cinco extractos vacíos que había creado su plan, y la base local quedó como estaba.
+- 2026-11-28 — Verificación: `pnpm typecheck`, `pnpm lint`, `pnpm test` (971 pruebas), `pnpm test:coverage` (dominio al 100 %), integración local (260 en `lib/`), `pnpm build` y `pnpm start` en verde. Sin cambios en `app/(app)`, `app/(auth)`, `components/` fuera de v2, `app/globals.css` ni `DESIGN.md`.

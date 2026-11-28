@@ -26,7 +26,7 @@ export async function loadHistory(supabase: ServerClient, userId: string, filter
     fetchAllPages((from, to) => supabase.from("cards").select("id,name,last4,color").eq("user_id", userId).order("name").order("id").range(from, to)),
     fetchAllPages((from, to) => supabase.from("categories").select("id,name,icon").eq("user_id", userId).order("name").order("id").range(from, to)),
     fetchAllPages((from, to) => {
-      let query = supabase.from("transactions").select("id,date,merchant,note,type,amount::text,amount_cop::text,currency,card_id,category_id,installments_count").eq("user_id", userId).gte("date", first).lte("date", last);
+      let query = supabase.from("transactions").select("id,date,merchant,note,type,amount::text,amount_cop::text,currency,card_id,category_id,installments_count,subscription_id").eq("user_id", userId).gte("date", first).lte("date", last);
       if (filters.tarjeta) query = query.eq("card_id", filters.tarjeta);
       if (filters.categoria) query = query.eq("category_id", filters.categoria);
       return query.order("date", { ascending: false }).order("created_at", { ascending: false }).order("id", { ascending: false }).range(from, to);

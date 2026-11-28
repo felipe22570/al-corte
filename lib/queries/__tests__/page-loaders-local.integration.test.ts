@@ -12,6 +12,7 @@ import { loadMonthList } from "../month-list";
 import { loadMonthPage } from "../month-page";
 import { loadSettings } from "../settings";
 import { loadStatementDetail } from "../statement-detail";
+import { loadMovementList, loadMovementView } from "../movement-view";
 import { loadPaymentPage, loadReconcilePage } from "../statement-forms";
 import { loadStatementView } from "../statement-view";
 import { loadSubscriptionList } from "../subscription-list";
@@ -134,6 +135,23 @@ describe.skipIf(!enabled)("page loaders against local Supabase", () => {
       expect(reconcile.visible.map((summary) => summary.currency)).toEqual(["USD"]);
       expect(reconcile.closes.map((close) => [close.currency, close.purchases.map((item) => item.id)])).toEqual([["USD", [curso]]]);
       expect((await loadReconcilePage(client, userId, visa, "2026-12-15", today))!.closes).toEqual([]);
+      const movements = await loadMovementList(client, userId, { mes: "2026-10", tarjeta: undefined, categoria: undefined, tipo: undefined, q: undefined, pagina: 1 }, today);
+      expect(movements.filtered.map((row) => row.id)).toEqual([nevera, mercado]);
+      expect(movements.positions.get(nevera)).toEqual({ billed: 1, count: 2 });
+      const movement = (await loadMovementView(client, userId, nevera, today))!;
+      expect(movement.states.map((item) => item.state)).toEqual(["due", "open"]);
+      expect(movement).toMatchObject({ advanceFee: null, subscriptionName: null, currency: "COP" });
+      const subscriptionCharge = (await loadHistory(client, userId, { mes: "2026-11", tarjeta: visa, categoria: undefined, tipo: undefined, q: "Servicio", pagina: 1 })).filtered[0]!;
+      expect(subscriptionCharge.subscription_id).toBe(subscription);
+      expect((await loadMovementView(client, userId, subscriptionCharge.id, today))!.subscriptionName).toBe("Servicio sintético");
+      expect(await loadMovementView(client, userId, randomUUID(), today)).toBeNull();
+      // Last, so the payment changes nothing above: a payment that covers a statement only edits its details (R9).
+      const coveringPayment = id();
+      sql(`insert into public.transactions (id,user_id,card_id,statement_id,type,date,merchant,amount,currency,amount_cop,installments_count,source,paid_statement_id,payment_kind)
+        values ('${coveringPayment}','${userId}','${visa}','${v2}','payment','2026-10-30',null,150000,'COP',150000,1,'manual','${v1}','total');`);
+      expect(await loadTransactionEditForm(client, userId, coveringPayment, today)).toMatchObject({
+        mode: "details", type: "payment", locked: { amount: "150000.00", currency: "COP", date: "2026-10-30", installmentsCount: 1, cardName: "Visa sintética ···· 1234" },
+      });
     } finally {
       if (created) sql(`
         begin;

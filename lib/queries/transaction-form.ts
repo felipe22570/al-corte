@@ -118,7 +118,15 @@ export async function loadTransactionEditForm(supabase: ServerClient, userId: st
   const details = { categoryId: transaction.category_id ?? "", merchant: transaction.merchant ?? "", note: transaction.note ?? "" };
   // R9: regenerating the plan or the payment would undo its prepayments; only descriptive fields change.
   if ((prepaymentsResult.count ?? 0) > 0 || transaction.paid_statement_id) {
-    return { mode: "details" as const, type: type.data, categories, details };
+    // What stays fixed, shown next to the editable fields; an archived card is read apart.
+    let card: { name: string; last4: string } | undefined = cards.find((item) => item.id === transaction.card_id);
+    if (!card) {
+      const archivedCard = await supabase.from("cards").select("name,last4").eq("id", transaction.card_id).eq("user_id", userId).maybeSingle();
+      if (archivedCard.error) throw new Error("No pudimos consultar la tarjeta del movimiento.");
+      card = (archivedCard.data as { name: string; last4: string } | null) ?? undefined;
+    }
+    const locked = { amount: transaction.amount, currency: transaction.currency, date: transaction.date, installmentsCount: transaction.installments_count, cardName: card ? `${card.name} ···· ${card.last4}` : null };
+    return { mode: "details" as const, type: type.data, categories, details, locked };
   }
   // An in-progress purchase is edited with the data copied from the bank (D49): k, the bank balance when it changed the plan, and the statement of k.
   const prior = transaction.prior_installments;
