@@ -12,6 +12,7 @@ import { loadHome } from "../home";
 import { loadMonthList } from "../month-list";
 import { loadMonthPage } from "../month-page";
 import { loadSettings } from "../settings";
+import { loadCardForm, loadSettingsPage } from "../settings-page";
 import { loadStatementDetail } from "../statement-detail";
 import { loadMovementList, loadMovementView } from "../movement-view";
 import { loadPaymentPage, loadReconcilePage } from "../statement-forms";
@@ -100,6 +101,20 @@ describe.skipIf(!enabled)("page loaders against local Supabase", () => {
       const settings = await loadSettings(client, userId);
       expect(settings.cards.find((item) => item.id === visa)?.hasInstallmentPurchases).toBe(true);
       expect(settings.cards.find((item) => item.id === archived)?.hasInstallmentPurchases).toBe(false);
+      // Ajustes of v2 (plan 53): movements per category, latest alert, AI spending of the month and TRM in force.
+      sql(`update public.transactions set category_id = (select id from public.categories where user_id = '${userId}' and name = 'Mercado') where id in ('${mercado}', '${nevera}');
+        insert into public.ai_usage (user_id,task,prompt_version,model,cost_usd,result) values ('${userId}','interpretTransactionAlert','v1','claude-opus-5-5',0.22,'ok'), ('${userId}','interpretTransactionAlert','v1','claude-opus-5-5',0.03,'ok');`);
+      const page = await loadSettingsPage(client, userId, today);
+      const mercadoCategory = page.activeCategories.find((item) => item.name === "Mercado")!;
+      expect(page.categoryCounts).toEqual({ [mercadoCategory.id]: 2 });
+      expect(page.lastAlert?.time).toMatch(/^\d{2}:\d{2}$/);
+      expect(page.aiUsage).toEqual({ spent: "0.25", budget: process.env.AI_MONTHLY_BUDGET_USD?.trim() || "5" });
+      if (page.latestRate) expect(page.latestRate.date <= today).toBe(true);
+      expect(await loadCardForm(client, userId, visa)).toMatchObject({ card: { id: visa, hasInstallmentPurchases: true }, usedColors: ["card-3", "card-1"] });
+      expect((await loadCardForm(client, userId, master))?.card).toMatchObject({ id: master, interestMode: "per_installment", hasInstallmentPurchases: true });
+      expect(await loadCardForm(client, userId, null)).toEqual({ card: null, usedColors: ["card-3", "card-1"] });
+      expect(await loadCardForm(client, userId, archived)).toBeNull();
+      expect(await loadCardForm(client, userId, randomUUID())).toBeNull();
       expect((await loadDraftInbox(client, userId)).drafts.map((item) => item.id)).toEqual([draft]);
       const review = await loadDraftReview(client, userId, today);
       expect(review.drafts.map((item) => [item.draft.id, item.values.cardId, item.values.amount, item.values.merchant])).toEqual([[draft, visa, "35.000", "TIENDA SINTETICA"]]);
@@ -162,6 +177,7 @@ describe.skipIf(!enabled)("page loaders against local Supabase", () => {
       if (created) sql(`
         begin;
         delete from public.transaction_drafts where user_id = '${userId}';
+        delete from public.ai_usage where user_id = '${userId}';
         delete from public.installments where user_id = '${userId}';
         delete from public.transactions where user_id = '${userId}';
         delete from public.statement_balances where user_id = '${userId}';

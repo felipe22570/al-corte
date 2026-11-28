@@ -10,6 +10,8 @@ import { createClient } from "@/lib/supabase/server";
  * review and the save build everything again on the server; the browser only sends the file and the owner's decisions.
  */
 async function run(formData: FormData, dryRun: boolean): Promise<ImportRunResult> {
+  // The first review of the new interface also asks for the values before the import ("Antes").
+  const baseline = dryRun && formData.get("baseline") === "1";
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Elige el archivo del extracto." };
   if (file.size > MAX_IMPORT_BYTES) return { ok: false, error: "El archivo pesa más de 1 MB." };
@@ -23,7 +25,7 @@ async function run(formData: FormData, dryRun: boolean): Promise<ImportRunResult
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { ok: false, error: "Inicia sesión para importar el extracto." };
   try {
-    return await runMonthlyImport(supabase, user.id, await file.text(), decisions, dryRun);
+    return await runMonthlyImport(supabase, user.id, await file.text(), decisions, dryRun, { baseline });
   } catch {
     return { ok: false, error: "No pudimos revisar el archivo. No se guardó nada." };
   }

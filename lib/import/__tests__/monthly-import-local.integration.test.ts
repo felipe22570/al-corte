@@ -77,6 +77,15 @@ describe.skipIf(!enabled)("monthly statement import against local Supabase", () 
 
       const decisions = { "t-tienda": "link", "t-directv": "skip" };
       const checked = await run(november, decisions, true);
+      // "Antes" (plan 53): the same preview skipping every line, without changes either.
+      const baseline = await runMonthlyImport(client as never, userId, JSON.stringify(november), decisions, true, { baseline: true });
+      const skipped = await run(november, Object.fromEntries(preview.review.rows.map((row) => [row.key, "skip"])), true);
+      if (!baseline.ok || !skipped.ok || !checked.ok) throw new Error("La vista previa falló.");
+      expect(checked.before).toBeUndefined();
+      expect(baseline.verification).toEqual(checked.verification);
+      expect(baseline.before).toEqual(skipped.verification);
+      expect(Number(baseline.before![0]!.minimum)).toBeLessThan(Number(checked.verification[0]!.minimum));
+      expect(count()).toBe(before);
       const saved = await run(november, decisions, false);
       if (!checked.ok || !saved.ok) throw new Error("La importación falló.");
       expect([saved.created, saved.linked]).toEqual([2, 1]);

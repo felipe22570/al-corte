@@ -37,6 +37,13 @@ export async function countOpenDrafts(supabase: Client, userId: string): Promise
   return count ?? 0;
 }
 
+/** When the latest alert arrived, open or not, for Ajustes (plan 53); only its timestamp, never its content (D47). */
+export async function loadLastAlertAt(supabase: Client, userId: string): Promise<string | null> {
+  const { data, error } = await supabase.from("transaction_drafts").select("created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (error) throw new Error("No pudimos consultar la última alerta.");
+  return (data as { created_at: string } | null)?.created_at ?? null;
+}
+
 async function enrich(supabase: Client, userId: string, raws: RawDraft[]): Promise<InboxDraft[]> {
   const drafts = raws.map((raw) => ({ raw, suggestions: parseDraftSuggestions(raw.suggestions) }));
   const facts = drafts.filter(({ raw }) => raw.card_id && raw.amount && raw.currency && raw.occurred_on);
