@@ -6,6 +6,7 @@ import { loadCardDetail } from "../card-detail";
 import { loadCardList } from "../card-list";
 import { loadCardOverview } from "../card-overview";
 import { loadDraftInbox } from "../draft-inbox";
+import { loadDraftReview } from "../draft-review";
 import { loadHistory } from "../history";
 import { loadHome } from "../home";
 import { loadMonthList } from "../month-list";
@@ -100,6 +101,11 @@ describe.skipIf(!enabled)("page loaders against local Supabase", () => {
       expect(settings.cards.find((item) => item.id === visa)?.hasInstallmentPurchases).toBe(true);
       expect(settings.cards.find((item) => item.id === archived)?.hasInstallmentPurchases).toBe(false);
       expect((await loadDraftInbox(client, userId)).drafts.map((item) => item.id)).toEqual([draft]);
+      const review = await loadDraftReview(client, userId, today);
+      expect(review.drafts.map((item) => [item.draft.id, item.values.cardId, item.values.amount, item.values.merchant])).toEqual([[draft, visa, "35.000", "TIENDA SINTETICA"]]);
+      expect(review.cards.map((item) => item.id).sort()).toEqual([visa, master].sort());
+      expect(review.cardLabels.get(archived)?.name).toBe("Archivada sintética");
+      expect(review.captureEnabled).toBe(false);
 
       const months = await loadMonthList(client, userId, today, 12);
       expect(months.draftCount).toBe(1);

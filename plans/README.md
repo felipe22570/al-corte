@@ -79,7 +79,7 @@ Prompt sugerido para el agente al iniciar un paso:
 | 49 | [Tarjetas, Tarjeta y Extracto](49-v2-tarjetas-extracto.md) | H13 | ✅ | 58e398d |
 | 50 | [Registrar pago y Conciliar](50-v2-pago-conciliar.md) | H13 | ✅ | 771be51 |
 | 51 | [Movimientos, detalle y Nuevo gasto](51-v2-movimientos.md) | H13 | ✅ | b8940e3 |
-| 52 | [Por confirmar](52-v2-por-confirmar.md) | H13 | ⬜ | |
+| 52 | [Por confirmar](52-v2-por-confirmar.md) | H13 | 🟡 | |
 | 53 | [Suscripciones, Ajustes, Importar e inicio de sesión](53-v2-suscripciones-ajustes.md) | H13 | ⬜ | |
 | 54 | [Celular, modo claro y estados](54-v2-celular-claro.md) | H13 | ⬜ | |
 | 55 | [Uso en paralelo](55-v2-uso-paralelo.md) | H13 | ⬜ | |
@@ -335,3 +335,4 @@ Anota aquí cada decisión tomada durante la implementación (fecha, paso, decis
 | 2026-11-28 | 49 | Plan del paso 49 aprobado: "Cuotas en curso" incluye los avances a cuotas y "Ver los N" movimientos del extracto despliega la lista en la misma pantalla. | Respuesta del dueño al plan del paso. |
 | 2026-11-28 | 50 | Plan del paso 50 aprobado: la vista previa del pago agrega cuotas del plan, facturadas y por facturar de cada compra; Conciliar compara intereses corrientes, deja la mora sin resultado hasta escribirla y muestra el mínimo y la deuda de Al Corte ajustados; el saldo por compra muestra la diferencia; "Guardar conciliación" guarda cada moneda en orden y reporta la que falle. | Respuesta del dueño al plan del paso. |
 | 2026-11-28 | 51 | Plan del paso 51 aprobado: formulario de v2 con los helpers de `lib/`; lista con "Cuota k de N" o "N cuotas" y totales por moneda; cuotas previas agrupadas y "Ver las N restantes" en el detalle; historial con el efecto del abono; Nuevo gasto vuelve a Inicio con "Gasto guardado"; borradores en el paso 52. | Respuesta del dueño al plan del paso. |
+| 2026-11-28 | 52 | Plan del paso 52 aprobado: "Confirmar" a un toque con los valores que prellenaría "Editar todo" (misma función pura), "Es el mismo" como acción principal con duplicados y "Es otro" solo en pantalla, "Es mi Visa" solo para esa confirmación, extracto por R1 con la tarjeta visible y contador de la navegación sin cambios. | Respuesta del dueño al plan del paso. |

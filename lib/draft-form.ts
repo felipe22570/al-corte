@@ -2,7 +2,8 @@ import Decimal from "decimal.js";
 
 import type { IsoDate } from "@/lib/domain/dates";
 import type { Currency } from "@/lib/domain/money";
-import { currencyEffects, type SuggestionField } from "@/lib/merchant-suggestion-form";
+import { suggestFromHistory, type MerchantHistoryRow } from "@/lib/domain/merchant-suggestions";
+import { applySuggestion, currencyEffects, type SuggestionField, type SuggestionPatch } from "@/lib/merchant-suggestion-form";
 import { formatAmountInput } from "@/lib/money-input";
 import type { DraftSuggestions } from "@/lib/validation/transaction-draft";
 import type { TransactionInput, ValidTransaction } from "@/lib/validation/transaction";
@@ -66,6 +67,22 @@ export function draftFormStart(draft: DraftForForm, context: { cardIds: readonly
     touched.push("isInternational");
   }
   return { values, touched };
+}
+
+/** A merchant history suggestion applied over a captured draft: where it came from and what it changed (D53). */
+export type CapturedHistory = { suggestion: MerchantHistoryRow; patch: SuggestionPatch; previous: SuggestionPatch };
+
+/**
+ * What the form starts with when confirming a draft: the alert facts and AI suggestions (`draftFormStart`), then the
+ * merchant history in the fields they left free, as in "Nuevo gasto" (D53). The inbox confirms with these same values
+ * in one tap, so both paths save the same movement.
+ */
+export function capturedWithHistory(start: CapturedFormStart, history: readonly MerchantHistoryRow[], context: { cardIds: readonly string[]; categoryIds: readonly string[]; latestRate: string | null }): CapturedFormStart & { history: CapturedHistory | null } {
+  const found = suggestFromHistory({ merchant: start.values.merchant ?? "", cardId: start.values.cardId, type: start.values.type }, history, context.cardIds);
+  if (!found) return { ...start, history: null };
+  const { patch, previous } = applySuggestion(start.values, found, new Set(start.touched), { latestRate: context.latestRate, categoryIds: context.categoryIds });
+  if (!Object.keys(patch).length) return { ...start, history: null };
+  return { values: { ...start.values, ...patch }, touched: start.touched, history: { suggestion: found, patch, previous } };
 }
 
 /** What the capture can propose, in the order they are stored (step 45). Names only, never values (D47). */

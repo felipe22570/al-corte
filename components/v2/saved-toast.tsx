@@ -2,9 +2,9 @@
 
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Toast } from "../toast";
+import { Toast } from "./toast";
 
-/** "Gasto guardado" after Nuevo gasto: shown for a few seconds, then the address drops `?guardado`. */
+/** A confirmation after leaving a form ("Gasto guardado", "Movimiento confirmado"): shown for a few seconds, then the address drops its query. */
 export function SavedToast({ text }: { text: string }) {
   const router = useRouter();
   const pathname = usePathname();

@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useForm, useWatch, type FieldPath } from "react-hook-form";
+import { confirmDraft, discardDraft } from "@/lib/actions/drafts";
 import { createTransaction, updateTransaction } from "@/lib/actions/transactions";
 import { storageKey } from "@/lib/brand";
 import type { IsoDate } from "@/lib/domain/dates";
@@ -17,6 +18,8 @@ import { applySuggestion, currencyEffects, revertSuggestion, type SuggestionFiel
 import { formatAmountInput } from "@/lib/money-input";
 import { v2Routes } from "@/lib/routes";
 import type { TransactionCardOption, TransactionCategoryOption } from "@/lib/transaction-options";
+import { capturedWithHistory } from "@/lib/draft-form";
+import type { CapturedDraftStart } from "@/lib/queries/transaction-form";
 import { decodeTransactionFormDraft, encodeTransactionFormDraft, transactionFormDraftKey } from "@/lib/transaction-form-draft";
 import { transactionSchema, type TransactionInput } from "@/lib/validation/transaction";
 import { Alert } from "../alert";
@@ -24,6 +27,7 @@ import { Button } from "../button";
 import { Checkbox } from "../checkbox";
 import { Chip } from "../chip";
 import { cx } from "../cx";
+import { Dialog, DialogClose } from "../dialog";
 import { fieldControl, Input } from "../input";
 import { InfoTip } from "../info-tip";
 import { Segmented } from "../segmented";
@@ -58,9 +62,11 @@ export type ExpenseFormEdit = { id: string; initial: TransactionInput; original:
  * only the fields the owner did not touch (D53), the form keeps a draft in the tab for 24 hours, and an in-progress
  * purchase copies installment k and the balance from the bank (D49).
  */
-export function ExpenseForm({ userId, cards, categories, today, latestRate, existingCutoffs = {}, merchantHistory = noHistory, edit }: {
+export function ExpenseForm({ userId, cards, categories, today, latestRate, existingCutoffs = {}, merchantHistory = noHistory, edit, captured }: {
   userId: string; cards: TransactionCardOption[]; categories: TransactionCategoryOption[]; today: IsoDate; latestRate: string | null;
   existingCutoffs?: Record<string, string[]>; merchantHistory?: MerchantHistoryRow[]; edit?: ExpenseFormEdit;
+  /** A captured draft being confirmed (F18, plan 52): prefilled with the alert, its AI suggestions and merchant history. */
+  captured?: CapturedDraftStart;
 }) {
   const router = useRouter();
   const [serverError, setServerError] = useState("");
@@ -69,17 +75,19 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
   const skipDraft = useRef(false);
   const options = useRef<HTMLDetailsElement>(null);
   // D53: fields the owner changed, recorded from their own handlers rather than the form's dirty state.
-  const touched = useRef(new Set<SuggestionField>());
+  const touched = useRef(new Set<SuggestionField>(captured?.touched));
   const applied = useRef<{ id: string; cardId: string; name: string; previous: SuggestionPatch } | null>(null);
   const dismissed = useRef(new Set<string>());
   const [suggestion, setSuggestion] = useState<{ tag: string; fields: string } | null>(null);
-  const defaults = useMemo<TransactionInput>(() => edit?.initial ?? {
+  const defaults = useMemo<TransactionInput>(() => captured?.values ?? edit?.initial ?? {
     cardId: cards[0]?.id ?? "", type: "purchase", date: today, amount: "", currency: "COP", fxRate: "", installmentsCount: "1", interestFree: false, isInternational: false,
     advanceFee: "", categoryId: "", merchant: "", note: "", inProgress: false, currentInstallment: "", balanceAfter: "", trackedFromCutoff: "",
-  }, [edit, cards, today]);
+  }, [captured, edit, cards, today]);
   const pristine = useRef(JSON.stringify(defaults));
-  const baseline = edit ? JSON.stringify({ initial: edit.initial, original: edit.original }) : "new";
-  const draftKey = transactionFormDraftKey(userId, edit?.id);
+  const baseline = captured ? JSON.stringify({ captured: captured.id, values: captured.values }) : edit ? JSON.stringify({ initial: edit.initial, original: edit.original }) : "new";
+  const draftKey = transactionFormDraftKey(userId, captured ? `captured-${captured.id}` : edit?.id);
+  const [discarding, setDiscarding] = useState(false);
+  const [discardError, setDiscardError] = useState("");
   const form = useForm<TransactionInput>({ resolver: zodResolver(transactionSchema, undefined, { raw: true }), defaultValues: defaults });
   const { reset, subscribe, formState: { isDirty, errors, isSubmitting } } = form;
 
@@ -103,7 +111,17 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
           sessionStorage.removeItem(draftKey);
         }
       } catch { setDraftNotice("unavailable"); }
-      if (!edit && !recovered) {
+      if (captured && !recovered) {
+        // The same starting values "Confirmar" uses in the inbox: merchant history completes what the alert and AI left free (D53).
+        const withHistory = capturedWithHistory({ values: initial, touched: captured.touched }, merchantHistory, { cardIds: cards.map((card) => card.id), categoryIds: categories.map((category) => category.id), latestRate });
+        if (withHistory.history) {
+          initial = withHistory.values;
+          const found = withHistory.history.suggestion;
+          applied.current = { id: found.id, cardId: initial.cardId, name: normalizeMerchant(initial.merchant ?? ""), previous: withHistory.history.previous };
+          setSuggestion(suggestionParts(found, withHistory.history.patch, today, found.cardId === initial.cardId ? undefined : cards.find((card) => card.id === found.cardId)?.name));
+        }
+      }
+      if (!edit && !captured && !recovered) {
         try {
           const lastCard = localStorage.getItem(storageKey("last-card-id"));
           if (lastCard && cards.some((card) => card.id === lastCard)) initial = { ...defaults, cardId: lastCard };
@@ -117,7 +135,7 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
     }
     void initialize();
     return () => { cancelled = true; };
-  }, [defaults, reset, draftKey, baseline, cards, categories, edit]);
+  }, [defaults, reset, draftKey, baseline, cards, categories, edit, captured, merchantHistory, latestRate, today]);
 
   const values = useWatch({ control: form.control });
   const suggestionsOn = !edit && merchantHistory.length > 0;
@@ -198,7 +216,7 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
       pristine.current = JSON.stringify(defaults);
       form.reset(defaults);
       skipDraft.current = false;
-      touched.current = new Set();
+      touched.current = new Set(captured?.touched);
       applied.current = null;
       dismissed.current = new Set();
       setSuggestion(null);
@@ -235,10 +253,22 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
     if (applied.current) dismissed.current.add(applied.current.name);
     clearSuggestion();
   }
-  const backHref = edit ? v2Routes.movement(edit.id) : v2Routes.home;
+  const backHref = captured ? v2Routes.drafts : edit ? v2Routes.movement(edit.id) : v2Routes.home;
   function cancel() {
     if (draftNotice === "unavailable" && isDirty && !window.confirm("No pudimos guardar el borrador. ¿Quieres salir y perder los cambios?")) return;
     router.push(backHref);
+  }
+
+  async function discard() {
+    if (!captured) return;
+    setDiscardError("");
+    try {
+      const result = await discardDraft(captured.id);
+      if (!result.ok) { setDiscardError(result.error); return; }
+      skipDraft.current = true;
+      try { sessionStorage.removeItem(draftKey); } catch { /* El borrador ya se descartó. */ }
+      router.push(v2Routes.drafts);
+    } catch { setDiscardError("No pudimos descartar el movimiento. Intenta de nuevo."); }
   }
 
   function changeType(value: TransactionPlanInput["type"]) {
@@ -266,7 +296,7 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
   const submit = (event: FormEvent<HTMLFormElement>) => form.handleSubmit(async (input) => {
     setServerError("");
     let result;
-    try { result = edit ? await updateTransaction(edit.id, input) : await createTransaction(input); }
+    try { result = captured ? await confirmDraft(captured.id, input) : edit ? await updateTransaction(edit.id, input) : await createTransaction(input); }
     catch { setServerError("No pudimos guardar el movimiento. Intenta de nuevo."); return; }
     if (!result.ok) {
       setServerError(result.error);
@@ -278,7 +308,7 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
     try { localStorage.setItem(storageKey("last-card-id"), input.cardId); } catch { /* La preferencia es opcional. */ }
     skipDraft.current = true;
     try { sessionStorage.removeItem(draftKey); } catch { /* El movimiento ya se guardó. */ }
-    router.push(edit ? v2Routes.movement(edit.id) : `${v2Routes.home}?guardado=1`);
+    router.push(captured ? `${v2Routes.drafts}?confirmado=1` : edit ? v2Routes.movement(edit.id) : `${v2Routes.home}?guardado=1`);
   }, (failed) => {
     setServerError("Revisa los campos señalados antes de guardar.");
     if (["type", "interestFree", "note", "isInternational"].some((field) => field in failed) && options.current) options.current.open = true;
@@ -304,6 +334,9 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
       {draftNotice === "restored" && <span role="status" className="ui:text-support ui:text-text-3">Recuperamos tu borrador de esta pestaña.</span>}
       {serverError && <span role="alert" className="ui:rounded-block ui:bg-danger-soft ui:px-4 ui:py-3 ui:text-danger">{serverError}</span>}
       {edit?.hasPaidInstallments && <Alert tone="warning" title="Cuotas en extractos pagados">Al guardar se regeneran todas.</Alert>}
+      {captured && <div className="ui:rounded-block ui:bg-ground ui:px-4 ui:py-3 ui:text-support ui:text-text-2 ui:[overflow-wrap:anywhere] ui:max-md:mb-3"><span className="ui:mb-1 ui:block ui:text-label ui:uppercase ui:text-text-3">Alerta del correo</span>{captured.phrase}</div>}
+      {captured?.readByAi && <Alert tone="warning" title="Leído con IA">Revisa el valor, la fecha y la tarjeta</Alert>}
+      {captured?.unknownCard && <Alert tone="warning" title={captured.last4 ? `Tarjeta ···· ${captured.last4} no registrada` : "Tarjeta sin leer"}>Elige la tarjeta</Alert>}
 
       <div className="ui:flex ui:flex-wrap ui:items-center ui:justify-between ui:gap-3 ui:max-md:pb-3">
         {kind ? <Segmented label="Tipo de movimiento" options={kindOptions} value={kind} onValueChange={changeType} />
@@ -319,6 +352,10 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
           <Segmented label="Moneda" options={currencyOptions} value={values.currency === "USD" ? "USD" : "COP"} onValueChange={changeCurrency} className="ui:self-center" />
         </div>
         {errorOf("amount") && <span id="expense-amount-error" role="alert" className="ui:text-support ui:text-danger">{errorOf("amount")}</span>}
+        {captured?.billingCurrency && values.currency !== captured.billingCurrency && <span className="ui:inline-flex ui:flex-wrap ui:items-center ui:gap-2 ui:text-support ui:text-text-2">
+          <Chip variant="neutral">Se factura en {captured.billingCurrency === "USD" ? "dólares" : "pesos"}</Chip>
+          <InfoTip>Sugerencia de la IA. Si tu banco lo factura así, cambia la moneda antes de confirmar.</InfoTip>
+        </span>}
       </div>
 
       {values.currency === "USD" && <FormRow id="expense-rate" label="TRM" error={errorOf("fxRate")} className="ui:max-md:border-t ui:max-md:border-line">
@@ -415,17 +452,23 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
       {previewError && <span role="alert" className="ui:text-support ui:text-danger">{previewError}</span>}
       {draftNotice && <span className="ui:flex ui:flex-wrap ui:items-center ui:gap-3 ui:text-support ui:max-md:pt-3">
         <span role="status" className={draftNotice === "unavailable" ? "ui:text-warning" : "ui:text-text-3"}>{draftNotice === "unavailable" ? "No pudimos conservar el borrador. No cierres esta pestaña sin guardar." : "Borrador guardado en esta pestaña"}</span>
-        {draftNotice !== "unavailable" && <Button variant="link" onClick={discardFormDraft}>{edit ? "Deshacer cambios" : "Descartar borrador"}</Button>}
+        {draftNotice !== "unavailable" && <Button variant="link" onClick={discardFormDraft}>{edit || captured ? "Deshacer cambios" : "Descartar borrador"}</Button>}
       </span>}
 
       <div className="ui:flex ui:flex-col ui:gap-3 ui:max-md:sticky ui:max-md:bottom-21 ui:max-md:z-20 ui:max-md:-mx-4 ui:max-md:-mb-4 ui:max-md:mt-3 ui:max-md:rounded-b-panel ui:max-md:border-t ui:max-md:border-line ui:max-md:bg-surface ui:max-md:p-4">
         {summary && <span className="ui:md:hidden"><ExpenseSummaryLine data={summary} /></span>}
         <span className="ui:flex ui:flex-wrap ui:items-center ui:gap-4">
-          <Button type="submit" variant="primary" disabled={isSubmitting || !!previewError} className="ui:max-md:flex-1">{isSubmitting ? "Guardando…" : "Guardar"}</Button>
+          <Button type="submit" variant="primary" disabled={isSubmitting || !!previewError} className="ui:max-md:flex-1">{isSubmitting ? "Guardando…" : captured ? "Confirmar" : "Guardar"}</Button>
           <Button variant="link" onClick={cancel}>Cancelar</Button>
+          {captured && <Button variant="danger-link" className="ui:ml-auto" onClick={() => { setDiscardError(""); setDiscarding(true); }}>Descartar</Button>}
         </span>
       </div>
     </fieldset>
     {summary && <aside className="ui:lg:sticky ui:lg:top-8 ui:max-md:hidden"><ExpenseSummary data={summary} today={today} rateNote={!!edit} /></aside>}
+    {captured && <Dialog title="Descartar" open={discarding} onOpenChange={setDiscarding}
+      footer={<><Button variant="danger" onClick={() => void discard()}>Descartar</Button><DialogClose>Cancelar</DialogClose></>}>
+      <p className="ui:m-0 ui:text-text-2">No vuelve a aparecer aunque el correo llegue otra vez.</p>
+      {discardError && <span role="alert" className="ui:text-support ui:text-danger">{discardError}</span>}
+    </Dialog>}
   </form>;
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { capturedChanges, draftFormStart, type DraftForForm } from "../draft-form";
+import { capturedChanges, capturedWithHistory, draftFormStart, type DraftForForm } from "../draft-form";
+import type { MerchantHistoryRow } from "../domain/merchant-suggestions";
 import { parseDraftSuggestions } from "../validation/transaction-draft";
 
 const card = "11111111-1111-4111-8111-111111111111";
@@ -38,6 +39,31 @@ describe("draftFormStart", () => {
   it("starts a draft for review with today and empty facts", () => {
     const { values } = draftFormStart({ cardId: "44444444-4444-4444-8444-444444444444", type: null, amount: null, currency: null, merchantRaw: null, occurredOn: null, suggestions: null }, context);
     expect(values).toMatchObject({ cardId: "", type: "purchase", date: "2026-11-22", amount: "", currency: "COP", merchant: "" });
+  });
+});
+
+describe("capturedWithHistory (plan 52)", () => {
+  const other = "55555555-5555-4555-8555-555555555555";
+  const row = (extra: Partial<MerchantHistoryRow> = {}): MerchantHistoryRow => ({
+    id: "h1", merchant: "DirecTV", cardId: card, date: "2026-10-17", createdAt: "2026-10-17T12:00:00Z", type: "purchase", categoryId: other, installmentsCount: 3,
+    currency: "COP", isInternational: false, interestFree: false, ...extra,
+  });
+  const ids = { cardIds: [card], categoryIds: [category, other], latestRate: "3301.91" };
+
+  it("fills only the fields the alert and the AI left free, never the currency (D53, R10)", () => {
+    const start = draftFormStart(directv, context);
+    const result = capturedWithHistory(start, [row({ currency: "USD" })], ids);
+    expect(result.values).toMatchObject({ categoryId: other, installmentsCount: "3", currency: "COP", amount: "140.910" });
+    expect(result.history?.suggestion.id).toBe("h1");
+    expect(Object.keys(result.history!.patch).sort()).toEqual(["categoryId", "installmentsCount"]);
+    expect(result.touched).toEqual(start.touched);
+  });
+
+  it("keeps the AI suggestions and returns no history when nothing changes", () => {
+    const suggested = draftFormStart({ ...directv, suggestions: parseDraftSuggestions({ confidence: "alta", categoryId: category, installmentsCount: 1, isInternational: false }) }, context);
+    expect(capturedWithHistory(suggested, [row()], ids)).toMatchObject({ values: { categoryId: category, installmentsCount: "1" }, history: null });
+    expect(capturedWithHistory(draftFormStart(directv, context), [], ids).history).toBeNull();
+    expect(capturedWithHistory(draftFormStart(directv, context), [row({ merchant: "Otro" })], ids).history).toBeNull();
   });
 });
 
