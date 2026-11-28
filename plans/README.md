@@ -76,7 +76,7 @@ Prompt sugerido para el agente al iniciar un paso:
 | 46 | [Preparación: datos compartidos y rutas neutrales](46-v2-preparacion.md) | H13 | ✅ | c802f2c |
 | 47 | [Base de v2: estilos, componentes y galería](47-v2-base.md) | H13 | ✅ | 41f66eb |
 | 48 | [Navegación, Inicio y Mes](48-v2-inicio-mes.md) | H13 | ✅ | e16c2f5 |
-| 49 | [Tarjetas, Tarjeta y Extracto](49-v2-tarjetas-extracto.md) | H13 | ⬜ | |
+| 49 | [Tarjetas, Tarjeta y Extracto](49-v2-tarjetas-extracto.md) | H13 | 🟡 | |
 | 50 | [Registrar pago y Conciliar](50-v2-pago-conciliar.md) | H13 | ⬜ | |
 | 51 | [Movimientos, detalle y Nuevo gasto](51-v2-movimientos.md) | H13 | ⬜ | |
 | 52 | [Por confirmar](52-v2-por-confirmar.md) | H13 | ⬜ | |
@@ -332,3 +332,4 @@ Anota aquí cada decisión tomada durante la implementación (fecha, paso, decis
 | 2026-11-27 | 48–53 | Revisión de los 37 mockups contra el código. D65: el estado de un mes sale de sus extractos (con corte 15 y pago 2, el mes que se va a pagar decía Estimado hasta su primer día, aunque sus extractos ya estuvieran cortados). D66: reglas de contenido de v2. Los HTML de los mockups no se corrigen: cada paso (48 a 54) lista sus "Diferencias con los mockups" (lo dibujado que la app no hace, como el efecto del abono por tarjeta, desarchivar categorías, el estado en el diálogo de suscripción, la conversión de moneda en un borrador, la tasa del banco como campo o "Cupo después") y lo "Sin dibujar" que la app ya hace. | Recomendaciones aprobadas por el dueño; los mockups se dejan como están por pedido del dueño. |
 | 2026-11-27 | 46 | Plan del paso 46 aprobado con las tres recomendaciones: `/v2` sin sesión lo redirige el proxy a `/login`, porque `proxy.ts` solo refrescaba la sesión y la protección de v1 vive en su layout; las lecturas exclusivas de v2 (Inicio, Tarjetas y Tarjeta) se construyen en este paso, sin que v1 las llame; un solo commit sin push. El inicio de sesión acepta un destino `next` solo como ruta interna y, sin él, sigue en `/movimientos`. | Respuesta del dueño al plan del paso. |
 | 2026-11-27 | 48 | Plan del paso 48 aprobado con las recomendaciones: la interfaz actual conserva "Pendiente" (D62) y solo agrega "Abierto" para D65; los enlaces de v2 a tarjeta, extracto, registrar pago y conciliar apuntan a sus rutas definitivas aunque esas pantallas lleguen en los pasos 49 y 50. | Respuesta del dueño al plan del paso. |
+| 2026-11-28 | 49 | Plan del paso 49 aprobado: "Cuotas en curso" incluye los avances a cuotas y "Ver los N" movimientos del extracto despliega la lista en la misma pantalla. | Respuesta del dueño al plan del paso. |

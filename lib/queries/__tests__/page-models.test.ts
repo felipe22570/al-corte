@@ -14,6 +14,7 @@ import { buildStatementBreakdowns, statementNeighbors, type StatementCurrencyBre
 import { deferredInstallments, subscriptionCost } from "../subscription-list";
 import { detailInstallments, transactionDeferralCost, type DetailTransaction } from "../transaction-detail";
 import { capturedDraftStart } from "../transaction-form";
+import { statementPayments } from "../statement-view";
 import type { MonthCardDetails } from "../supabase-months";
 
 const d = (value: string | number) => new Decimal(value);
@@ -134,7 +135,7 @@ describe("card list and card overview models", () => {
   });
 
   it("groups the open statement and keeps its total", () => {
-    const entry = (id: string, amount: string, extra: object = {}) => ({ id, transactionId: id, kind: "movement" as const, type: "purchase", merchant: id, date: "2026-11-20", currency: "COP" as const, amount, amountCop: amount, prepaid: false, ...extra });
+    const entry = (id: string, amount: string, extra: object = {}) => ({ id, transactionId: id, kind: "movement" as const, type: "purchase", merchant: id, categoryId: null, date: "2026-11-20", currency: "COP" as const, amount, amountCop: amount, prepaid: false, ...extra });
     const breakdowns: StatementCurrencyBreakdown[] = [{
       summary: summary("COP"),
       concepts: [
@@ -180,7 +181,7 @@ describe("statement detail models", () => {
     const byKey = (breakdown: typeof cop, key: string) => breakdown!.concepts.find((item) => item.key === key)!;
     expect(byKey(cop, "single_purchases").entries).toMatchObject([{ id: "mercado", prepaid: true }]);
     expect(byKey(cop, "subscriptions").entries.map((item) => item.id)).toEqual(["musica"]);
-    expect(byKey(cop, "installments").entries).toEqual([{ id: "perdida-1", transactionId: "perdida", kind: "installment", type: "purchase", merchant: null, date: undefined, number: 1, installmentsCount: undefined, currency: "COP", amount: "10", amountCop: "10", prepaid: false }]);
+    expect(byKey(cop, "installments").entries).toEqual([{ id: "perdida-1", transactionId: "perdida", kind: "installment", type: "purchase", merchant: null, categoryId: null, date: undefined, number: 1, installmentsCount: undefined, currency: "COP", amount: "10", amountCop: "10", prepaid: false }]);
     expect(cop!.payments).toMatchObject({ total: "60", entries: [{ id: "pago" }] });
     expect(byKey(usd, "installments").entries).toMatchObject([{ id: "curso-2", merchant: "curso", date: "2026-11-03", number: 2, installmentsCount: 2, currency: "USD", amount: "15.63" }]);
     expect(byKey(usd, "interest")).toMatchObject({ total: "1.5", estimated: true });
@@ -276,5 +277,27 @@ describe("other page models", () => {
     expect(start).toMatchObject({ id: "d", billingCurrency: "USD", unknownCard: false, values: { cardId: "visa", currency: "COP", amount: "81.000" } });
     expect(capturedDraftStart({ ...draft, suggestions: null, cardId: "otra" }, cards, [], today, null)).toMatchObject({ billingCurrency: null, unknownCard: true, values: { cardId: "" } });
     expect(capturedDraftStart({ ...draft, status: "unknown_card" }, cards, [], today, null).unknownCard).toBe(true);
+  });
+});
+
+describe("statement payments", () => {
+  it("joins each payment with its prepayments and derives the bank rate of dollars paid with pesos (R9, D56)", () => {
+    const payments = statementPayments(
+      [
+        { id: "b", date: "2026-11-30", currency: "USD", amount: "25.62", amount_cop: "105000", payment_kind: "minimum", cop_debited: true },
+        { id: "a", date: "2026-11-30", currency: "COP", amount: "600000", amount_cop: "600000", payment_kind: "other", cop_debited: false },
+        { id: "c", date: "2026-11-01", currency: "USD", amount: "10", amount_cop: "40000", payment_kind: null, cop_debited: false },
+      ],
+      [{ payment_id: "a", transaction_id: "tv", amount: "113160", effect: "reduce_term", assumed: true }, { payment_id: "a", transaction_id: "gone", amount: "1", effect: "reduce_installment", assumed: false }],
+      [{ id: "tv", merchant: "Televisor", type: "purchase", installments_count: 12 }],
+    );
+    expect(payments.map((payment) => payment.id)).toEqual(["c", "a", "b"]);
+    expect(payments[1]!.prepayments).toEqual([
+      { transactionId: "tv", merchant: "Televisor", type: "purchase", installmentsCount: 12, amount: "113160", effect: "reduce_term", assumed: true },
+      { transactionId: "gone", merchant: null, type: "purchase", installmentsCount: 1, amount: "1", effect: "reduce_installment", assumed: false },
+    ]);
+    expect(payments[2]!.rate?.toString()).toBe("4098.3607");
+    expect(payments[0]!.rate).toBeNull();
+    expect(payments[1]!.rate).toBeNull();
   });
 });

@@ -1,9 +1,9 @@
 # Paso 49 — Tarjetas, Tarjeta y Extracto
 
 - **Hito PRD:** H13 (parte 4 de 11)
-- **Estado:** ⬜ Pendiente
-- **Inicio:**
-- **Fin:**
+- **Estado:** ✅ Terminado y verificado
+- **Inicio:** 2026-11-28
+- **Fin:** 2026-11-28
 - **Commit:**
 - **Depende de:** 48
 - **Decisiones aplicables (decididas, ver README):** D31, D32, D33, D52, D61, D65, D66
@@ -65,4 +65,9 @@ pnpm build && pnpm start
 
 ## Notas de progreso
 
-<!-- Fecha — nota -->
+- 2026-11-28 — Plan aprobado con las dos recomendaciones: "Cuotas en curso" incluye los avances a cuotas (la app ya los registra; es mostrar datos existentes), y "Ver los N" movimientos del extracto despliega la lista en la misma pantalla, porque Movimientos filtra por mes de compra y no por extracto.
+- 2026-11-28 — Cargadores: `loadCardDetail` gana `includeAdvances` (solo v2: compras y avances a cuotas, con fecha, tasa, sin intereses y suscripción); la interfaz actual conserva su consulta. `card-list` también cuenta los avances. `loadCardOverview` usa las mismas cifras que la lista (`cardListEntries`: próximo pago, deuda total del último corte y extracto abierto), el cupo de `card_balances` y un tamaño de historial para "Ver anteriores". `statement-detail` lee la categoría de cada cargo (misma consulta, una columna más) y expone la conciliación por moneda. Nuevo `statement-view` (solo v2): pagos registrados al extracto con sus abonos a capital y la tasa de los dólares pagados con pesos, y los nombres de categoría.
+- 2026-11-28 — Pantallas: `/v2/tarjetas` (`card-list-view`), `/v2/tarjetas/[id]` (`card-view`) y `/v2/tarjetas/[id]/extractos/[cutoff]` (`statement-view`) en `components/v2/cards/`, con su lógica de presentación en `card-model.ts`. "Desarchivar" y "Marcar pagado", "Deshacer pagado" y "Reabrir conciliación" usan las acciones de siempre; el diálogo de fecha de pago se comparte con el menú "···" de Mes. Nuevos en `components/v2`: `ResponsiveTabs` (pestañas en celular, paneles en escritorio) y el color de tarjeta en `InstallmentProgress`.
+- 2026-11-28 — Decisiones de forma: en Tarjeta, las columnas de extractos son ocho alrededor del extracto por pagar (dos antes), y un mes solo en dólares muestra su monto en dólares en vez de "$0". En celular, extracto abierto, cuotas y suscripciones son pestañas; en escritorio, extracto abierto y suscripciones van lado a lado y las cuotas debajo, como en `tarjeta.html`. En Extracto, "Registrar pago" es la acción principal solo mientras hay algo por pagar; con todas las monedas conciliadas el encabezado ofrece "Reabrir conciliación". El "Pagado · fecha" del bloque por moneda usa la fecha de la marca y "Pagos registrados" el total de los pagos del extracto, por separado. El cierre mensual que la interfaz actual muestra dentro del extracto se mueve a su página en el paso 50 ("Conciliar").
+- 2026-11-28 — Comprobado en el navegador con datos ficticios a 1440 px en oscuro y a 360 px sin scroll horizontal. Corregí en la base local la tasa de las tarjetas ficticias (estaba guardada como 28,5 en vez de 0,285); no afecta el código.
+- 2026-11-28 — Verificación: `pnpm typecheck`, `pnpm lint`, `pnpm test` (941 pruebas), `pnpm test:coverage` (dominio al 100 %), integración local (83) y `pnpm build` en verde. HTML de las 37 rutas actuales idéntico al del commit anterior.

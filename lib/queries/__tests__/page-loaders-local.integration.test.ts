@@ -12,6 +12,7 @@ import { loadMonthList } from "../month-list";
 import { loadMonthPage } from "../month-page";
 import { loadSettings } from "../settings";
 import { loadStatementDetail } from "../statement-detail";
+import { loadStatementView } from "../statement-view";
 import { loadSubscriptionList } from "../subscription-list";
 import { loadTransactionDetail } from "../transaction-detail";
 import { loadNewTransactionForm, loadTransactionEditForm } from "../transaction-form";
@@ -117,6 +118,12 @@ describe.skipIf(!enabled)("page loaders against local Supabase", () => {
       expect(overview.openStatement.groups[0]!.subscriptions.projected).toMatchObject([{ subscriptionId: subscription, date: "2026-12-05" }]);
       expect(overview.subscriptions).toMatchObject([{ nextCharge: "2026-12-05" }]);
       expect(overview.statementColumns.map((column) => column.state)).toContain("open");
+      expect(overview.nextPayment).toMatchObject({ statementId: v2 });
+      expect(overview.credit.id).toBe(visa);
+      const view = (await loadStatementView(client, userId, visa, "2026-10-15", today))!;
+      expect(view.payments).toEqual([]);
+      expect(view.categories).toBeInstanceOf(Map);
+      expect(view.reconciledByCurrency).toEqual({ COP: null, USD: null });
     } finally {
       if (created) sql(`
         begin;

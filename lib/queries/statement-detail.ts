@@ -13,7 +13,7 @@ import { loadStatementBalances, summarizeStatementBalances, type CurrencySummary
 
 export type StatementCard = { id: string; name: string; last4: string; color: CardColor; cutoff_day: number; payment_day: number; interest_mode: InterestMode; archived_at: string | null };
 export type SavedStatement = { id: string; period_start: IsoDate; cutoff_date: IsoDate; due_date: IsoDate };
-export type StatementMovement = { id: string; type: string; source: string; merchant: string | null; date: IsoDate; currency: Currency; amount: string; amount_cop: string; installments_count: number; prepaid?: boolean };
+export type StatementMovement = { id: string; type: string; source: string; merchant: string | null; date: IsoDate; currency: Currency; amount: string; amount_cop: string; installments_count: number; category_id?: string | null; prepaid?: boolean };
 export type StatementInstallment = { transaction_id: string; number: number; total: string; total_cop: string };
 /** Charge concepts of a statement (R5), without payments, which go apart. */
 export type StatementChargeConcept = Exclude<StatementConceptKey, "payments">;
@@ -26,6 +26,8 @@ export type StatementEntry = {
   kind: "movement" | "installment";
   type: string;
   merchant: string | null;
+  /** Category of the movement or of the installment's purchase. */
+  categoryId: string | null;
   /** Movement date; for an installment, the purchase date (missing when the purchase could not be read). */
   date?: IsoDate;
   /** Installment number and the purchase's installments; missing when the purchase could not be read. */
@@ -58,7 +60,7 @@ function movementConcept(movement: StatementMovement): StatementConceptKey | nul
 
 function movementEntry(movement: StatementMovement): StatementEntry {
   return {
-    id: movement.id, transactionId: movement.id, kind: "movement", type: movement.type, merchant: movement.merchant, date: movement.date,
+    id: movement.id, transactionId: movement.id, kind: "movement", type: movement.type, merchant: movement.merchant, categoryId: movement.category_id ?? null, date: movement.date,
     currency: movement.currency, amount: movement.amount, amountCop: movement.amount_cop, prepaid: !!movement.prepaid,
   };
 }
@@ -86,7 +88,7 @@ export function buildStatementBreakdowns(input: {
             if (currency !== summary.currency) return [];
             return [{
               id: `${item.transaction_id}-${item.number}`, transactionId: item.transaction_id, kind: "installment", type: parent?.type ?? "purchase",
-              merchant: parent?.merchant ?? null, date: parent?.date, number: item.number, installmentsCount: parent?.installments_count,
+              merchant: parent?.merchant ?? null, categoryId: parent?.category_id ?? null, date: parent?.date, number: item.number, installmentsCount: parent?.installments_count,
               currency, amount: item.total, amountCop: item.total_cop, prepaid: false,
             }];
           })
@@ -138,7 +140,7 @@ export async function loadStatementDetail(supabase: ServerClient, userId: string
   let paidWithPesos = { usd: new Decimal(0), cop: new Decimal(0) };
   if (statement) {
     const [movementsResult, installmentsResult, balancesByStatement, paidForResult] = await Promise.all([
-      supabase.from("transactions").select("id,type,source,merchant,date,currency,amount::text,amount_cop::text,installments_count").eq("statement_id", statement.id).eq("user_id", userId).order("date"),
+      supabase.from("transactions").select("id,type,source,merchant,date,currency,amount::text,amount_cop::text,installments_count,category_id").eq("statement_id", statement.id).eq("user_id", userId).order("date"),
       supabase.from("installments").select("transaction_id,number,total::text,total_cop::text").eq("statement_id", statement.id).eq("user_id", userId).order("number"),
       loadStatementBalances(supabase, userId, [statement.id]),
       supabase.from("transactions").select("currency,amount::text,amount_cop::text,cop_debited").eq("paid_statement_id", statement.id).eq("user_id", userId).eq("type", "payment"),
@@ -159,7 +161,7 @@ export async function loadStatementDetail(supabase: ServerClient, userId: string
     installments = (installmentsResult.data ?? []) as unknown as StatementInstallment[];
     balances = balancesByStatement.get(statement.id);
     if (installments.length) {
-      const result = await supabase.from("transactions").select("id,type,source,merchant,date,currency,amount::text,amount_cop::text,installments_count").eq("user_id", userId).in("id", installments.map((item) => item.transaction_id));
+      const result = await supabase.from("transactions").select("id,type,source,merchant,date,currency,amount::text,amount_cop::text,installments_count,category_id").eq("user_id", userId).in("id", installments.map((item) => item.transaction_id));
       if (result.error) throw new Error("No pudimos consultar las compras a cuotas.");
       parents = (result.data ?? []) as unknown as StatementMovement[];
     }
@@ -181,8 +183,9 @@ export async function loadStatementDetail(supabase: ServerClient, userId: string
   const closeContexts: CloseContext[] = statement && closed
     ? (await Promise.all(visible.map((summary) => loadCloseContext(supabase, userId, statement.id, summary.currency)))).flatMap((item) => item ? [item] : [])
     : [];
+  const reconciledByCurrency = { COP: balances?.marks.COP?.reconciled_at ?? null, USD: balances?.marks.USD?.reconciled_at ?? null };
   return {
-    card, statement, cutoff, closed, neighbors,
+    card, statement, cutoff, closed, neighbors, reconciledByCurrency,
     /** Dates of the statement, or of the open period (R1) while it is not saved yet. */
     period: { periodStart: statement?.period_start ?? current.periodStart, cutoffDate: cutoff, dueDate: statement?.due_date ?? current.dueDate },
     summaries, paidAt, headline, secondary, visible,

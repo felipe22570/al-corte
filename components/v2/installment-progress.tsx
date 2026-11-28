@@ -1,3 +1,5 @@
+import type { CardColor } from "@/lib/card-colors";
+import { cardBackground } from "./card-dot";
 import { Chip } from "./chip";
 import { cx } from "./cx";
 
@@ -9,7 +11,7 @@ export function installmentProgress(current: number, count: number) {
 }
 
 /** "3 de 9" with a thin bar; the last installment says so (Tarjeta, Movimiento). */
-export function InstallmentProgress({ current, count, showBar = true, className }: { current: number; count: number; showBar?: boolean; className?: string }) {
+export function InstallmentProgress({ current, count, showBar = true, color, className }: { current: number; count: number; showBar?: boolean; color?: CardColor; className?: string }) {
   const progress = installmentProgress(current, count);
   return <span className={cx("ui:inline-flex ui:flex-col ui:gap-1", className)}>
     <span className="ui:inline-flex ui:flex-wrap ui:items-center ui:gap-2 ui:tabular-nums">
@@ -17,7 +19,7 @@ export function InstallmentProgress({ current, count, showBar = true, className 
       {progress.last && <Chip variant="neutral">Última cuota</Chip>}
     </span>
     {showBar && <span role="img" aria-label={`Cuota ${progress.current} de ${progress.count}`} className="ui:block ui:h-1 ui:w-16 ui:overflow-hidden ui:rounded-bar ui:bg-track">
-      <span className="ui:block ui:h-full ui:bg-text-2" style={{ width: `${progress.percent}%` }} />
+      <span className={cx("ui:block ui:h-full", color ? cardBackground[color] : "ui:bg-text-2")} style={{ width: `${progress.percent}%` }} />
     </span>}
   </span>;
 }

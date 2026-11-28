@@ -12,7 +12,12 @@ import { loadStatementBalances, summarizeStatementBalances, type StatementBalanc
 
 export type DetailCard = { id: string; name: string; bank: string; last4: string; color: CardColor; cutoff_day: number; payment_day: number; interest_mode: InterestMode; archived_at: string | null };
 export type CardStatement = { id: string; period_start: IsoDate; cutoff_date: IsoDate; due_date: IsoDate };
-type Purchase = { id: string; merchant: string | null; currency: Currency; installments_count: number };
+/** A purchase (or, for the new interface, also a cash advance) in installments. Detail fields come only with `includeAdvances`. */
+export type InstallmentPurchase = {
+  id: string; merchant: string | null; currency: Currency; installments_count: number;
+  type?: "purchase" | "cash_advance"; date?: IsoDate; interest_free?: boolean; rate_ea_applied?: string | null; subscription_id?: string | null;
+};
+type Purchase = InstallmentPurchase;
 type RawInstallment = { transaction_id: string; statement_id: string | null; before_tracking: boolean; number: number; principal: string; interest: string; total: string; balance_after: string; principal_cop: string; interest_cop: string; total_cop: string };
 export type CardStatementSummary = {
   /** Minimum payment per currency (D33), including the R8 estimate of on-balance cards (D32). */
@@ -55,13 +60,18 @@ export function activeInstallmentPurchases(purchases: Purchase[], installments: 
 
 export type CardDetail = NonNullable<Awaited<ReturnType<typeof loadCardDetail>>>;
 
-/** A card with its credit (D52), statements by period (F5), statements to close (F15) and installment purchases (F3). Null when it does not exist. */
-export async function loadCardDetail(supabase: ServerClient, userId: string, cardId: string, today: IsoDate) {
+/**
+ * A card with its credit (D52), statements by period (F5), statements to close (F15) and installment purchases (F3). Null when
+ * it does not exist. `includeAdvances` (new interface) also lists cash advances in installments, with their date and terms.
+ */
+export async function loadCardDetail(supabase: ServerClient, userId: string, cardId: string, today: IsoDate, options: { includeAdvances?: boolean } = {}) {
   const [cardResult, balanceResult, statementResult, purchaseResult] = await Promise.all([
     supabase.from("cards").select("id,name,bank,last4,color,cutoff_day,payment_day,interest_mode,archived_at").eq("id", cardId).eq("user_id", userId).maybeSingle(),
     supabase.from("card_balances").select("available::text,utilization::text,usd_net::text,fx_rate::text,fx_estimated").eq("card_id", cardId).eq("user_id", userId).maybeSingle(),
     supabase.from("statements").select("id,period_start,cutoff_date,due_date").eq("card_id", cardId).eq("user_id", userId).order("cutoff_date"),
-    supabase.from("transactions").select("id,merchant,currency,installments_count").eq("card_id", cardId).eq("user_id", userId).eq("type", "purchase").gt("installments_count", 1),
+    options.includeAdvances
+      ? supabase.from("transactions").select("id,merchant,currency,installments_count,type,date,interest_free,rate_ea_applied::text,subscription_id").eq("card_id", cardId).eq("user_id", userId).in("type", ["purchase", "cash_advance"]).gt("installments_count", 1).order("date")
+      : supabase.from("transactions").select("id,merchant,currency,installments_count").eq("card_id", cardId).eq("user_id", userId).eq("type", "purchase").gt("installments_count", 1),
   ]);
   if (cardResult.error || balanceResult.error || statementResult.error || purchaseResult.error) throw new Error("No pudimos consultar la tarjeta.");
   if (!cardResult.data) return null;

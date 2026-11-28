@@ -5,6 +5,7 @@ import type { Currency } from "@/lib/domain/money";
 import { monthlyEquivalent, nextChargeDate } from "@/lib/domain/subscriptions";
 import type { ServerClient } from "@/lib/supabase/require-user";
 import { loadCardDetail } from "./card-detail";
+import { cardListEntries } from "./card-list";
 import { loadMonthOverview } from "./months";
 import { loadStatementDetail, type StatementConceptGroup, type StatementCurrencyBreakdown, type StatementEntry } from "./statement-detail";
 import { createSupabaseMonthSource } from "./supabase-months";
@@ -84,14 +85,15 @@ export type CardOverview = NonNullable<Awaited<ReturnType<typeof loadCardOvervie
  * Tarjeta of the new interface: the card detail plus its open statement grouped, its subscriptions with the next charge and
  * monthly cost per currency, its statements by payment month and its installments still to pay. Null when it does not exist.
  */
-export async function loadCardOverview(supabase: ServerClient, userId: string, cardId: string, today: IsoDate) {
-  const detail = await loadCardDetail(supabase, userId, cardId, today);
+export async function loadCardOverview(supabase: ServerClient, userId: string, cardId: string, today: IsoDate, options: { historySize?: number } = {}) {
+  const detail = await loadCardDetail(supabase, userId, cardId, today, { includeAdvances: true });
   if (!detail) return null;
   const source = createSupabaseMonthSource(supabase, userId);
-  const [openStatement, overview, subscriptions] = await Promise.all([
+  const [openStatement, overview, subscriptions, cards] = await Promise.all([
     loadStatementDetail(supabase, userId, cardId, detail.openCutoff, today),
-    loadMonthOverview(source, today),
+    loadMonthOverview(source, today, { historySize: options.historySize }),
     source.loadSubscriptions(),
+    source.loadCardDetails(),
   ]);
   if (!openStatement) throw new Error("No pudimos consultar el extracto abierto.");
   const months = [...overview.history, overview.current, ...overview.future];
@@ -107,17 +109,22 @@ export async function loadCardOverview(supabase: ServerClient, userId: string, c
   for (const { subscription } of cardSubscriptions) {
     if (subscription.status === "active") monthlyCost[subscription.currency] = monthlyCost[subscription.currency].plus(monthlyEquivalent(subscription.amount, subscription.frequency));
   }
-  const pendingPrincipal = { COP: new Decimal(0), USD: new Decimal(0) };
-  for (const { purchase, progress } of detail.activePurchases) pendingPrincipal[purchase.currency] = pendingPrincipal[purchase.currency].plus(progress.pendingPrincipal);
+  const card = cards.find((item) => item.id === cardId);
+  if (!card) throw new Error("No pudimos consultar el cupo de la tarjeta.");
+  // Same figures as the card list: next payment, total debt at the latest cutoff and open statement (D33, D65, D66).
+  const [figures] = cardListEntries({ cards: [card], months, purchases: new Map([[cardId, detail.activePurchases]]), subscriptions, today });
   return {
     ...detail,
+    credit: card,
+    nextPayment: figures!.nextPayment, debt: figures!.debt, openFigures: figures!.open, pendingPrincipal: figures!.pendingPrincipal,
+    /** More statements to load before the shown ones ("Ver anteriores"). */
+    historyNextBefore: overview.historyNextBefore,
     openStatement: {
       periodStart: openStatement.period.periodStart, cutoffDate: openStatement.period.cutoffDate, dueDate: openStatement.period.dueDate,
       groups: groupOpenStatement(openStatement.breakdowns, openStatement.period.periodStart, open?.charges ?? []),
     },
     subscriptions: cardSubscriptions,
     monthlyCost,
-    pendingPrincipal,
     statementColumns: cardStatementColumns(months, cardId, today),
     hasLaterCommitments: overview.hasLaterCommitments,
   };

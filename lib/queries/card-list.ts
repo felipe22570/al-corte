@@ -10,7 +10,7 @@ import { payableStatements, type PayableStatement } from "./home";
 import { loadMonthOverview } from "./months";
 import { createSupabaseMonthSource, type MonthCardDetails } from "./supabase-months";
 
-type RawPurchase = { id: string; card_id: string; merchant: string | null; currency: Currency; installments_count: number };
+type RawPurchase = { id: string; card_id: string; merchant: string | null; currency: Currency; installments_count: number; type: "purchase" | "cash_advance" };
 type RawInstallment = { transaction_id: string; statement_id: string | null; before_tracking: boolean; number: number; principal: string; interest: string; total: string; balance_after: string; principal_cop: string; interest_cop: string; total_cop: string };
 
 /** Amounts of a statement in each currency (D33), with the R8 estimate flag (D66). */
@@ -72,9 +72,9 @@ export function cardListEntries(input: {
   }).sort((a, b) => a.card.name.localeCompare(b.card.name, "es") || a.card.id.localeCompare(b.card.id));
 }
 
-/** Installment purchases in progress of every card (F3), read once for all cards. */
+/** Purchases and cash advances in installments still in progress, of every card (F3), read once for all cards. */
 export async function loadInstallmentPurchasesByCard(supabase: ServerClient, userId: string, today: IsoDate): Promise<Map<string, ActivePurchase[]>> {
-  const purchases = await fetchAllPages((from, to) => supabase.from("transactions").select("id,card_id,merchant,currency,installments_count").eq("user_id", userId).eq("type", "purchase").gt("installments_count", 1).order("id").range(from, to)) as unknown as RawPurchase[];
+  const purchases = await fetchAllPages((from, to) => supabase.from("transactions").select("id,card_id,merchant,currency,installments_count,type").eq("user_id", userId).in("type", ["purchase", "cash_advance"]).gt("installments_count", 1).order("id").range(from, to)) as unknown as RawPurchase[];
   const result = new Map<string, ActivePurchase[]>();
   if (!purchases.length) return result;
   const ids = purchases.map((purchase) => purchase.id);
