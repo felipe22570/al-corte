@@ -1,10 +1,10 @@
 # Paso 50 — Registrar pago y Conciliar
 
 - **Hito PRD:** H13 (parte 5 de 11)
-- **Estado:** 🟡 En progreso
+- **Estado:** ✅ Terminado y verificado
 - **Inicio:** 2026-11-28
-- **Fin:**
-- **Commit:**
+- **Fin:** 2026-11-28
+- **Commit:** 771be51
 - **Depende de:** 49
 - **Decisiones aplicables (decididas, ver README):** D37, D38, D39, D56, D66
 
