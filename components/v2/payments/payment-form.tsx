@@ -12,6 +12,7 @@ import type { PaymentKind, PrepaymentEffect } from "@/lib/domain/payments";
 import { formatAmountInput } from "@/lib/money-input";
 import { formatExchangeRate, formatMoney } from "@/lib/format";
 import type { PaymentPreview } from "@/lib/payment-types";
+import { FormActions } from "../form-actions";
 import { Button } from "../button";
 import { Chip } from "../chip";
 import { cx } from "../cx";
@@ -105,7 +106,7 @@ export function PaymentForm({ statementId, currency, today, cutoff, backHref, cu
       if (!result.ok) { setError(result.error); return; }
       router.push(backHref);
     } catch {
-      setError("No pudimos registrar el pago. Revisa tu conexión e intenta de nuevo.");
+      setError("No pudimos registrar el pago. Revisa tu conexión.");
     } finally {
       setBusy(false);
     }
@@ -160,11 +161,11 @@ export function PaymentForm({ statementId, currency, today, cutoff, backHref, cu
     </Panel>
     {distributes && shown && <PrepaymentTable preview={shown} currency={currency} distribution={distribution} disabled={busy}
       onDistributionChange={(id, value) => setDistribution((current) => ({ ...current, [id]: value }))} effect={effect} onEffectChange={setEffect} />}
-    <div className="ui:flex ui:flex-wrap ui:items-center ui:gap-4">
-      <Button variant="primary" disabled={!canSave} onClick={() => void save()}>{busy ? "Guardando…" : "Guardar pago"}</Button>
+    <FormActions>
+      <Button variant="primary" disabled={!canSave} onClick={() => void save()} className="ui:max-md:flex-1">{busy ? "Guardando…" : "Guardar pago"}</Button>
       <Link href={backHref} className="ui:text-support">Cancelar</Link>
       {loading && shown === null && !previewError && <span role="status" className="ui:text-support ui:text-text-3">Calculando…</span>}
       {error && <span role="alert" className="ui:text-support ui:text-danger">{error}</span>}
-    </div>
+    </FormActions>
   </>;
 }

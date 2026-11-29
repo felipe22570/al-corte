@@ -9,6 +9,7 @@ import { CARD_COLORS, type CardColor } from "@/lib/card-colors";
 import { v2Routes } from "@/lib/routes";
 import type { CardRecord } from "@/lib/settings-types";
 import { cardSchema, type CardInput } from "@/lib/validation/card";
+import { FormActions } from "../form-actions";
 import { Button, ButtonLink } from "../button";
 import { cardBackground } from "../card-dot";
 import { Chip } from "../chip";
@@ -142,8 +143,8 @@ export function CardForm({ card, usedColors }: { card: CardRecord | null; usedCo
       </div>
     </Panel>
     {serverError && <span role="alert" className="ui:text-support ui:text-danger">{serverError}</span>}
-    <div className="ui:flex ui:flex-wrap ui:items-center ui:gap-4">
-      <Button type="submit" variant="primary" disabled={busy}>{busy ? "Guardando…" : "Guardar"}</Button>
+    <FormActions>
+      <Button type="submit" variant="primary" disabled={busy} className="ui:max-md:flex-1">{busy ? "Guardando…" : "Guardar"}</Button>
       <ButtonLink href={v2Routes.settings} variant="link">Cancelar</ButtonLink>
       {card && <Dialog title={`¿Archivar ${card.name}?`} open={archiving} onOpenChange={(next) => { setArchiving(next); setArchiveError(""); }}
         trigger={<Button variant="danger-link" className="ui:ml-auto">Archivar tarjeta</Button>}
@@ -151,6 +152,6 @@ export function CardForm({ card, usedColors }: { card: CardRecord | null; usedCo
         <p className="ui:m-0 ui:text-text-2">Conserva su historial y puedes desarchivarla en Ajustes.</p>
         {archiveError && <span role="alert" className="ui:text-support ui:text-danger">{archiveError}</span>}
       </Dialog>}
-    </div>
+    </FormActions>
   </form>;
 }

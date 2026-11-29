@@ -6,7 +6,7 @@ export type AlertTone = "danger" | "warning" | "neutral";
 const tones: Record<AlertTone, { box: string; title: string; action: string }> = {
   danger: { box: "ui:bg-danger-soft", title: "ui:text-danger", action: "ui:[&_a]:text-danger" },
   warning: { box: "ui:bg-warning-soft", title: "ui:text-warning", action: "ui:[&_a]:text-warning" },
-  neutral: { box: "ui:bg-surface-raised", title: "ui:text-text", action: "" },
+  neutral: { box: "ui:border ui:border-line ui:bg-surface-raised ui:dark:border-transparent", title: "ui:text-text", action: "" },
 };
 
 /** One-line warning (problem, attention or neutral): a strong title, its detail and at most one action. */

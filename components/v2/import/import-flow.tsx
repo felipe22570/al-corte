@@ -9,6 +9,7 @@ import { formatDateShort, formatExchangeRate, formatMoney } from "@/lib/format";
 import type { ImportDecision, ReviewRow, ReviewStatement } from "@/lib/import/monthly-review";
 import type { ImportRunResult, ImportVerification } from "@/lib/import/run-monthly-import";
 import { v2Routes } from "@/lib/routes";
+import { FormActions } from "../form-actions";
 import { Alert } from "../alert";
 import { Button, ButtonLink, buttonClasses } from "../button";
 import { CardDot } from "../card-dot";
@@ -59,7 +60,7 @@ function VerificationTable({ statement, verification, before }: { statement: Rev
           <td className="ui:py-3 ui:pl-3 ui:text-right"><Result row={row} currency={currency} /></td>
         </tr>)}</tbody>
       </table>
-      {kept && <p className="ui:m-0 ui:pt-2 ui:text-support ui:text-text-3">Ya tenías otros valores del banco para este extracto y se conservan.</p>}
+      {kept && <p className="ui:m-0 ui:pt-2 ui:text-support ui:text-text-3">Se conservan los valores del banco que ya tenías.</p>}
     </div>;
   })}</>;
 }
@@ -211,10 +212,10 @@ export function ImportFlow({ today }: { today: IsoDate }) {
       </details>}
     </Panel>
     {error && <Alert tone="danger" title="No se guardó nada">{error}</Alert>}
-    <div className="ui:flex ui:flex-wrap ui:items-center ui:gap-4">
-      <Button variant="primary" disabled={pending || (counts.create === 0 && counts.link === 0)} onClick={() => send(saveStatementImport, decisions, (result) => setSaved(result))}>{saveLabel(counts)}</Button>
+    <FormActions>
+      <Button variant="primary" className="ui:max-md:flex-1" disabled={pending || (counts.create === 0 && counts.link === 0)} onClick={() => send(saveStatementImport, decisions, (result) => setSaved(result))}>{saveLabel(counts)}</Button>
       <Button variant="link" disabled={pending} onClick={reset}>Cancelar</Button>
       {pending && <span role="status" className="ui:text-support ui:text-text-3">Actualizando…</span>}
-    </div>
+    </FormActions>
   </>;
 }

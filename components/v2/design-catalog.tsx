@@ -23,6 +23,7 @@ import { PageHeader } from "./page-header";
 import { Row, RowList } from "./row";
 import { Segmented } from "./segmented";
 import { Select } from "./select";
+import { ScreenSkeleton } from "./screen-skeleton";
 import { Skeleton } from "./skeleton";
 import { StackedBar } from "./stacked-bar";
 import { StatBlock } from "./stat-block";
@@ -92,6 +93,7 @@ export function DesignCatalog({ idPrefix }: { idPrefix: string }) {
     <Example title="Error de carga"><EmptyState text="No pudimos cargar esta pantalla" action={<Button>Reintentar</Button>} /></Example>
     <Example title="Cargando"><Box><Skeleton className="ui:h-3.5 ui:w-[35%]" /><Skeleton className="ui:h-10 ui:w-[60%]" /><Skeleton className="ui:h-3 ui:w-[80%]" /><Skeleton className="ui:h-3 ui:w-[70%]" /></Box></Example>
 
+    <Example title="Pantalla cargando" wide><ScreenSkeleton blocks={[{ kind: "hero" }, { kind: "panel", rows: 2 }]} /></Example>
     <Example title="Alertas">
       <div className="ui:flex ui:flex-col ui:gap-3">
         <Alert tone="danger" title="Pago vencido" action={<Link href={v2Routes.month("2026-11")}>Ver noviembre</Link>}>Visa · {formatMoney("1178800", "COP")}</Alert>

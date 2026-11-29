@@ -87,11 +87,18 @@ describe("Suscripciones", () => {
     expect(content).not.toContain("Subió");
   });
 
+  it("offers Agregar in the empty state only, not twice", () => {
+    const content = text(renderToStaticMarkup(<SubscriptionListView list={list({ subscriptions: [], charges: [] })} today={today} />));
+    expect(content).toContain("Sin suscripciones");
+    expect(content.match(/Agregar/g)).toHaveLength(1);
+  });
+
   it("asks for an active card and shows the empty state", () => {
     const content = text(renderToStaticMarkup(<SubscriptionListView list={list({ subscriptions: [], activeCards: [], charges: [] })} today={today} />));
     expect(content).toContain("Sin tarjetas activas");
     expect(content).toContain("Ir a Ajustes");
     expect(content).toContain("Sin suscripciones");
-    expect(content).not.toContain("Agrega la primera");
+    // Without an active card there is nothing to add yet.
+    expect(content).not.toContain("Agregar");
   });
 });

@@ -17,7 +17,7 @@ import { InstallmentProgress } from "../installment-progress";
 import { MonthColumns } from "../month-columns";
 import { cutoffMonthName, relativeDays, weekdayDate } from "../months/month-model";
 import { PageHeader } from "../page-header";
-import { Panel } from "../panel";
+import { heroSurface, heroTheme, Panel } from "../panel";
 import { ResponsiveTabs } from "../tabs";
 import { UtilizationBar } from "../utilization-bar";
 import { cardMonthColumns, cardTerms, entryKind, purchaseEnd, purchaseTerms } from "./card-model";
@@ -147,7 +147,7 @@ export function CardView({ overview, today, allPurchases, historyHref }: { overv
       actions={<ButtonLink href={v2Routes.editCard(card.id)}>Editar tarjeta</ButtonLink>} />
     <p className="ui:-mt-4 ui:mb-0 ui:text-support ui:text-text-2 ui:max-md:-mt-2">{cardTerms({ last4: card.last4, cutoffDay: card.cutoff_day, paymentDay: card.payment_day })}{rate}</p>
     <section aria-label="Resumen" className="ui:grid ui:grid-cols-[repeat(auto-fit,minmax(min(100%,14.375rem),1fr))] ui:gap-px ui:overflow-hidden ui:rounded-panel ui:bg-surface">
-      <div className="ui:flex ui:flex-col ui:gap-2.5 ui:bg-surface-raised ui:p-6 ui:max-md:p-5">
+      <div {...heroTheme} className={cx("ui:flex ui:flex-col ui:gap-2.5 ui:p-6 ui:max-md:p-5", heroSurface)}>
         <span className="ui:text-label ui:uppercase ui:text-text-2">Próximo pago</span>
         {nextPayment ? <>
           <AmountPair size="lg" cop={nextPayment.cop} usd={nextPayment.usd} />
@@ -181,7 +181,7 @@ export function CardView({ overview, today, allPurchases, historyHref }: { overv
       { key: "cuotas", label: "Cuotas", className: "ui:md:order-3 ui:md:col-span-full", content: <div id="cuotas" className="ui:scroll-mt-4"><PurchasesPanel overview={overview} today={today} all={allPurchases} /></div> },
       { key: "suscripciones", label: "Suscripciones", className: "ui:md:order-2", content: <div className="ui:flex ui:flex-col ui:gap-6">
         <SubscriptionsPanel overview={overview} today={today} />
-        {reviews.length > 0 && <section aria-label="Para atender" className="ui:flex ui:flex-col ui:gap-3 ui:rounded-panel ui:bg-surface-raised ui:px-6 ui:py-5">
+        {reviews.length > 0 && <section aria-label="Para atender" className="ui:flex ui:flex-col ui:gap-3 ui:rounded-panel ui:bg-surface ui:px-6 ui:py-5 ui:dark:bg-surface-raised">
           <span className="ui:text-label ui:uppercase ui:text-text-2">Para atender</span>
           {reviews.map((review) => <div key={review.cutoffDate} className="ui:flex ui:flex-wrap ui:items-center ui:justify-between ui:gap-3">
             <span>Extracto de {cutoffMonthName(review.cutoffDate)}</span>

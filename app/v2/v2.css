@@ -13,7 +13,8 @@
 @source "./";
 @source "../../components/v2";
 
-@custom-variant dark (&:is(.dark *));
+/* Oscuro con next-themes y también dentro de un bloque invertido (bloque principal en modo claro). */
+@custom-variant dark (&:is(.dark *, [data-ui-theme="dark"], [data-ui-theme="dark"] *));
 
 @theme inline prefix(ui) {
   /* Sin escalas por defecto de Tailwind: solo lo que define el sistema v2. */
@@ -137,7 +138,8 @@
   color-scheme: light;
   --v2-ground: #eef1f4;
   --v2-surface: #ffffff;
-  --v2-surface-raised: #ffffff;
+  /* Bloques dentro de un panel; el bloque principal se invierte con [data-ui-theme="dark"] (paso 54). */
+  --v2-surface-raised: #f3f5f8;
   --v2-line: #e3e7ec;
   --v2-track: #e3e7ec;
   --v2-field-border: #d5dae1;
@@ -239,6 +241,27 @@
 
   [data-ui="v2"] a:not([data-v2-button]):hover {
     color: var(--v2-primary-hover);
+  }
+
+  /*
+   * Área táctil mínima de 44 × 44 px con puntero táctil (docs/design-v2.md, Controles): un área invisible centrada en el
+   * control, sin cambiar el diseño denso de enlaces de acción, ayudas "i", interruptores y selectores. Está en la capa
+   * base para que las utilidades de posición (ui:fixed, ui:absolute) sigan mandando.
+   */
+  @media (pointer: coarse) {
+    [data-ui="v2"] :is(a, button, summary, label:has(> input), [role="radio"], [role="switch"]) {
+      position: relative;
+    }
+
+    [data-ui="v2"] :is(a, button, summary, label:has(> input), [role="radio"], [role="switch"])::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      transform: translate(-50%, -50%);
+    }
   }
 }
 

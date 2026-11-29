@@ -4,7 +4,9 @@ import type { Currency } from "@/lib/domain/money";
 import { formatDateShort, formatMoney, formatPercent, formatRate } from "@/lib/format";
 import { Alert } from "../alert";
 import { Chip } from "../chip";
+import { cx } from "../cx";
 import { InfoTip } from "../info-tip";
+import { heroSurface, heroTheme } from "../panel";
 import { Row, RowList } from "../row";
 
 /** What "Así queda" shows (F3, F10, F21): computed by the form from the same plan it saves. */
@@ -36,7 +38,7 @@ function head(data: ExpenseSummaryData) {
 export function ExpenseSummary({ data, today, rateNote }: { data: ExpenseSummaryData; today: IsoDate; rateNote?: boolean }) {
   const { currency, interest, tracking } = data;
   const left = tracking ? tracking.count - tracking.current : 0;
-  return <section aria-label="Así queda" className="ui:flex ui:min-w-0 ui:flex-col ui:gap-4 ui:rounded-hero ui:bg-surface-raised ui:p-6">
+  return <section aria-label="Así queda" {...heroTheme} className={cx("ui:flex ui:min-w-0 ui:flex-col ui:gap-4 ui:rounded-hero ui:p-6", heroSurface)}>
     <span className="ui:inline-flex ui:items-center ui:gap-2 ui:text-label ui:uppercase ui:text-text-3">Así queda{rateNote && <InfoTip>Se conserva la tasa original si mantienes la tarjeta y el tipo. Si los cambias, se usa la vigente.</InfoTip>}</span>
     <div className="ui:flex ui:flex-col ui:gap-1">
       <span className="ui:inline-flex ui:flex-wrap ui:items-baseline ui:gap-x-2">

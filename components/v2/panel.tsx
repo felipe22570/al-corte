@@ -17,7 +17,15 @@ export function Panel({ title, titleId, actions, children, className, label }: {
   </section>;
 }
 
-/** The main block of a screen (`surface-raised`, 18 px radius, 28 px padding): it answers the screen's question. */
+/**
+ * The main block of a screen always uses the dark colors: on the dark theme it is `surface-raised` as before, and on the
+ * light theme it inverts, so it stands apart from the white panels (plan 54, option B approved by the owner).
+ */
+export const heroTheme = { "data-ui-theme": "dark" } as const;
+/** Classes every main block needs with `heroTheme`: its own text color, since inherited colors were resolved outside it. */
+export const heroSurface = "ui:bg-surface-raised ui:text-text";
+
+/** The main block of a screen (18 px radius, 28 px padding): it answers the screen's question. */
 export function HeroPanel({ children, className, label }: { children: ReactNode; className?: string; label: string }) {
-  return <section aria-label={label} className={cx("ui:min-w-0 ui:rounded-hero ui:bg-surface-raised ui:p-7 ui:max-md:p-5", className)}>{children}</section>;
+  return <section aria-label={label} {...heroTheme} className={cx("ui:min-w-0 ui:rounded-hero ui:p-7 ui:max-md:p-5", heroSurface, className)}>{children}</section>;
 }

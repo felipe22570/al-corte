@@ -52,9 +52,9 @@ export function SubscriptionListView({ list, today }: { list: SubscriptionList; 
   const cost = costByCurrency(list.subscriptions);
   const upcoming = upcomingCharge(groups);
   return <>
-    <PageHeader title="Suscripciones" actions={<AddSubscriptionButton cards={list.activeCards} categories={list.categories} today={today} />} />
+    <PageHeader title="Suscripciones" actions={list.subscriptions.length > 0 && <AddSubscriptionButton cards={list.activeCards} categories={list.categories} today={today} />} />
     {!list.activeCards.length && <Alert title="Sin tarjetas activas" action={<Link href={v2Routes.settings}>Ir a Ajustes</Link>}>Agrega una para registrar suscripciones.</Alert>}
-    {list.subscriptions.length === 0 ? <EmptyState title="Sin suscripciones" text={list.activeCards.length ? "Agrega la primera." : undefined} /> : <>
+    {list.subscriptions.length === 0 ? <EmptyState text="Sin suscripciones" action={list.activeCards.length > 0 && <AddSubscriptionButton cards={list.activeCards} categories={list.categories} today={today} variant="link" />} /> : <>
       {groups.length > 0 && <HeroPanel label="Costo de las suscripciones">
         <div className="ui:flex ui:flex-wrap ui:items-end ui:gap-x-10 ui:gap-y-5">
           <StatBlock label="Al mes" value={<AmountPair cop={cost.monthly.COP} usd={cost.monthly.USD} size="lg" />} />

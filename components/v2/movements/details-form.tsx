@@ -41,15 +41,15 @@ export function DetailsForm({ id, payment, categories, initial, locked, today }:
       const result = await updateTransactionDetails(id, input);
       if (!result.ok) { setServerError(result.error); return; }
       router.push(v2Routes.movement(id));
-    } catch { setServerError("No pudimos actualizar el movimiento. Revisa tu conexión e intenta de nuevo."); }
+    } catch { setServerError("No pudimos actualizar el movimiento. Revisa tu conexión."); }
   });
   const disabled = (label: string, value: string) => <Field id={`${id}-${label}`} label={label}>
     <Input id={`${id}-${label}`} value={value} disabled readOnly className="ui:tabular-nums" />
   </Field>;
   return <form onSubmit={onSubmit} noValidate className="ui:flex ui:flex-col ui:gap-6 ui:max-md:gap-3">
     <Alert tone="warning" title={payment ? "Cubre un extracto" : "Tiene abonos o cambios de cuotas"} action={<InfoTip>{payment
-      ? "Para cambiar su valor o su fecha, bórralo y regístralo de nuevo desde el extracto."
-      : "Para cambiar su valor, deshaz primero los abonos o los cambios desde su detalle."}</InfoTip>}>Solo puedes cambiar comercio, categoría y nota</Alert>
+      ? "Para cambiar valor o fecha, bórralo y regístralo de nuevo."
+      : "Para cambiar el valor, deshaz antes sus abonos o cambios."}</InfoTip>}>Solo puedes cambiar comercio, categoría y nota</Alert>
     {serverError && <span role="alert" className="ui:rounded-block ui:bg-danger-soft ui:px-4 ui:py-3 ui:text-danger">{serverError}</span>}
     <Panel label="Datos editables">
       <div className="ui:grid ui:grid-cols-1 ui:gap-4 ui:md:grid-cols-2">

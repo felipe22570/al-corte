@@ -60,7 +60,7 @@ export function SubscriptionActions({ subscription, cards, categories, charges, 
     <SubscriptionDialog cards={cards} categories={categories} today={today} subscription={subscription} open={dialog === "edit"} onOpenChange={(open) => setDialog(open ? "edit" : null)} onSaved={show} />
     <Dialog title={`¿Cancelar ${name}?`} open={dialog === "cancel"} onOpenChange={(open) => setDialog(open ? "cancel" : null)}
       footer={<><Button variant="danger" disabled={busy} onClick={() => void change("cancelled", "Suscripción cancelada")}>{busy ? "Guardando…" : "Cancelar suscripción"}</Button><DialogClose>Volver</DialogClose></>}>
-      <p className="ui:m-0 ui:text-text-2">Deja de generar cobros en Al Corte. No la cancela con el proveedor.</p>
+      <p className="ui:m-0 ui:text-text-2">Deja de generar cobros. No la cancela con el proveedor.</p>
       {error && <span role="alert" className="ui:text-support ui:text-danger">{error}</span>}
     </Dialog>
     <Dialog title="Últimos cobros" open={dialog === "charges"} onOpenChange={(open) => setDialog(open ? "charges" : null)}>

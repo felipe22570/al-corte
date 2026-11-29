@@ -19,7 +19,7 @@ export function SideNav({ draftCount }: { draftCount: number }) {
       {navItems().map((item) => {
         const current = item.key === active;
         return <Link key={item.key} href={item.href} data-v2-button="" aria-current={current ? "page" : undefined}
-          className={cx("ui:flex ui:h-9 ui:items-center ui:justify-between ui:gap-2 ui:rounded-item ui:px-2.5 ui:no-underline", current ? "ui:bg-surface-raised ui:font-semibold ui:text-text" : "ui:text-text-2 ui:hover:text-text")}>
+          className={cx("ui:flex ui:h-9 ui:items-center ui:justify-between ui:gap-2 ui:rounded-item ui:px-2.5 ui:no-underline", current ? "ui:bg-surface ui:font-semibold ui:text-text ui:dark:bg-surface-raised" : "ui:text-text-2 ui:hover:text-text")}>
           {item.label}
           {item.key === "drafts" && draftCount > 0 && <span className="ui:rounded-full ui:bg-track ui:px-2 ui:py-px ui:text-tag ui:font-semibold ui:text-text" aria-label={`${draftCount} por confirmar`}>{draftCount}</span>}
         </Link>;

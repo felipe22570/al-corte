@@ -159,7 +159,7 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
   let previewError = "";
   if (parsed.success && selectedCard) {
     try { preview = buildTransactionPlan(parsed.data, selectedCard, edit?.original); }
-    catch (error) { previewError = parsed.data.inProgress && error instanceof Error ? `${error.message}${error.message.endsWith(".") ? "" : "."}` : "No pudimos calcular las cuotas. Revisa el valor y la cantidad."; }
+    catch (error) { previewError = parsed.data.inProgress && error instanceof Error ? `${error.message}${error.message.endsWith(".") ? "" : "."}` : "No pudimos calcular las cuotas. Revisa valor y cantidad."; }
   }
   // F21 (R11, D54): interest of the plan with the card rule; everything about the future is an estimate.
   const cost = preview && allowsInstallments ? deferralCostSummary(preview.deferral, today) : null;
@@ -400,7 +400,7 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
       </div>
 
       {values.type === "cash_advance" && !values.inProgress && <FormRow id="expense-advance-fee" label="Comisión" error={errorOf("advanceFee")} className="ui:max-md:border-t ui:max-md:border-line"
-        hint={<span className="ui:max-md:hidden">La de tu tarjeta por defecto; cámbiala si el banco cobró otra.</span>}>
+        hint={<span className="ui:max-md:hidden">La de tu tarjeta; cámbiala si el banco cobró otra.</span>}>
         <Input id="expense-advance-fee" inputMode="decimal" autoComplete="off" placeholder={selectedCard ? formatAmountInput(selectedCard.advanceFee) : "0"} className={cx("ui:tabular-nums", rowControl)} {...aria("advanceFee", "expense-advance-fee", true)} {...form.register("advanceFee")} />
       </FormRow>}
 
@@ -451,7 +451,7 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
 
       {previewError && <span role="alert" className="ui:text-support ui:text-danger">{previewError}</span>}
       {draftNotice && <span className="ui:flex ui:flex-wrap ui:items-center ui:gap-3 ui:text-support ui:max-md:pt-3">
-        <span role="status" className={draftNotice === "unavailable" ? "ui:text-warning" : "ui:text-text-3"}>{draftNotice === "unavailable" ? "No pudimos conservar el borrador. No cierres esta pestaña sin guardar." : "Borrador guardado en esta pestaña"}</span>
+        <span role="status" className={draftNotice === "unavailable" ? "ui:text-warning" : "ui:text-text-3"}>{draftNotice === "unavailable" ? "No pudimos guardar el borrador. No cierres esta pestaña." : "Borrador guardado en esta pestaña"}</span>
         {draftNotice !== "unavailable" && <Button variant="link" onClick={discardFormDraft}>{edit || captured ? "Deshacer cambios" : "Descartar borrador"}</Button>}
       </span>}
 

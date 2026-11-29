@@ -7,6 +7,7 @@ import { closeStatement } from "@/lib/actions/statements";
 import type { Currency } from "@/lib/domain/money";
 import { formatAmountInput } from "@/lib/money-input";
 import { formatMoney, formatSignedMoney } from "@/lib/format";
+import { FormActions } from "../form-actions";
 import { Button } from "../button";
 import { Chip } from "../chip";
 import { cx } from "../cx";
@@ -92,7 +93,7 @@ export function ReconcileForm({ statementId, today, backHref, currencies, rateEa
       }
       router.push(backHref);
     } catch {
-      setError("No pudimos guardar la conciliación. Revisa tu conexión e intenta de nuevo.");
+      setError("No pudimos guardar la conciliación. Revisa tu conexión.");
     } finally {
       setBusy(false);
     }
@@ -100,6 +101,9 @@ export function ReconcileForm({ statementId, today, backHref, currencies, rateEa
 
   const update = (currency: Currency, key: keyof ReconcileInputs, value: string) => setValues((current) => ({ ...current, [currency]: { ...current[currency]!, [key]: value } }));
 
+  const secondary = reconciled
+    ? <ReopenReconciliationButton statementId={statementId} currencies={currencies.map((item) => item.currency)} today={today} />
+    : <Button disabled={busy || invalid} onClick={() => void submit(false)}>Guardar sin conciliar</Button>;
   return <>
     <Panel label="Valores del extracto">
       <div className="ui:overflow-x-auto">
@@ -168,13 +172,16 @@ export function ReconcileForm({ statementId, today, backHref, currencies, rateEa
         {purchases.length > shownPurchases.length && <Button variant="link" className="ui:mt-2 ui:self-start" onClick={() => setAllPurchases(true)}>Ver las {purchases.length} compras</Button>}
       </Panel>}
     </div>
-    <div className="ui:flex ui:flex-wrap ui:items-center ui:gap-4">
+    {/* On a phone only the main action and Cancelar stay fixed; the second action follows below. */}
+    <FormActions>
       {reconciled
-        ? <><Button variant="primary" disabled={busy || invalid} onClick={() => void submit(false)}>{busy ? "Guardando…" : "Guardar cambios"}</Button><ReopenReconciliationButton statementId={statementId} currencies={currencies.map((item) => item.currency)} today={today} /></>
-        : <><Button variant="primary" disabled={busy || invalid} onClick={() => void submit(true)}>{busy ? "Guardando…" : "Guardar conciliación"}</Button><Button disabled={busy || invalid} onClick={() => void submit(false)}>Guardar sin conciliar</Button></>}
+        ? <Button variant="primary" className="ui:max-md:flex-1" disabled={busy || invalid} onClick={() => void submit(false)}>{busy ? "Guardando…" : "Guardar cambios"}</Button>
+        : <Button variant="primary" className="ui:max-md:flex-1" disabled={busy || invalid} onClick={() => void submit(true)}>{busy ? "Guardando…" : "Guardar conciliación"}</Button>}
+      <span className="ui:contents ui:max-md:hidden">{secondary}</span>
       <Link href={backHref} className="ui:text-support">Cancelar</Link>
       {invalid && !rateInvalid && <span role="alert" className="ui:text-support ui:text-danger">Escribe los valores como en el extracto, por ejemplo 1.234.567,89.</span>}
       {error && <span role="alert" className="ui:text-support ui:text-danger">{error}</span>}
-    </div>
+    </FormActions>
+    <span className="ui:md:hidden">{secondary}</span>
   </>;
 }

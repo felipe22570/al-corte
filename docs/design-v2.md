@@ -21,7 +21,7 @@ Modo oscuro (principal) y claro. Los nombres son los tokens a definir en `app/v2
 | --- | --- | --- | --- |
 | `ground` | `#0D1014` | `#EEF1F4` | Fondo de la página y de los campos |
 | `surface` | `#151A21` | `#FFFFFF` | Paneles |
-| `surface-raised` | `#1D242E` | `#FFFFFF` | Bloque principal, elemento de navegación activo, bloques dentro de un panel |
+| `surface-raised` | `#1D242E` | `#F3F5F8` | Bloque principal (en claro se invierte, ver abajo), elemento de navegación activo (en claro, `surface`), bloques dentro de un panel |
 | `line` | `#222A33` | `#E3E7EC` | Separadores de filas |
 | `track` | `#27303B` | `#E3E7EC` | Fondo de barras, etiqueta neutra, opción seleccionada de un selector |
 | `field-border` | `#2E3845` | `#D5DAE1` | Borde de campos |
@@ -51,7 +51,7 @@ Modo oscuro (principal) y claro. Los nombres son los tokens a definir en `app/v2
 
 Las claves `card-N` ya guardadas en `cards.color` se conservan; solo cambian sus valores.
 
-**Modo claro pendiente:** con estos valores el bloque principal queda igual a los demás paneles. Antes de implementarlo hay que darle jerarquía propia (por ejemplo, borde o fondo distinto) y validarlo con el dueño.
+**Modo claro (aprobado el 28 de noviembre de 2026, paso 54):** el bloque principal de cada pantalla (Inicio, Mes, Suscripciones, Movimiento, "Próximo pago" de Tarjeta y "Así queda" de los formularios de gasto) usa siempre los colores del modo oscuro, con `data-ui-theme="dark"`; en claro queda invertido sobre la página y se distingue de los paneles blancos. Los bloques dentro de un panel usan `surface-raised` (`#F3F5F8`), y lo elevado directamente sobre el fondo (navegación activa, "Para atender" de Tarjeta) es blanco.
 
 ## Reglas de contenido
 
@@ -121,7 +121,7 @@ Vienen de lo que la app hace hoy; el rediseño no las cambia, salvo el estado de
 | Botón principal | 40 px | 48–52 px |
 | Botón secundario, campo en fila densa | 36 px | 44 px |
 | Campo de formulario | 40 px | 44 px, texto de 16 px |
-| Área táctil mínima | — | 44 × 44 px |
+| Área táctil mínima | — | 44 × 44 px (con puntero táctil, un área invisible centrada amplía enlaces, ayudas "i", interruptores y selectores sin cambiar el diseño) |
 
 - **Principal:** fondo `primary`, texto `on-primary`. Como máximo uno por pantalla.
 - **Suave:** fondo `primary-soft`, texto `primary` ("Nuevo gasto" en la navegación).
@@ -134,7 +134,7 @@ Vienen de lo que la app hace hoy; el rediseño no las cambia, salvo el estado de
 - **Escritorio:** navegación lateral de 216–248 px (Inicio, Por confirmar con contador, Tarjetas, Movimientos, Suscripciones, Ajustes) con "Nuevo gasto" arriba. Contenido centrado con ancho máximo de 1120 px; formularios, 860–980 px.
 - **Celular:** navegación inferior (Inicio, Tarjetas, botón central de nuevo gasto, Movimientos, Más). Pantallas de detalle con "‹ volver" arriba.
 - **Columnas:** rejillas `repeat(auto-fit, minmax(340px, 1fr))`, que pasan a una columna en pantallas angostas. Tablas anchas con scroll horizontal propio.
-- **Formularios largos** (tarjeta, nuevo gasto, registrar pago, conciliar) son páginas; **formularios cortos** (suscripción, categoría, cambiar cuotas) son diálogos, con lo poco frecuente en "Más opciones". En celular, un diálogo ocupa la pantalla completa.
+- **Formularios largos** (tarjeta, nuevo gasto, registrar pago, conciliar) son páginas, con la acción principal fija abajo en celular; **formularios cortos** (suscripción, categoría, cambiar cuotas) son diálogos, con lo poco frecuente en "Más opciones". En celular, un diálogo ocupa la pantalla completa.
 - El contenedor de la app debe admitir más adelante un panel lateral derecho para el chat.
 
 ## Componentes

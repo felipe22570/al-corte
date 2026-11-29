@@ -47,8 +47,8 @@ export function MovementListView({ data, filters, today }: { data: MovementList;
       {next <= currentMonth ? arrow(next, "Mes siguiente", ChevronRight) : <span aria-hidden="true" className="ui:size-9 ui:max-md:size-11" />}
     </div>} />
     <MovementFilters filters={filters} cards={cards} categories={categories} />
-    {!shown.length ? <EmptyState title={hasFilters ? "Sin resultados" : `Sin movimientos en ${monthTitle(filters.mes).split(" ")[0]!.toLocaleLowerCase("es-CO")}`}
-      action={hasFilters ? <Link href={v2Routes.movements({ mes: filters.mes })}>Limpiar filtros</Link>
+    {!shown.length ? <EmptyState {...(hasFilters ? { text: "Sin movimientos con estos filtros" } : { title: `Sin movimientos en ${monthTitle(filters.mes).split(" ")[0]!.toLocaleLowerCase("es-CO")}` })}
+      action={hasFilters ? <ButtonLink href={v2Routes.movements({ mes: filters.mes })}>Limpiar filtros</ButtonLink>
         : cards.length ? <ButtonLink href={v2Routes.newMovement()} variant="soft">Nuevo gasto</ButtonLink> : <Link href={v2Routes.newCard}>Agregar una tarjeta</Link>} />
       : <section aria-label="Lista de movimientos" className="ui:flex ui:min-w-0 ui:flex-col ui:rounded-panel ui:bg-surface ui:px-6 ui:pt-2 ui:pb-6 ui:max-md:bg-transparent ui:max-md:p-0">
         {/* Desktop: one table with a header row per day. */}

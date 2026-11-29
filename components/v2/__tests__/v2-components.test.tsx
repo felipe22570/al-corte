@@ -171,3 +171,38 @@ describe("navigation and fields", () => {
     expect(renderToStaticMarkup(<Chip variant="estimated">Estimado</Chip>)).toContain("Estimado");
   });
 });
+
+describe("states and light theme (plan 54)", async () => {
+  const { HeroPanel } = await import("../panel");
+  const { ScreenSkeleton } = await import("../screen-skeleton");
+  const { FormActions } = await import("../form-actions");
+  const { default: V2Error } = await import("../../../app/v2/error");
+
+  it("inverts the main block with the dark colors and its own text color", () => {
+    const html = renderToStaticMarkup(<HeroPanel label="Próximo pago">$1</HeroPanel>);
+    expect(html).toContain('data-ui-theme="dark"');
+    expect(html).toContain("ui:bg-surface-raised ui:text-text");
+  });
+
+  it("announces a loading screen once and draws each block it lists", () => {
+    const html = renderToStaticMarkup(<ScreenSkeleton blocks={[{ kind: "hero" }, { kind: "stats" }, { kind: "panel", rows: 2 }, { kind: "pair", rows: 1 }, { kind: "chart" }, { kind: "form", fields: 3 }, { kind: "upload" }]} narrow />);
+    expect(html).toContain('role="status"');
+    expect(html).toContain("Cargando…");
+    expect(html).toContain("ui:max-w-form");
+    expect(html.match(/data-ui-theme="dark"/g)).toHaveLength(1);
+    expect(html).toContain("ui:border-dashed");
+  });
+
+  it("offers Reintentar on a loading error without showing the error", () => {
+    const retry = vi.fn();
+    const html = renderToStaticMarkup(<V2Error error={new Error("detalle interno")} retry={retry} />);
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("No pudimos cargar esta pantalla");
+    expect(html).toContain("Reintentar");
+    expect(html).not.toContain("detalle interno");
+  });
+
+  it("keeps the actions of a long form fixed above the bottom navigation on a phone", () => {
+    expect(renderToStaticMarkup(<FormActions><button>Guardar</button></FormActions>)).toContain("ui:max-md:sticky ui:max-md:bottom-21");
+  });
+});

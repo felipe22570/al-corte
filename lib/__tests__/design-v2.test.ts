@@ -22,6 +22,8 @@ describe("v2 tokens (docs/design-v2.md)", () => {
   it("keeps the values of docs/design-v2.md in both themes", () => {
     expect(themes.dark).toMatchObject({ ground: "#0d1014", surface: "#151a21", text: "#f3f5f8", primary: "#3dbe8b", "card-1": "#5b9dff" });
     expect(themes.light).toMatchObject({ ground: "#eef1f4", surface: "#ffffff", text: "#121820", primary: "#0f6b4f", "card-1": "#2f6fdb" });
+    // Plan 54: blocks inside a white panel are a soft gray in the light theme; the main block inverts instead.
+    expect(themes.light["surface-raised"]).toBe("#f3f5f8");
     // The light scrim is the text color at 50 % (rgb with alpha), so it is not a plain hex value.
     expect(Object.keys(themes.dark).filter((key) => key !== "scrim").sort()).toEqual(Object.keys(themes.light).sort());
     expect(css).toContain("--v2-scrim: rgb(18 24 32 / 0.5);");
@@ -33,10 +35,22 @@ describe("v2 tokens (docs/design-v2.md)", () => {
       ["text", "track"], ["text-2", "track"],
       ["on-primary", "primary"], ["primary", "primary-soft"], ["primary", "ground"], ["primary", "surface"], ["primary", "surface-raised"],
       ["warning", "warning-soft"], ["danger", "danger-soft"], ["danger", "ground"], ["danger", "surface"], ["ground", "text"],
+      ["warning", "surface"], ["warning", "surface-raised"], ["danger", "surface-raised"],
     ];
     for (const [name, theme] of Object.entries(themes)) {
       for (const [text, background] of pairs) expect(contrast(theme[text]!, theme[background]!), `${name}: ${text} sobre ${background}`).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it("inverts the main block and gives every control a 44 px touch area on touch screens (plan 54)", () => {
+    // The dark variant also applies inside an inverted block, so its own dark styles keep working on the light theme.
+    expect(css).toContain('@custom-variant dark (&:is(.dark *, [data-ui-theme="dark"], [data-ui-theme="dark"] *));');
+    const touch = css.match(/@media \(pointer: coarse\) \{([\s\S]+?)\n  \}\n/)?.[1] ?? "";
+    expect(touch).toContain("width: max(100%, 44px);");
+    expect(touch).toContain("height: max(100%, 44px);");
+    expect(touch).toMatch(/:is\(a, button, summary, label:has\(> input\), \[role="radio"\], \[role="switch"\]\)::after/);
+    // Inside the base layer, so position utilities (ui:fixed, ui:absolute) still win.
+    expect(css.indexOf("@media (pointer: coarse)")).toBeGreaterThan(css.indexOf("@layer base {"));
   });
 
   it("uses Tailwind only with its own prefix and without default scales", () => {

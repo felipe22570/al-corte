@@ -64,7 +64,7 @@ export function InstallmentChangeDialog({ transactionId, label, currency, remain
       setOpen(false);
       router.refresh();
     } catch {
-      setError("No pudimos cambiar las cuotas. Revisa tu conexión e intenta de nuevo.");
+      setError("No pudimos cambiar las cuotas. Revisa tu conexión.");
     } finally {
       setBusy(false);
     }
