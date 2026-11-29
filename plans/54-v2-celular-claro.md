@@ -1,10 +1,10 @@
 # Paso 54 — Celular, modo claro y estados
 
 - **Hito PRD:** H13 (parte 9 de 11)
-- **Estado:** 🟡 En progreso
+- **Estado:** ✅ Terminado y verificado
 - **Inicio:** 2026-11-28
-- **Fin:**
-- **Commit:**
+- **Fin:** 2026-11-28
+- **Commit:** 0af38d1
 - **Depende de:** 48 a 53
 - **Decisiones aplicables (decididas, ver README):** D60, D62, D66
 
@@ -40,7 +40,7 @@ pnpm build && pnpm start
 ```
 
 - [x] Capturas de cada ruta a 360 y 1440 px, en oscuro y claro, anotadas en las notas.
-- [ ] Revisión del dueño en su celular.
+- [x] Revisión del dueño en su celular.
 
 
 ## Criterios de terminado
@@ -58,3 +58,4 @@ pnpm build && pnpm start
 - 2026-11-28 — Accesibilidad: foco visible con contorno `primary` en todos los controles (verde claro dentro del bloque invertido); orden de tabulación comprobado en Inicio (saltar al contenido, navegación y contenido); tablas con encabezados reales y barras con texto alternativo (`role="img"`), sin cambios.
 - 2026-11-28 — Capturas (92) en el scratchpad de la sesión, carpeta `s54/`: `<ruta>-<oscuro|claro>-<1440|360>.png` para inicio, meses, mes-por-pagar, mes-abierto, mes-estimado, tarjetas, tarjeta, extracto-cortado, extracto-abierto, pago, conciliar, movimientos, movimiento, editar-movimiento, nuevo-gasto, confirmar-borrador, por-confirmar, suscripciones, ajustes, nueva-tarjeta, editar-tarjeta, importar y no-encontrada.
 - 2026-11-28 — Verificación: `pnpm typecheck`, `pnpm lint`, `pnpm test` (1009 pruebas), `pnpm test:coverage` (dominio al 100 %), integración local (279 en `lib/`), `pnpm build` y `pnpm start` en verde, sin errores en consola. Sin cambios en `app/(app)`, `app/(auth)`, `components/` fuera de v2, `app/globals.css` ni `DESIGN.md`. Pendiente: revisión del dueño en su celular, que requiere publicar.
+- 2026-11-28 — Revisión del dueño en su celular aprobada sobre el despliegue de `0af38d1`.
