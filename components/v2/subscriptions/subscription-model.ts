@@ -27,9 +27,11 @@ export function nextCharge(subscription: SubscriptionRecord, charges: Subscripti
   return nextChargeDate(subscription, chargedToday ? addDays(today, 1) : today);
 }
 
-/** Tags of a row: a trial that has not ended (amber within 7 days), its installments (D35) and a pause. */
+/** Tags of a row: a yearly charge, a trial that has not ended (amber within 7 days), its installments (D35) and a pause. */
 export function subscriptionTags(subscription: SubscriptionRecord, today: IsoDate): Array<{ label: string; variant: ChipVariant }> {
   const tags: Array<{ label: string; variant: ChipVariant }> = [];
+  // Monthly is the default; a yearly amount must not read as a monthly one.
+  if (subscription.frequency === "yearly") tags.push({ label: "Anual", variant: "neutral" });
   if (subscription.status === "active" && subscription.trialEndsAt && compareIsoDates(subscription.trialEndsAt, today) >= 0) {
     tags.push({ label: `Prueba hasta el ${formatDateShort(subscription.trialEndsAt, today)}`, variant: isTrialEndingSoon(subscription.trialEndsAt, today) ? "warning" : "estimated" });
   }

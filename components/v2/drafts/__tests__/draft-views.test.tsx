@@ -44,6 +44,8 @@ describe("draft model", () => {
     }), item!.history, today);
     expect(tags.map((tag) => [tag.label, tag.variant])).toEqual([["Subió $3.550", "warning"], ["Ya lo registraste", "neutral"], ["Leído con IA", "estimated"], ["Revisar", "warning"], ["Como el 5 nov", "neutral"]]);
     expect(draftTags(draft({ status: "unknown_card", subscription: { name: "X", change: { charged: "10", expected: "12", currency: "COP" } } }), null, today).map((tag) => tag.label)).toEqual(["Bajó $2", "Tarjeta no registrada"]);
+    expect(draftTags(draft({ type: "cash_advance" }), null, today).map((tag) => [tag.label, tag.variant])).toEqual([["Avance", "neutral"]]);
+    expect(draftTags(draft({ type: "refund", candidates: [{ id: "t", cardId: visa, amount: "48450", currency: "COP", date: today, merchant: "X", linked: false }] }), null, today).map((tag) => tag.label)).toEqual(["Devolución", "Ya lo registraste"]);
     expect(draftName(draft({ suggestions: parseDraftSuggestions({ confidence: "alta", merchantName: "Streaming" }) }))).toBe("Streaming");
     expect(draftName(draft({ merchantRaw: null }))).toBe("Movimiento sin leer");
   });

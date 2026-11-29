@@ -42,6 +42,7 @@ describe("subscription model", () => {
     expect(subscriptionTags(sub("a", { trialEndsAt: "2026-11-25" }), today)).toEqual([{ label: "Prueba hasta el 25 nov", variant: "warning" }]);
     expect(subscriptionTags(sub("a", { trialEndsAt: "2026-11-01" }), today)).toEqual([]);
     expect(subscriptionTags(sub("a", { installmentsCount: 36, status: "paused", trialEndsAt: "2026-12-13" }), today)).toEqual([{ label: "36 cuotas", variant: "neutral" }, { label: "Pausada", variant: "neutral" }]);
+    expect(subscriptionTags(sub("a", { frequency: "yearly" }), today)).toEqual([{ label: "Anual", variant: "neutral" }]);
     expect([inTrial(sub("a", { trialEndsAt: "2026-12-13" }), today), inTrial(sub("a", { trialEndsAt: today }), today), inTrial(sub("a"), today)]).toEqual([true, false, false]);
   });
 

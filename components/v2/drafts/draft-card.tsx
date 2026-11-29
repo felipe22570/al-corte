@@ -55,6 +55,9 @@ export function DraftCard({ item, cards, categories, labels, today, onDone }: {
   const tags = draftTags(draft, history, today);
   const moment = draftMoment(draft.occurredOn, draft.occurredTime, today);
   const editHref = v2Routes.newMovement({ draftId: draft.id });
+  // A hint only (D66): "Confirmar" keeps the currency of the alert, so the owner must see it on every screen size.
+  const billingHint = draft.suggestions?.billingCurrency && draft.suggestions.billingCurrency !== draft.currency
+    ? <span className="ui:text-support ui:text-text-3">Se factura en {draft.suggestions.billingCurrency === "USD" ? "dólares" : "pesos"}</span> : null;
 
   async function run(action: () => Promise<{ ok: boolean; error?: string }>, message: string) {
     setBusy(true);
@@ -97,7 +100,7 @@ export function DraftCard({ item, cards, categories, labels, today, onDone }: {
       </span>
       <span className="ui:flex ui:flex-col ui:items-end ui:max-md:hidden">
         {draft.amount && draft.currency && <span className="ui:font-display ui:text-amount-sm ui:tabular-nums">{formatMoney(draft.amount, draft.currency)}</span>}
-        {draft.suggestions?.billingCurrency && draft.suggestions.billingCurrency !== draft.currency && <span className="ui:text-support ui:text-text-3">Se factura en {draft.suggestions.billingCurrency === "USD" ? "dólares" : "pesos"}</span>}
+        {billingHint}
       </span>
     </div>
 
@@ -107,6 +110,7 @@ export function DraftCard({ item, cards, categories, labels, today, onDone }: {
       </Field>
       <span className="ui:flex ui:flex-col ui:items-end ui:self-center ui:md:hidden">
         {draft.amount && draft.currency && <span className="ui:font-display ui:text-amount-sm ui:tabular-nums">{formatMoney(draft.amount, draft.currency)}</span>}
+        {billingHint}
       </span>
       {unknownCard && <Field id={`${id}-card`} label="Tarjeta" className="ui:col-span-2 ui:md:order-4 ui:md:flex-[1_1_12rem]">
         <Select id={`${id}-card`} value={cardId} disabled={busy} onChange={(event) => setCardId(event.target.value)} className="ui:h-9 ui:max-md:h-11">

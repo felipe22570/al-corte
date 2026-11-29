@@ -33,7 +33,7 @@ import { InfoTip } from "../info-tip";
 import { Segmented } from "../segmented";
 import { Select } from "../select";
 import { Stepper } from "../stepper";
-import { ExpenseSummary, ExpenseSummaryLine, type ExpenseSummaryData } from "./expense-summary";
+import { ExpenseSummary, ExpenseSummaryLine, ExpenseSummaryNotes, type ExpenseSummaryData } from "./expense-summary";
 import { formTypes, suggestionParts, typeLabels } from "./movement-model";
 
 const suggestionFields: SuggestionField[] = ["categoryId", "currency", "fxRate", "installmentsCount", "isInternational", "interestFree"];
@@ -308,7 +308,7 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
     try { localStorage.setItem(storageKey("last-card-id"), input.cardId); } catch { /* La preferencia es opcional. */ }
     skipDraft.current = true;
     try { sessionStorage.removeItem(draftKey); } catch { /* El movimiento ya se guardó. */ }
-    router.push(captured ? `${v2Routes.drafts}?confirmado=1` : edit ? v2Routes.movement(edit.id) : `${v2Routes.home}?guardado=1`);
+    router.push(captured ? `${v2Routes.drafts}?confirmado=1` : edit ? `${v2Routes.movement(edit.id)}?actualizado=1` : `${v2Routes.home}?guardado=1`);
   }, (failed) => {
     setServerError("Revisa los campos señalados antes de guardar.");
     if (["type", "interestFree", "note", "isInternational"].some((field) => field in failed) && options.current) options.current.open = true;
@@ -449,6 +449,7 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
         </div>
       </details>
 
+      {summary && <div className="ui:md:hidden ui:max-md:pt-3"><ExpenseSummaryNotes data={summary} today={today} rateNote={!!edit} /></div>}
       {previewError && <span role="alert" className="ui:text-support ui:text-danger">{previewError}</span>}
       {draftNotice && <span className="ui:flex ui:flex-wrap ui:items-center ui:gap-3 ui:text-support ui:max-md:pt-3">
         <span role="status" className={draftNotice === "unavailable" ? "ui:text-warning" : "ui:text-text-3"}>{draftNotice === "unavailable" ? "No pudimos guardar el borrador. No cierres esta pestaña." : "Borrador guardado en esta pestaña"}</span>
@@ -456,7 +457,7 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
       </span>}
 
       <div className="ui:flex ui:flex-col ui:gap-3 ui:max-md:sticky ui:max-md:bottom-21 ui:max-md:z-20 ui:max-md:-mx-4 ui:max-md:-mb-4 ui:max-md:mt-3 ui:max-md:rounded-b-panel ui:max-md:border-t ui:max-md:border-line ui:max-md:bg-surface ui:max-md:p-4">
-        {summary && <span className="ui:md:hidden"><ExpenseSummaryLine data={summary} /></span>}
+        {summary && <span className="ui:md:hidden"><ExpenseSummaryLine data={summary} today={today} /></span>}
         <span className="ui:flex ui:flex-wrap ui:items-center ui:gap-4">
           <Button type="submit" variant="primary" disabled={isSubmitting || !!previewError} className="ui:max-md:flex-1">{isSubmitting ? "Guardando…" : captured ? "Confirmar" : "Guardar"}</Button>
           <Button variant="link" onClick={cancel}>Cancelar</Button>

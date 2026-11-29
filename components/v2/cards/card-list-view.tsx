@@ -11,6 +11,7 @@ import { EmptyState } from "../empty-state";
 import { PageHeader } from "../page-header";
 import { Panel } from "../panel";
 import { StatBlock } from "../stat-block";
+import { AvailableCredit } from "../available-credit";
 import { UtilizationBar } from "../utilization-bar";
 import { cardCounts, cardTerms } from "./card-model";
 import { UnarchiveCardButton } from "./unarchive-card-button";
@@ -37,7 +38,7 @@ function CardRow({ entry, today }: { entry: CardListEntry; today: IsoDate }) {
       {nextPayment
         ? <Figure big label="Próximo pago" cop={nextPayment.cop} usd={nextPayment.usd} estimated={nextPayment.estimated} detail={nextPayment.dueDate < today ? `Venció el ${formatDateShort(nextPayment.dueDate, today)}` : formatDateShort(nextPayment.dueDate, today)} />
         : <StatBlock label="Próximo pago" value={<span className="ui:font-display ui:text-amount-sm">Al día</span>} />}
-      <StatBlock label="Cupo disponible" value={<span className="ui:font-display ui:text-amount-sm ui:tabular-nums">{formatMoney(card.available, "COP")}</span>}
+      <StatBlock label="Cupo disponible" value={<AvailableCredit available={card.available} className="ui:font-display ui:text-amount-sm ui:tabular-nums" />}
         hint={<span className="ui:flex ui:flex-col ui:gap-1.5"><UtilizationBar percent={card.utilization.times(100).toNumber()} color={card.color} /><span>{formatPercent(card.utilization)} usado de {formatMoney(card.creditLimit ?? card.available.plus(card.used), "COP")}</span></span>} />
       {debt && <Figure label="Deuda total" cop={debt.cop} usd={debt.usd} estimated={debt.estimated} />}
       <Figure label="Extracto abierto" cop={open.cop} usd={open.usd} estimated={open.estimated} detail={`Corta el ${formatDateShort(open.cutoffDate, today)}`} />

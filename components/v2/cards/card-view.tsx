@@ -19,6 +19,7 @@ import { cutoffMonthName, relativeDays, weekdayDate } from "../months/month-mode
 import { PageHeader } from "../page-header";
 import { heroSurface, heroTheme, Panel } from "../panel";
 import { ResponsiveTabs } from "../tabs";
+import { AvailableCredit } from "../available-credit";
 import { UtilizationBar } from "../utilization-bar";
 import { cardMonthColumns, cardTerms, entryKind, purchaseEnd, purchaseTerms } from "./card-model";
 
@@ -161,7 +162,7 @@ export function CardView({ overview, today, allPurchases, historyHref }: { overv
       </div>
       <div className="ui:flex ui:flex-col ui:gap-2.5 ui:bg-surface ui:p-6 ui:max-md:p-5">
         <span className="ui:inline-flex ui:items-center ui:gap-2 ui:text-label ui:uppercase ui:text-text-3">Cupo disponible<InfoTip>{help}</InfoTip></span>
-        <span className="ui:font-display ui:text-amount ui:tabular-nums">{formatMoney(credit.available, "COP")}</span>
+        <AvailableCredit available={credit.available} className="ui:font-display ui:text-amount ui:tabular-nums" />
         <UtilizationBar percent={credit.utilization.times(100).toNumber()} color={card.color} />
         <span className="ui:text-support ui:text-text-2">{formatPercent(credit.utilization)} usado de {formatMoney(credit.creditLimit ?? credit.available.plus(credit.used), "COP")}</span>
       </div>

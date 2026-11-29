@@ -21,7 +21,7 @@ export function DeleteMovementButton({ id, warning }: { id: string; warning: str
       const result = await deleteTransaction(id);
       if (!result.ok) { setError(result.error); return; }
       setOpen(false);
-      router.push(v2Routes.movements());
+      router.push(v2Routes.movements({ eliminado: 1 }));
     } catch {
       setError("No pudimos borrar el movimiento. Intenta de nuevo.");
     } finally {

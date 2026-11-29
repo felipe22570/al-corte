@@ -82,7 +82,7 @@ Prompt sugerido para el agente al iniciar un paso:
 | 52 | [Por confirmar](52-v2-por-confirmar.md) | H13 | ✅ | ca60e7b |
 | 53 | [Suscripciones, Ajustes, Importar e inicio de sesión](53-v2-suscripciones-ajustes.md) | H13 | ✅ | 212b583 |
 | 54 | [Celular, modo claro y estados](54-v2-celular-claro.md) | H13 | ✅ | 0af38d1 |
-| 55 | [Uso en paralelo](55-v2-uso-paralelo.md) | H13 | ⬜ | |
+| 55 | [Uso en paralelo](55-v2-uso-paralelo.md) | H13 | 🟡 | |
 | 56 | [Cambio definitivo y retiro de la interfaz anterior](56-v2-cambio.md) | H13 | ⬜ | |
 
 **MVP cerrado el 12 de noviembre de 2026 por aprobación explícita del dueño con las limitaciones del paso 20.** Los veinte pasos están en ✅. Pasan 117 pruebas de Vitest, 167 pruebas SQL, cobertura de dominio 100 %, build y lint. La revisión adicional con la extensión real axe DevTools cubrió 52 combinaciones sin fallas confirmadas; los casos de contraste y foco se revisaron aparte. El cron remoto se ejecutó a las 05:00 de Bogotá y generó un solo cobro de 25.000 COP para la suscripción de prueba. La etiqueta `mvp` identifica el commit de cierre.

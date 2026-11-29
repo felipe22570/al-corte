@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ usePathname: () => "/v2/tarjetas/abc" }));
 
 import { Amount, amountText, currencyPair } from "../amount";
+import { AvailableCredit, availableCreditText } from "../available-credit";
 import { Chip } from "../chip";
 import { describedBy, Field } from "../field";
 import { InstallmentProgress, installmentProgress } from "../installment-progress";
@@ -132,6 +133,14 @@ describe("bars and columns", () => {
     expect(utilizationWidth(-5)).toBe(0);
     expect(utilizationWidth(Number.NaN)).toBe(0);
     expect(renderToStaticMarkup(<UtilizationBar percent={125.4} color="card-2" />)).toContain('aria-label="125 por ciento usado"');
+  });
+
+  it("names a sobrecupo in red instead of a negative available credit", () => {
+    expect(availableCreditText(new Decimal("8968905"))).toEqual({ overLimit: false, text: "$8.968.905" });
+    expect(availableCreditText(new Decimal("-120000"))).toEqual({ overLimit: true, text: "Sobrecupo de $120.000" });
+    expect(availableCreditText(new Decimal("-0.4")).text).toBe("Sobrecupo menor a $1");
+    expect(renderToStaticMarkup(<AvailableCredit available={new Decimal("-120000")} suffix=" disponibles" />)).toBe('<span class="ui:text-danger">Sobrecupo de $120.000</span>');
+    expect(renderToStaticMarkup(<AvailableCredit available={new Decimal("5000")} suffix=" disponibles" />)).toBe("<span>$5.000</span> disponibles");
   });
 });
 

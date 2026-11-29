@@ -2,6 +2,7 @@ import Decimal from "decimal.js";
 import { addDays, isValidIsoDate, type IsoDate } from "@/lib/domain/dates";
 import { statementCutoffFor } from "@/lib/domain/statements";
 import { formatDateShort, formatMoney } from "@/lib/format";
+import { historyTypeLabels } from "@/lib/history-types";
 import type { CapturedHistory } from "@/lib/draft-form";
 import type { InboxDraft } from "@/lib/queries/drafts";
 import type { TransactionInput } from "@/lib/validation/transaction";
@@ -17,13 +18,15 @@ export function draftMoment(date: IsoDate | null, time: string | null, today: Is
 export type DraftTag = { label: string; variant: ChipVariant };
 
 /**
- * Tags of a draft, most important first: a price change of its subscription, a possible duplicate, an unknown card, read
+ * Tags of a draft, most important first: its type when it is not a purchase, a price change of its subscription, a possible duplicate, an unknown card, read
  * by AI, to review, and the merchant history that filled it ("Como el 10 nov").
  */
 export function draftTags(draft: InboxDraft, history: CapturedHistory | null, today: IsoDate): DraftTag[] {
   const change = draft.subscription?.change;
   const difference = change ? new Decimal(change.charged).minus(change.expected) : null;
   const tags: Array<DraftTag | null> = [
+    // "Confirmar" saves the type the alert says: anything other than a purchase is named, as in v1.
+    draft.type && draft.type !== "purchase" ? { label: historyTypeLabels[draft.type] ?? "Movimiento", variant: "neutral" as const } : null,
     difference && !difference.isZero() ? { label: `${difference.gt(0) ? "Subió" : "Bajó"} ${formatMoney(difference.abs(), change!.currency)}`, variant: "warning" as const } : null,
     draft.candidates.length ? { label: "Ya lo registraste", variant: "neutral" as const } : null,
     draft.status === "unknown_card" ? { label: "Tarjeta no registrada", variant: "warning" as const } : null,

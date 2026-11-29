@@ -9,7 +9,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: 
 
 import { DetailsForm } from "../details-form";
 import { ExpenseForm } from "../expense-form";
-import { ExpenseSummary, ExpenseSummaryLine, type ExpenseSummaryData } from "../expense-summary";
+import { ExpenseSummary, ExpenseSummaryLine, ExpenseSummaryNotes, type ExpenseSummaryData } from "../expense-summary";
 import { MovementListView } from "../movement-list-view";
 import {
   dayGroups, dayLabel, deleteWarning, installmentStateLabel, installmentTableRows, movementKind, movementTotals, planEnd, shiftMonth, statementName, suggestionParts,
@@ -215,7 +215,9 @@ describe("Nuevo gasto", () => {
     expect(content).toContain("Primer pago 2 ene 2027");
     expect(content).toContain("Estimado");
     expect(content).toContain("Total $154.600");
-    expect(text(renderToStaticMarkup(<ExpenseSummaryLine data={summary} />))).toContain("Intereses $4.700");
+    const line = text(renderToStaticMarkup(<ExpenseSummaryLine data={summary} today={today} />));
+    expect(line).toContain("Intereses $4.700");
+    expect(line).toContain("Corte 15 dic · primer pago 2 ene 2027");
     const tracked = text(renderToStaticMarkup(<ExpenseSummary data={{ ...summary, tracking: { current: 3, count: 5, original: 4, alone: true } }} today={today} />));
     expect(tracked).toContain("Cuota 3 de 5");
     expect(tracked).toContain("Te faltan 2 cuotas después de esta.");
@@ -226,6 +228,20 @@ describe("Nuevo gasto", () => {
     expect(advance).toContain("Sin intereses");
     expect(advance).toContain("Comisión $6.840");
     expect(advance).toContain("Diferir cuesta un 25% más");
+  });
+
+  it("keeps the notes of the summary on phones, where \"Así queda\" is hidden (F10, F21)", () => {
+    expect(renderToStaticMarkup(<ExpenseSummaryNotes data={summary} today={today} />)).toBe("");
+    const costly = text(renderToStaticMarkup(<ExpenseSummaryNotes data={{ ...summary, exceedsThreshold: true, percent: d("0.25") }} today={today} />));
+    expect(costly).toContain("Diferir cuesta un 25% más");
+    const tracked = text(renderToStaticMarkup(<ExpenseSummaryNotes data={{ ...summary, tracking: { current: 3, count: 5, original: 4, alone: true } }} today={today} />));
+    expect(tracked).toContain("Te faltan 2 cuotas después de esta.");
+    expect(tracked).toContain("en lugar de 4");
+    expect(tracked).toContain("solo tendrá esta cuota");
+    expect(text(renderToStaticMarkup(<ExpenseSummaryLine data={{ ...summary, tracking: { current: 3, count: 5, original: null, alone: false } }} today={today} />))).toContain("Corte 15 dic · pago 2 ene 2027");
+    const advance = text(renderToStaticMarkup(<ExpenseSummaryNotes data={{ ...summary, count: 1, interest: d(0), advance: { rateEa: "0.3", fee: "6840" } }} today={today} />));
+    expect(advance).toContain("Tasa de avances 30,00% E.A.");
+    expect(text(renderToStaticMarkup(<ExpenseSummaryNotes data={summary} today={today} rateNote />))).toContain("Tasa al editar");
   });
 
   it("edits only merchant, category and note when the amounts are fixed (R9)", () => {

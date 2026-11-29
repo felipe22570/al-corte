@@ -18,6 +18,7 @@ import { PageHeader } from "../page-header";
 import { SavedToast } from "../saved-toast";
 import { Row, RowList } from "../row";
 import { StackedBar } from "../stacked-bar";
+import { AvailableCredit } from "../available-credit";
 import { UtilizationBar } from "../utilization-bar";
 
 function NextPayment({ home, cards, today }: { home: Home; cards: Map<string, CardIdentity>; today: IsoDate }) {
@@ -76,7 +77,7 @@ function Cards({ home }: { home: Home }) {
     {home.activeCards.map((card, index) => <div key={card.id} className={index > 0 ? "ui:flex ui:flex-col ui:gap-2 ui:border-t ui:border-line ui:pt-4" : "ui:flex ui:flex-col ui:gap-2"}>
       <div className="ui:flex ui:flex-wrap ui:items-baseline ui:justify-between ui:gap-x-3">
         <span className="ui:flex ui:items-center ui:gap-2"><CardDot color={card.color} size="sm" /><Link href={v2Routes.card(card.id)} className="ui:text-text ui:no-underline">{card.name} ···· {card.last4}</Link></span>
-        <span><span className="ui:font-display ui:text-amount-sm ui:tabular-nums">{formatMoney(card.available, "COP")}</span> <span className="ui:text-support ui:text-text-3">disponibles</span></span>
+        <span><AvailableCredit available={card.available} className="ui:font-display ui:text-amount-sm ui:tabular-nums" suffix={<> <span className="ui:text-support ui:text-text-3">disponibles</span></>} /></span>
       </div>
       <UtilizationBar percent={card.utilization.times(100).toNumber()} color={card.color} />
       <span className="ui:text-support ui:text-text-3">{formatPercent(card.utilization)} usado de {formatMoney(card.creditLimit ?? card.available.plus(card.used), "COP")}</span>

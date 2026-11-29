@@ -18,7 +18,7 @@ export function CategoryTags({ categories, counts }: { categories: CategoryRecor
       : <ul aria-labelledby="ajustes-categorias" className="ui:m-0 ui:flex ui:list-none ui:flex-wrap ui:gap-2 ui:p-0">
         {categories.map((category) => <li key={category.id}>
           <CategoryDialog category={category} onSaved={show} trigger={
-            <button type="button" aria-label={`${category.name}, ${counts[category.id] ?? 0} movimientos`}
+            <button type="button" aria-label={`${category.name}, ${counts[category.id] ?? 0} ${counts[category.id] === 1 ? "movimiento" : "movimientos"}`}
               className="ui:inline-flex ui:min-h-9 ui:cursor-pointer ui:items-center ui:gap-2 ui:rounded-control ui:border-0 ui:bg-surface-raised ui:px-3 ui:text-body ui:text-text ui:pointer-coarse:min-h-11">
               {category.name}
               {counts[category.id] ? <span className="ui:tabular-nums ui:text-text-3">{counts[category.id]}</span> : null}

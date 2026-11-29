@@ -84,7 +84,7 @@ export function MovementListView({ data, filters, today }: { data: MovementList;
                 return <Link key={row.id} href={v2Routes.movement(row.id)} data-v2-button="" className="ui:flex ui:min-h-14 ui:items-center ui:justify-between ui:gap-3 ui:border-t ui:border-line ui:py-2 ui:text-text ui:no-underline ui:first:border-t-0">
                   <span className="ui:flex ui:min-w-0 ui:items-center ui:gap-2.5">
                     {card && <CardDot color={card.color} size="sm" />}
-                    <span className="ui:min-w-0">{row.merchant || movementKind(row)}<span className="ui:block ui:text-support ui:text-text-3">{[row.category_id || !isCredit(row.type) ? categoryName(row.category_id) : null, movementKind(row, positions.get(row.id))].filter(Boolean).join(" · ")}</span></span>
+                    <span className="ui:min-w-0">{row.merchant || movementKind(row)}{card && <span className="ui:sr-only">, {card.name} ···· {card.last4}</span>}<span className="ui:block ui:text-support ui:text-text-3">{[row.category_id || !isCredit(row.type) ? categoryName(row.category_id) : null, movementKind(row, positions.get(row.id))].filter(Boolean).join(" · ")}</span></span>
                   </span>
                   <span className="ui:whitespace-nowrap ui:font-semibold ui:tabular-nums">{amountOf(row)}</span>
                 </Link>;

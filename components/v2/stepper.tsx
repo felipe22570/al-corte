@@ -36,7 +36,7 @@ export function Stepper({ id, name, label, min = 1, max = 36, value, defaultValu
   return <span className={cx("ui:flex ui:items-center ui:gap-2", className)}>
     <button type="button" className={square} aria-label={`Menos ${label.toLowerCase()}`} aria-controls={id} disabled={current <= min} onClick={() => change(stepValue(current, -1, min, max))}><Minus aria-hidden="true" className="ui:size-5" strokeWidth={1.75} /></button>
     <input id={id} name={name} type="text" inputMode="numeric" autoComplete="off" aria-label={label} aria-describedby={describedBy} aria-invalid={invalid || undefined}
-      className={cx(fieldControl, compact ? "ui:w-11 ui:shrink-0" : "ui:w-16 ui:shrink-0", "ui:text-center ui:tabular-nums")} value={text ?? String(current)}
+      className={cx(fieldControl, compact ? "ui:w-13 ui:shrink-0" : "ui:w-16 ui:shrink-0", "ui:text-center ui:tabular-nums")} value={text ?? String(current)}
       onChange={(event) => setText(event.target.value.replace(/\D/g, "").slice(0, 3))}
       onBlur={() => { if (text !== null) change(stepValue(text, 0, min, max)); }} />
     <button type="button" className={square} aria-label={`Más ${label.toLowerCase()}`} aria-controls={id} disabled={current >= max} onClick={() => change(stepValue(current, 1, min, max))}><Plus aria-hidden="true" className="ui:size-5" strokeWidth={1.75} /></button>

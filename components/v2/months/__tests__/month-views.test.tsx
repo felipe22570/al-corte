@@ -148,6 +148,7 @@ describe("Mes", () => {
     expect(html).toContain("Deuda total");
     expect(html).toContain("Vs. noviembre");
     expect(html).toContain("Vence en 5 días");
+    expect(html).toContain("· pagas el 2 dic");
     expect(html).toContain("Ahorro $97.747");
     expect(html).toContain('href="/v2/tarjetas/visa/extractos/2026-11-15/pago"');
     expect(html).toContain('aria-label="Más acciones del extracto Visa · corte 15 nov"');
@@ -167,6 +168,7 @@ describe("Mes", () => {
     expect(html).toContain("1 suscripción");
     expect(html).toContain("Mes en curso");
     expect(html).toContain("Ver tarjeta");
+    expect(html).toMatch(/Corta el \d+ dic · pagas el \d+ ene 2027/);
     expect(html).not.toContain("Registrar pago");
     expect(html).not.toContain("Deuda total");
   });
@@ -174,7 +176,7 @@ describe("Mes", () => {
   it("shows an estimated month with statements that do not exist yet and no actions", () => {
     const html = renderToStaticMarkup(<MonthView page={page(february)} today={today} />);
     expect(html).toContain("Total estimado · pagas el mar 2 feb 2027");
-    expect(html).toContain("aún no existe");
+    expect(html).toContain("· pagas el 2 feb 2027 · aún no existe");
     expect(html).toContain("US$ 9,99");
     expect(html).not.toContain("Registrar pago");
     expect(html).not.toContain("Ver extracto");

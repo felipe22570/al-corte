@@ -106,6 +106,11 @@ function HeroStats({ page, today }: { page: MonthPage; today: IsoDate }) {
   return <div className="ui:grid ui:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))] ui:gap-5">{stats}</div>;
 }
 
+/** Due date of one statement (F9): cards of the same payment month can be due on different days. */
+function dueText(statement: { dueDate: IsoDate }, today: IsoDate): string {
+  return `pagas el ${formatDateShort(statement.dueDate, today)}`;
+}
+
 function StatementsPanel({ page, cards, today }: { page: MonthPage; cards: CardIdentity[]; today: IsoDate }) {
   const groups = groupMonthStatements(page.month, cards, today);
   const cardLabel = (card: CardIdentity | undefined, detail: string) => <span className="ui:flex ui:items-center ui:gap-2.5">
@@ -130,7 +135,7 @@ function StatementsPanel({ page, cards, today }: { page: MonthPage; cards: CardI
           const saved = [savings?.COP && !savings.COP.isZero() ? formatMoney(savings.COP, "COP") : null, savings?.USD && !savings.USD.isZero() ? formatMoney(savings.USD, "USD") : null].filter(Boolean);
           const context = `${card?.name ?? "Tarjeta"} · corte ${formatDateShort(statement.cutoffDate, today)}`;
           return <tr key={statement.id} className="ui:border-t ui:border-line">
-            <td className="ui:py-3.5 ui:pr-3">{cardLabel(card, statement.periodStart ? `${formatDateShort(statement.periodStart, today)} – ${formatDateShort(statement.cutoffDate, today)}` : `Corte ${formatDateShort(statement.cutoffDate, today)}`)}</td>
+            <td className="ui:py-3.5 ui:pr-3">{cardLabel(card, `${statement.periodStart ? `${formatDateShort(statement.periodStart, today)} – ${formatDateShort(statement.cutoffDate, today)}` : `Corte ${formatDateShort(statement.cutoffDate, today)}`} · ${dueText(statement, today)}`)}</td>
             <td className="ui:px-3 ui:py-3.5 ui:text-right"><span className="ui:inline-flex ui:flex-col ui:items-end ui:gap-1"><AmountPair size="sm" cop={totals.cop} usd={totals.usd} stacked />{statementEstimated(statement) && <Chip variant="estimated">Estimado</Chip>}</span></td>
             <td className="ui:px-3 ui:py-3.5 ui:text-right ui:text-text-2">
               {statement.debt && <AmountPair cop={statement.debt.COP} usd={statement.debt.USD} stacked className="ui:font-normal" />}
@@ -160,7 +165,7 @@ function StatementsPanel({ page, cards, today }: { page: MonthPage; cards: CardI
         <tbody>{groups.open.map(({ statement, card }) => {
           const totals = statementTotals(statement);
           return <tr key={statement.id} className="ui:border-t ui:border-line">
-            <td className="ui:py-3.5 ui:pr-3">{cardLabel(card, `Corta el ${formatDateShort(statement.cutoffDate, today)}`)}</td>
+            <td className="ui:py-3.5 ui:pr-3">{cardLabel(card, `Corta el ${formatDateShort(statement.cutoffDate, today)} · ${dueText(statement, today)}`)}</td>
             <td className="ui:px-3 ui:py-3.5 ui:text-right"><AmountPair cop={totals.recordedCop} usd={totals.recordedUsd} stacked className="ui:font-normal" /></td>
             <td className="ui:px-3 ui:py-3.5 ui:text-right ui:text-text-2">{totals.projectedCop.isZero() && totals.projectedUsd.isZero() ? "—" : <AmountPair cop={totals.projectedCop} usd={totals.projectedUsd} stacked className="ui:font-normal" />}</td>
             <td className="ui:px-3 ui:py-3.5 ui:text-right"><AmountPair cop={totals.cop} usd={totals.usd} stacked /></td>
@@ -174,7 +179,7 @@ function StatementsPanel({ page, cards, today }: { page: MonthPage; cards: CardI
       {groups.virtual.map(({ statement, card }, index) => {
         const totals = statementTotals(statement);
         return <div key={`${statement.cardId}-${statement.cutoffDate}`} className={cx("ui:flex ui:flex-wrap ui:items-center ui:justify-between ui:gap-3 ui:py-3", (index > 0 || groups.cut.length + groups.open.length > 0) && "ui:border-t ui:border-line")}>
-          {cardLabel(card, `Corta el ${formatDateShort(statement.cutoffDate, today)} · aún no existe`)}
+          {cardLabel(card, `Corta el ${formatDateShort(statement.cutoffDate, today)} · ${dueText(statement, today)} · aún no existe`)}
           <span className="ui:flex ui:items-center ui:gap-3"><Chip variant="estimated">Estimado</Chip><AmountPair cop={totals.cop} usd={totals.usd} /></span>
         </div>;
       })}

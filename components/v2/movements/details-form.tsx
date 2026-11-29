@@ -40,7 +40,7 @@ export function DetailsForm({ id, payment, categories, initial, locked, today }:
     try {
       const result = await updateTransactionDetails(id, input);
       if (!result.ok) { setServerError(result.error); return; }
-      router.push(v2Routes.movement(id));
+      router.push(`${v2Routes.movement(id)}?actualizado=1`);
     } catch { setServerError("No pudimos actualizar el movimiento. Revisa tu conexión."); }
   });
   const disabled = (label: string, value: string) => <Field id={`${id}-${label}`} label={label}>
