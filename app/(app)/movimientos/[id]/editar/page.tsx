@@ -1,28 +1,38 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
+import { Alert } from "@/components/alert";
+import { DetailsForm } from "@/components/movements/details-form";
+import { ExpenseForm } from "@/components/movements/expense-form";
 import { PageHeader } from "@/components/page-header";
-import { TransactionDetailsForm } from "@/components/transaction-details-form";
-import { TransactionForm } from "@/components/transaction-form";
 import { todayInBogota } from "@/lib/domain/dates";
 import { loadTransactionEditForm } from "@/lib/queries/transaction-form";
+import { appRoutes } from "@/lib/routes";
 import { requireUser } from "@/lib/supabase/require-user";
 
 export const metadata: Metadata = { title: "Editar movimiento" };
 
-export default async function EditTransactionPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditMovementPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const { supabase, user } = await requireUser();
   const today = todayInBogota();
   const form = await loadTransactionEditForm(supabase, user.id, id, today);
   if (!form) notFound();
+  const header = (title: string) => <PageHeader trail={[{ href: appRoutes.movements(), label: "Movimientos" }, { href: appRoutes.movement(id), label: title }]} back={{ href: appRoutes.movement(id), label: "Movimiento" }} title="Editar movimiento" />;
   if (form.mode === "details") {
-    const reason = form.type === "payment"
-      ? "Este pago cubre un extracto. Para cambiar su valor o su fecha, bórralo y regístralo de nuevo desde el extracto."
-      : `${form.type === "cash_advance" ? "Este avance" : "Esta compra"} tiene abonos, saldos del banco o cambios de cuotas. Para cambiar su valor, deshazlos primero desde su detalle.`;
-    return <div className="mx-auto flex w-full max-w-xl flex-col gap-6"><PageHeader title="Editar movimiento" subtitle="Solo puedes cambiar categoría, comercio y nota." /><TransactionDetailsForm id={id} categories={form.categories} reason={reason} initial={form.details} /></div>;
+    return <div className="mx-auto flex w-full max-w-215 flex-col gap-6 max-md:gap-3">
+      {header(form.details.merchant || "Movimiento")}
+      <DetailsForm id={id} payment={form.type === "payment"} categories={form.categories} initial={form.details} locked={form.locked} today={today} />
+    </div>;
   }
   const { cards, categories, existingCutoffs, latestRate, cardArchived, categoryArchived, original, hasPaidInstallments, initial } = form;
-  return <div className="mx-auto flex w-full max-w-xl flex-col gap-6"><PageHeader title="Editar movimiento" subtitle="Revisa los datos antes de guardar." />{cardArchived && <p className="text-body">La tarjeta original está archivada. Elige una tarjeta activa para continuar.</p>}{categoryArchived && <p className="text-body">La categoría original está archivada. Elige una categoría activa o Sin categoría antes de guardar.</p>}{cards.length ? <TransactionForm userId={user.id} cards={cards} categories={categories} today={today} latestRate={latestRate} existingCutoffs={existingCutoffs} edit={{ id, original, hasPaidInstallments, initial }} /> : <p className="text-body">Necesitas una tarjeta activa para editar este movimiento.</p>}</div>;
+  return <div className="mx-auto flex w-full max-w-245 flex-col gap-6 max-md:gap-3">
+    {header(initial.merchant || "Movimiento")}
+    {cardArchived && <Alert tone="warning" title="Tarjeta archivada">Elige una tarjeta activa para guardar.</Alert>}
+    {categoryArchived && <Alert tone="warning" title="Categoría archivada">Elige otra o Sin categoría para guardar.</Alert>}
+    {cards.length
+      ? <ExpenseForm userId={user.id} cards={cards} categories={categories} today={today} latestRate={latestRate} existingCutoffs={existingCutoffs} edit={{ id, original, hasPaidInstallments, initial }} />
+      : <Alert tone="warning" title="Sin tarjetas activas">Necesitas una tarjeta activa para editar este movimiento.</Alert>}
+  </div>;
 }

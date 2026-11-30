@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 
-import { safeInternalPath } from "@/lib/routes";
+import { appRoutes, safeInternalPath } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
 
     if (!error) {
       // D63: the screen to open comes only as a validated internal path.
-      return NextResponse.redirect(`${origin}${safeInternalPath(searchParams.get("next"), "/movimientos")}`);
+      return NextResponse.redirect(`${origin}${safeInternalPath(searchParams.get("next"), appRoutes.home)}`);
     }
   }
 

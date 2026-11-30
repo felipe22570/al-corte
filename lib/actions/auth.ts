@@ -3,11 +3,11 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { safeInternalPath } from "@/lib/routes";
+import { appRoutes, safeInternalPath } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 
-/** Where the current interface lands after signing in. */
-const DEFAULT_AFTER_LOGIN = "/movimientos";
+/** Where the app lands after signing in: Inicio, with the next payment. */
+const DEFAULT_AFTER_LOGIN = appRoutes.home;
 
 function loginUrl(message: string) {
   return `/login?error=${encodeURIComponent(message)}`;

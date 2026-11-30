@@ -29,7 +29,7 @@ export function reviewDrafts(drafts: InboxDraft[], context: { cards: Transaction
 export type DraftReview = Awaited<ReturnType<typeof loadDraftReview>>;
 
 /**
- * Por confirmar of the new interface (plan 52, F18): open drafts with their starting values, active cards (to assign an
+ * Por confirmar (plan 52, F18): open drafts with their starting values, active cards (to assign an
  * unknown one and place the statement by R1), labels of every card, active categories and whether capture is on.
  */
 export async function loadDraftReview(supabase: ServerClient, userId: string, today: IsoDate) {

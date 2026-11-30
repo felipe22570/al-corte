@@ -1,15 +1,20 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-import { V2_BASE } from "@/lib/routes";
+import { appRoutes } from "@/lib/routes";
 import { getSupabaseEnv } from "./env";
 
+/** Prefixes that answer without a session: the magic-link callback and the signed alert ingest (R10). */
+const PUBLIC_PREFIXES = ["/auth/", "/api/"];
+
 /**
- * Paths that need a session before rendering. The current interface checks it in its layout; the new one (D58) is also
- * guarded here so no page under `/v2` renders without a session. Step 56 revisits this when the base moves to the root.
+ * Paths that need a session before rendering: every screen of the app. The app layout checks it too; the proxy also does
+ * so no page or loading skeleton streams without a session. The login, the public routes and static files stay open.
  */
 export function requiresSession(pathname: string): boolean {
-  return pathname === V2_BASE || pathname.startsWith(`${V2_BASE}/`);
+  if (pathname === appRoutes.login || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return false;
+  // Metadata files such as /icon.svg or /robots.txt.
+  return !/\.[a-z0-9]+$/i.test(pathname.split("/").at(-1) ?? "");
 }
 
 export async function updateSession(request: NextRequest) {

@@ -99,7 +99,7 @@ export function attentionItems(input: { months: PaymentMonthSummary[]; drafts: I
 
 export type Home = Awaited<ReturnType<typeof loadHome>>;
 
-/** Inicio of the new interface: payment months (R7), cards with their credit, next payment, "Cupo usado" and "Para atender". */
+/** Inicio: payment months (R7), cards with their credit, next payment, "Cupo usado" and "Para atender". */
 export async function loadHome(supabase: ServerClient, userId: string, today: IsoDate) {
   const source = createSupabaseMonthSource(supabase, userId);
   const [overview, cards, drafts] = await Promise.all([

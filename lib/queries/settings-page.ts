@@ -30,7 +30,7 @@ export function aiBudget(env: Record<string, string | undefined> = process.env):
 export type SettingsPage = Awaited<ReturnType<typeof loadSettingsPage>>;
 
 /**
- * Ajustes of the new interface (plan 53): the shared settings plus four new reads of data that already exists: movements
+ * Ajustes (plan 53): the shared settings plus four new reads of data that already exists: movements
  * per category, the latest captured alert, AI spending this month in Bogotá against the budget and the TRM in force.
  */
 export async function loadSettingsPage(supabase: ServerClient, userId: string, today: IsoDate, now: Date = new Date()) {

@@ -30,7 +30,7 @@ export type MonthCardDetails = {
   used: Decimal; available: Decimal; utilization: Decimal;
   /** Credit limit of the card (R5). */
   creditLimit?: Decimal;
-  /** D52: pesos used, kept in pesos; with `usdNet`, the "Cupo usado" of each currency in the new interface (D66). */
+  /** D52: pesos used, kept in pesos; with `usdNet`, the "Cupo usado" of each currency (D66). */
   copUsed?: Decimal;
   /** D52: net debt in dollars and the TRM that valued it; estimated with the TRM of each purchase without one. */
   usdNet?: Decimal; fxRate?: Decimal | null; fxEstimated?: boolean;

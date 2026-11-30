@@ -12,7 +12,7 @@ import { loadStatementBalances, summarizeStatementBalances, type StatementBalanc
 
 export type DetailCard = { id: string; name: string; bank: string; last4: string; color: CardColor; cutoff_day: number; payment_day: number; interest_mode: InterestMode; archived_at: string | null };
 export type CardStatement = { id: string; period_start: IsoDate; cutoff_date: IsoDate; due_date: IsoDate };
-/** A purchase (or, for the new interface, also a cash advance) in installments. Detail fields come only with `includeAdvances`. */
+/** A purchase (or, with `includeAdvances`, a cash advance) in installments. Detail fields come only with `includeAdvances`. */
 export type InstallmentPurchase = {
   id: string; merchant: string | null; currency: Currency; installments_count: number;
   type?: "purchase" | "cash_advance"; date?: IsoDate; interest_free?: boolean; rate_ea_applied?: string | null; subscription_id?: string | null;
@@ -62,7 +62,7 @@ export type CardDetail = NonNullable<Awaited<ReturnType<typeof loadCardDetail>>>
 
 /**
  * A card with its credit (D52), statements by period (F5), statements to close (F15) and installment purchases (F3). Null when
- * it does not exist. `includeAdvances` (new interface) also lists cash advances in installments, with their date and terms.
+ * it does not exist. `includeAdvances` also lists cash advances in installments, with their date and terms.
  */
 export async function loadCardDetail(supabase: ServerClient, userId: string, cardId: string, today: IsoDate, options: { includeAdvances?: boolean } = {}) {
   const [cardResult, balanceResult, statementResult, purchaseResult] = await Promise.all([

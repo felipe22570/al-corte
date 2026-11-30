@@ -94,7 +94,7 @@ export async function loadInstallmentPurchasesByCard(supabase: ServerClient, use
 
 export type CardList = Awaited<ReturnType<typeof loadCardList>>;
 
-/** Tarjetas of the new interface: active cards with their four figures and archived ones apart. */
+/** Tarjetas: active cards with their four figures and archived ones apart. */
 export async function loadCardList(supabase: ServerClient, userId: string, today: IsoDate) {
   const source = createSupabaseMonthSource(supabase, userId);
   const [overview, cards, subscriptions, purchases] = await Promise.all([

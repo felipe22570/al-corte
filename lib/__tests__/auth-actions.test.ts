@@ -27,31 +27,31 @@ describe("sign-in destination (D63)", () => {
     mocks.exchangeCodeForSession.mockReset().mockResolvedValue({ error: null });
   });
 
-  it("keeps the current landing screen without a destination", async () => {
-    await expect(signIn(form({ email: "owner@example.test", password: "secret" }))).rejects.toThrow("redirect:/movimientos");
+  it("lands on Inicio without a destination", async () => {
+    await expect(signIn(form({ email: "owner@example.test", password: "secret" }))).rejects.toThrow(/^redirect:\/$/);
   });
 
   it("opens an internal destination and ignores an external one", async () => {
-    await expect(signIn(form({ email: "owner@example.test", password: "secret", next: "/v2/tarjetas" }))).rejects.toThrow("redirect:/v2/tarjetas");
-    await expect(signIn(form({ email: "owner@example.test", password: "secret", next: "//example.com" }))).rejects.toThrow("redirect:/movimientos");
-    await expect(signIn(form({ email: "owner@example.test", password: "secret", next: "https://example.com/v2" }))).rejects.toThrow("redirect:/movimientos");
+    await expect(signIn(form({ email: "owner@example.test", password: "secret", next: "/tarjetas" }))).rejects.toThrow("redirect:/tarjetas");
+    await expect(signIn(form({ email: "owner@example.test", password: "secret", next: "//example.com" }))).rejects.toThrow(/^redirect:\/$/);
+    await expect(signIn(form({ email: "owner@example.test", password: "secret", next: "https://example.com/tarjetas" }))).rejects.toThrow(/^redirect:\/$/);
   });
 
   it("carries a validated destination through the magic link", async () => {
     await expect(signInWithMagicLink(form({ email: "owner@example.test" }))).rejects.toThrow("redirect:/login?message=");
     expect(mocks.signInWithOtp).toHaveBeenLastCalledWith({ email: "owner@example.test", options: { emailRedirectTo: "http://localhost:3000/auth/callback" } });
-    await expect(signInWithMagicLink(form({ email: "owner@example.test", next: "/v2" }))).rejects.toThrow("redirect:/login?message=");
-    expect(mocks.signInWithOtp).toHaveBeenLastCalledWith({ email: "owner@example.test", options: { emailRedirectTo: "http://localhost:3000/auth/callback?next=%2Fv2" } });
+    await expect(signInWithMagicLink(form({ email: "owner@example.test", next: "/tarjetas" }))).rejects.toThrow("redirect:/login?message=");
+    expect(mocks.signInWithOtp).toHaveBeenLastCalledWith({ email: "owner@example.test", options: { emailRedirectTo: "http://localhost:3000/auth/callback?next=%2Ftarjetas" } });
     await expect(signInWithMagicLink(form({ email: "owner@example.test", next: "//example.com" }))).rejects.toThrow("redirect:/login?message=");
     expect(mocks.signInWithOtp).toHaveBeenLastCalledWith({ email: "owner@example.test", options: { emailRedirectTo: "http://localhost:3000/auth/callback" } });
   });
 
   it("redirects the callback only to internal paths", async () => {
     const callback = async (query: string) => (await GET(new NextRequest(`http://localhost:3000/auth/callback?${query}`))).headers.get("location");
-    expect(await callback("code=abc")).toBe("http://localhost:3000/movimientos");
-    expect(await callback("code=abc&next=%2Fv2%2Ftarjetas")).toBe("http://localhost:3000/v2/tarjetas");
-    expect(await callback("code=abc&next=%2F%2Fexample.com")).toBe("http://localhost:3000/movimientos");
+    expect(await callback("code=abc")).toBe("http://localhost:3000/");
+    expect(await callback("code=abc&next=%2Ftarjetas")).toBe("http://localhost:3000/tarjetas");
+    expect(await callback("code=abc&next=%2F%2Fexample.com")).toBe("http://localhost:3000/");
     mocks.exchangeCodeForSession.mockResolvedValue({ error: new Error("invalid") });
-    expect(await callback("code=abc&next=%2Fv2")).toContain("/login?error=");
+    expect(await callback("code=abc&next=%2Ftarjetas")).toContain("/login?error=");
   });
 });

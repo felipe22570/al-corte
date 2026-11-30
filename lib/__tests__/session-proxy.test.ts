@@ -14,8 +14,8 @@ const request = (path: string) => new NextRequest(new URL(path, "http://localhos
 describe("session proxy", () => {
   beforeEach(() => { auth.claims = null; });
 
-  it("sends a request under /v2 without a session to the login", async () => {
-    for (const path of ["/v2", "/v2/tarjetas", "/v2/movimientos/nuevo?borrador=x"]) {
+  it("sends any screen without a session to the login", async () => {
+    for (const path of ["/", "/tarjetas", "/meses/2026-12", "/movimientos/nuevo?borrador=x", "/ajustes/exportar"]) {
       const response = await updateSession(request(path));
       expect(response.status).toBe(307);
       expect(new URL(response.headers.get("location")!).pathname).toBe("/login");
@@ -23,20 +23,21 @@ describe("session proxy", () => {
     }
   });
 
-  it("lets /v2 through with a session", async () => {
+  it("lets a screen through with a session", async () => {
     auth.claims = { sub: "owner" };
-    const response = await updateSession(request("/v2/tarjetas"));
+    const response = await updateSession(request("/tarjetas"));
     expect(response.headers.get("location")).toBeNull();
     expect(response.headers.get("x-middleware-next")).toBe("1");
   });
 
-  it("leaves the current interface, the login and the ingest route to their own checks", async () => {
-    for (const path of ["/", "/login", "/meses/2026-12", "/api/ingest/alerts", "/v2x", "/ajustes/v2"]) {
+  it("leaves the login, the callback, the ingest route and static files open", async () => {
+    for (const path of ["/login", "/auth/callback?code=x", "/api/ingest/alerts", "/icon.svg"]) {
       const response = await updateSession(request(path));
       expect(response.headers.get("location")).toBeNull();
     }
-    expect(requiresSession("/v2")).toBe(true);
-    expect(requiresSession("/v2/")).toBe(true);
-    expect(requiresSession("/v20")).toBe(false);
+    expect(requiresSession("/")).toBe(true);
+    expect(requiresSession("/login")).toBe(false);
+    expect(requiresSession("/loginx")).toBe(true);
+    expect(requiresSession("/authx")).toBe(true);
   });
 });

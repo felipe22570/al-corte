@@ -4,7 +4,7 @@ Referencia visual del rediseño (H13). Son páginas HTML estáticas con estilos 
 
 - Abre `index.html` en el navegador para recorrerlas; los enlaces llevan de una a otra.
 - Las de escritorio están pensadas para 1440 px de ancho y las de celular para 390 × 844.
-- Los valores de color, tipografía y espaciado están en `docs/design-v2.md`. Si un mockup y ese documento no coinciden, manda `docs/design-v2.md` y se avisa de la diferencia.
+- Los valores de color, tipografía y espaciado están en `DESIGN.md` (antes `docs/design-v2.md`). Si un mockup y ese documento no coinciden, manda `DESIGN.md` y se avisa de la diferencia.
 - **Los mockups cambian la forma, no lo que la app hace** (D59). Si un mockup muestra algo que la app no hace, no se implementa: se anota y se avisa. Ver "Diferencias con la app" al final.
 - Las ayudas a demanda aparecen como un botón "i"; su texto está en el atributo `title`.
 - Los menús "···" están dibujados abiertos en `estados.html`.
@@ -52,4 +52,4 @@ Referencia visual del rediseño (H13). Son páginas HTML estáticas con estilos 
 
 ## Diferencias con la app
 
-Los HTML no se corrigen. Se revisaron contra el código el 27 de noviembre de 2026, y cada paso del plan (48 a 54) lista en sus secciones "Diferencias con los mockups" y "Sin dibujar" lo que cambia al implementar su pantalla y lo que la app hace aunque no esté dibujado. Esas listas y las reglas de contenido de `docs/design-v2.md` mandan sobre los mockups.
+Los HTML no se corrigen. Se revisaron contra el código el 27 de noviembre de 2026, y cada paso del plan (48 a 54) lista en sus secciones "Diferencias con los mockups" y "Sin dibujar" lo que cambia al implementar su pantalla y lo que la app hace aunque no esté dibujado. Esas listas y las reglas de contenido de `DESIGN.md` mandan sobre los mockups. Desde el paso 56 la interfaz de los mockups es la única de la app, en sus rutas definitivas (sin `/v2`).

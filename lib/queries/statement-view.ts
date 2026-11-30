@@ -49,7 +49,7 @@ export async function loadStatementPayments(supabase: ServerClient, userId: stri
 
 export type StatementView = NonNullable<Awaited<ReturnType<typeof loadStatementView>>>;
 
-/** Extracto of the new interface: the statement detail plus its payments with prepayments and the category names of its charges. */
+/** Extracto: the statement detail plus its payments with prepayments and the category names of its charges. */
 export async function loadStatementView(supabase: ServerClient, userId: string, cardId: string, cutoff: IsoDate, today: IsoDate) {
   const detail = await loadStatementDetail(supabase, userId, cardId, cutoff, today);
   if (!detail) return null;

@@ -21,7 +21,7 @@ Lema: "Tus tarjetas, claras antes de cada corte."
 | Remitente de correos (v2)                          | `Al Corte <avisos@…>`                                                                            |
 | Prefijo de claves en `localStorage`                | `al-corte:`                                                                                      |
 
-El nombre de la app se muestra como marca tipográfica en `font-display`: `text-display` (40 px) en su presentación principal y `text-wordmark` (24 px) como variante compacta en la barra lateral. Todavía no hay logo, así que no inventes uno ni uses iconos como logotipo.
+El nombre de la app se muestra como marca tipográfica en `font-display` (Space Grotesk): grande en el inicio de sesión y `text-wordmark` en la barra lateral. Todavía no hay logo, así que no inventes uno ni uses iconos como logotipo.
 
 - Moneda base COP, secundaria USD.
 - Zona horaria única: `America/Bogota`.
@@ -31,12 +31,11 @@ El nombre de la app se muestra como marca tipográfica en `font-display`: `text-
 
 - Next.js (App Router) + TypeScript en modo `strict`
 - Supabase: Postgres, Auth, Row Level Security, Cron (`pg_cron`) y Edge Functions
-- Tailwind CSS + shadcn/ui
+- Tailwind CSS v4 con los tokens propios de `app/globals.css` (sin escalas por defecto) y Base UI (`@base-ui/react`) para diálogos, menús y ayudas
 - React Hook Form + Zod
-- Recharts
 - Lucide (`lucide-react`) para iconos
 - next-themes para modo claro y oscuro (clase `.dark` en `<html>`)
-- Fuentes Geist y Bricolage Grotesque vía `next/font/google`
+- Fuentes Inter y Space Grotesk vía `next/font/google`
 - decimal.js para dinero; date-fns + date-fns-tz para fechas
 - Vitest para pruebas
 - pnpm como gestor de paquetes
@@ -48,13 +47,14 @@ No agregues dependencias nuevas sin explicar por qué en el plan de la tarea.
 
 ```
 app/                      Rutas (App Router). Páginas = Server Components.
-  globals.css             Tokens de diseño: colores, radios, fuentes y estilos de texto
+  globals.css             Tokens de diseño: colores, radios, fuentes y estilos de texto (única hoja de estilos)
   layout.tsx              Carga de fuentes y proveedor de tema
-  (auth)/                 Login
-  (app)/                  Pantallas protegidas
-components/               Componentes de UI reutilizables
-components/ui/            Componentes de shadcn/ui
-components/v2/            Componentes de la interfaz nueva (H13)
+  (auth)/                 Inicio de sesión
+  (app)/                  Pantallas protegidas, con su navegación
+  diseno/                 Galería interna de componentes, dentro de (app)
+components/               Componentes de UI, agrupados por pantalla (cards/, months/, movements/…)
+lib/routes.ts             Rutas de la app (appRoutes) y patrones de revalidación
+lib/queries/              Cargadores de datos de cada pantalla
 lib/domain/               Lógica de negocio pura: extractos, cuotas, suscripciones, totales
 lib/domain/__tests__/     Pruebas de la lógica de negocio
 lib/supabase/             Clientes de Supabase (server y browser)
@@ -69,8 +69,8 @@ supabase/migrations/      Migraciones SQL
 supabase/functions/       Edge Functions
 docs/PRD.md               Requisitos del producto
 docs/import-format.md     Formato de archivo al-corte-import v1 (H11)
-docs/design-v2.md         Sistema visual de la interfaz nueva (H13)
-docs/mockups/v2/          Mockups HTML de referencia (H13)
+DESIGN.md                 Sistema visual: tokens, componentes, textos y accesibilidad
+docs/mockups/v2/          Mockups HTML del rediseño (H13), como referencia
 ```
 
 ## Comandos
@@ -133,74 +133,46 @@ pnpm test:ai              Evals de la capa de IA (llaman a la API; no corren en 
 
 ## Diseño
 
-La identidad visual de Al Corte vive en `app/globals.css`. Es la única fuente de colores, radios y tipografía: si un valor no está ahí, no se usa.
+La fuente de verdad visual es `DESIGN.md`; sus tokens viven en `app/globals.css`, que es la única hoja de estilos. Si un valor no está ahí, no se usa.
 
-**Principios**
+**Principios** (detalle en `DESIGN.md`)
 
-- El número manda: cada pantalla tiene un monto protagonista con `text-amount-lg`.
-- El color significa algo: verde es al día, ámbar es pronto, rojo es vencido. Ningún color de estado es decorativo.
-- Bordes, no sombras: las superficies se separan con `border` de 1px. Solo hojas inferiores, menús y diálogos llevan sombra.
-- Un solo botón `primary` por pantalla.
+- Un monto protagonista por pantalla, que responde su pregunta (cuánto pago, cuánto debo, cuánto cuesta).
+- Tres niveles de texto: montos y títulos, texto normal y etiquetas pequeñas atenuadas.
+- El color significa algo: verde es acción o positivo, ámbar es pronto, rojo es problema; cada tarjeta tiene su color de identidad. Ningún estado depende solo del color.
+- Lo estimado se ve distinto (borde punteado o trama y la etiqueta "Estimado"), nunca con una frase.
+- Pesos y dólares nunca se suman: "$1.640.500 y US$ 9,00".
+- Como máximo una acción principal por pantalla; Inicio y Mes no tienen (D66).
+- Sin sombras: la profundidad sale de `ground`, `surface` y `surface-raised`. Solo los diálogos usan `scrim`.
 
-**Colores**
+**Clases y tokens**
 
-- Nunca escribas hex, `rgb()` ni colores de la paleta por defecto de Tailwind (`bg-blue-500`, `text-gray-600`) en componentes. Usa solo las clases del tema.
-- Neutros: `bg-background` para la página, `bg-card` para tarjetas, campos y menús, `text-foreground` para texto y montos, `text-muted-foreground` para fechas, comercios y ayudas, `border-border` para bordes.
-- Estados (fondo suave + texto fuerte, siempre con texto y no solo color):
+- Solo clases de los tokens: `bg-ground`, `bg-surface`, `bg-surface-raised`, `text-text`, `text-text-2`, `text-text-3`, `border-line`, `bg-primary`, `text-warning`, `bg-danger-soft`… Tailwind no tiene otros colores, tamaños de texto ni radios: una clase por defecto (`text-sm`, `bg-blue-500`, `rounded-lg`) no pinta nada y `pnpm lint` la rechaza (`scripts/check-design.mjs`). Nunca hex, `rgb()`, valores arbitrarios de color ni sombras.
+- Estilos de texto: `text-hero`, `text-amount-lg`, `text-amount`, `text-amount-sm`, `text-second`, `text-title`, `text-heading`, `text-body`, `text-support`, `text-label`, `text-tag`. Montos en `font-display` con `tabular-nums` y a la derecha en listas.
+- Radios: `rounded-tag`, `rounded-control`, `rounded-block`, `rounded-panel`, `rounded-hero`, `rounded-bar`, `rounded-full`.
+- Colores de tarjeta: `card-1` a `card-6`. `cards.color` guarda la clave, nunca un hex; se usan en el punto junto al nombre o los últimos 4 dígitos, sus barras y sus series.
+- El bloque principal de cada pantalla usa siempre los colores oscuros (`HeroPanel`, `data-ui-theme="dark"`); en modo claro queda invertido.
+- Fuentes en `app/layout.tsx`: Space Grotesk (`--font-ac-display`) para nombre, títulos y montos, e Inter (`--font-ac-sans`) para lo demás.
 
-| Estado         | Clases                         | Cuándo                                                                                             |
-| -------------- | ------------------------------ | -------------------------------------------------------------------------------------------------- |
-| Al día, pagado | `bg-primary-soft text-primary` | Extracto pagado, utilización menor al 30%.                                                         |
-| Atención       | `bg-warning-soft text-warning` | Pago en 5 días o menos, prueba gratis por vencer, presupuesto al 80%, utilización entre 30% y 70%. |
-| Problema       | `bg-danger-soft text-danger`   | Pago vencido, sobrecupo, presupuesto superado, utilización mayor al 70%.                           |
+**Pantallas**
 
-- Colores de tarjeta: `card-1` a `card-6`. La columna `cards.color` guarda la clave (`card-3`), nunca un hex. Se usan solo en el chip junto al nombre, la franja de la tarjeta y su serie en gráficos, siempre junto al nombre o los últimos 4 dígitos.
-- Gráficos de Recharts: colores con `var(--card-N)` o `var(--chart-N)`, nunca hex.
-
-**Tipografía**
-
-- Geist (`font-sans`) para todo; Bricolage Grotesque (`font-display`) solo para el nombre de la app y los títulos de pantalla.
-- Estilos de texto como clases: `text-display`, `text-wordmark`, `text-title`, `text-heading`, `text-body`, `text-small`, `text-amount-lg`, `text-amount`.
-- Todo monto usa `text-amount` o `text-amount-lg` (incluyen `tabular-nums`) y va alineado a la derecha en listas y tablas.
-- Las fuentes se cargan así en `app/layout.tsx`, con ``className={`${geist.variable} ${bricolage.variable}`}`` en `<html>`:
-
-```ts
-import { Bricolage_Grotesque, Geist } from "next/font/google";
-
-const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
-const bricolage = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage" });
-```
-
-**Forma, espacio e iconos**
-
-- Retícula de 4px. Padding de tarjetas y margen lateral en el celular: `p-4` / `px-4`. Entre secciones: `gap-6`.
-- Radios: `rounded-sm` (6px) etiquetas, `rounded-md` (10px) botones y campos, `rounded-xl` (16px) tarjetas y hojas, `rounded-full` botón flotante y barras de utilización.
-- Áreas táctiles de 44 × 44 px en pantallas táctiles (`pointer-coarse:`). En escritorio, botones y campos miden 36–40 px (`h-9`/`h-10`). Nunca fuerces 44 px en todos los tamaños de botón.
-- Layout: el contenido de cada página se centra en el área a la derecha de la barra lateral, con un ancho máximo común para encabezado y contenido. Las páginas de consulta pueden usar dos columnas en pantallas anchas.
-- Iconos de Lucide a 20px (`size-5`) con `strokeWidth={1.75}`, en `text-muted-foreground` salvo en estados. Sin emojis ni ilustraciones.
+- Las páginas no consultan la base: usan cargadores de `lib/queries` (D63). Las acciones del servidor revalidan con `lib/revalidate-views.ts`.
+- Todo enlace sale de `appRoutes` (`lib/routes.ts`); ninguna ruta se escribe a mano.
+- Formularios largos en página (con la acción principal fija abajo en el celular, `FormActions`), formularios cortos en diálogo (`Dialog`). Cada pantalla tiene su `loading.tsx` con `ScreenSkeleton`.
+- Escritorio con navegación lateral; celular con navegación inferior y "Más". Áreas táctiles de 44 × 44 px con puntero táctil sin agrandar el diseño denso (capa base de `app/globals.css`).
+- Iconos de Lucide a 20 px (`size-5`) con `strokeWidth={1.75}`, solo donde aclaran una acción. Sin emojis ni ilustraciones.
 
 **Textos de la interfaz**
 
 - Español de Colombia, tuteando, frases cortas. Sin signos de exclamación ni lenguaje alarmista.
-- Ejemplos: "Pagas $1.284.500 el 2 de dic", "Te faltan 4 de 12 cuotas", "Tu Visa vence en 3 días", "Aún no tienes suscripciones. Agrega la primera."
+- Las nueve reglas de textos de `DESIGN.md`: títulos que nombran (1 a 3 palabras), sin subtítulos, un nombre por concepto, explicaciones a demanda (`InfoTip`), notas de hasta 10 palabras.
 - Todo formato pasa por `lib/format.ts`:
-     - Pesos sin decimales y punto de miles: `$1.284.500` (`Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 })`).
+     - Pesos sin decimales y punto de miles: `$1.284.500`.
      - Dólares con dos decimales: `US$ 15,99`.
-     - Fechas cortas `15 nov`, con día cuando ayuda `vie 15 nov`, año solo si no es el actual.
+     - Fechas cortas `15 nov`, con día cuando ayuda `vie 15 nov`, año solo si no es el actual; periodos con raya (`16 oct – 15 nov`).
      - Porcentajes sin decimales (`68%`); tasas con dos (`28,45% E.A.`).
 
-## Rediseño v2 (H13)
-
-Mientras dure H13 conviven dos interfaces. Estas reglas mandan sobre la sección "Diseño" para todo lo que esté en `app/v2` y `components/v2`.
-
-- **No toques la interfaz actual.** Nada de `app/(app)`, `app/(auth)`, `components/` (fuera de `components/v2`), `app/globals.css` ni `DESIGN.md` se modifica para el rediseño. Solo se corrigen errores.
-- **v2 no importa de v1 ni al revés.** `app/v2` y `components/v2` no importan componentes de `components/` ni de `components/ui`; la interfaz actual no importa nada de v2. Lo compartido vive en `lib/`.
-- **Las páginas no consultan la base.** Usan cargadores de `lib/queries`; si falta uno, se crea ahí con pruebas y lo usan ambas interfaces (D63).
-- **Rutas con `lib/routes.ts`.** Ningún enlace de v2 escribe `/v2` a mano; al cierre solo cambia la base.
-- **Fuente de verdad visual:** `docs/design-v2.md` y el mockup de la pantalla en `docs/mockups/v2/`. Los mockups son referencia: no copies su HTML ni sus estilos en línea; usa los tokens de `app/v2/v2.css` y los componentes de `components/v2`.
-- **Textos:** las nueve reglas de `docs/design-v2.md`. Si un texto de v1 no las cumple, en v2 se acorta, se pasa a ayuda a demanda o se retira.
-- **Sin funcionalidades nuevas** durante H13 (D59). Los mockups cambian la forma, no lo que la app hace: si uno muestra algo que la app no hace, no se implementa, se anota y se pregunta. Si la app hace algo que ningún mockup muestra, se conserva. Los HTML no se corrigen: cada paso del plan (48 a 54) lista sus "Diferencias con los mockups" y lo "Sin dibujar", y esas listas mandan sobre el mockup.
-- **Una pantalla está terminada** cuando coincide con su mockup a 1440 px (salvo las diferencias anotadas en su paso), funciona a 360 px, usa datos reales, pasa `pnpm lint` con las reglas de v2 y no cambió ningún archivo de la interfaz actual.
+**Una pantalla está terminada** cuando funciona a 1440 y a 360 px en ambos temas, usa datos reales, pasa `pnpm lint` y cumple `DESIGN.md`.
 
 ## Reglas de dominio (resumen)
 

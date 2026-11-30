@@ -82,7 +82,7 @@ export function cardStatementColumns(months: PaymentMonthSummary[], cardId: stri
 export type CardOverview = NonNullable<Awaited<ReturnType<typeof loadCardOverview>>>;
 
 /**
- * Tarjeta of the new interface: the card detail plus its open statement grouped, its subscriptions with the next charge and
+ * Tarjeta: the card detail plus its open statement grouped, its subscriptions with the next charge and
  * monthly cost per currency, its statements by payment month and its installments still to pay. Null when it does not exist.
  */
 export async function loadCardOverview(supabase: ServerClient, userId: string, cardId: string, today: IsoDate, options: { historySize?: number } = {}) {

@@ -237,9 +237,9 @@ Se implementa después de las cuatro prioridades de v2 (H11) y reutiliza su revi
 - "Tarjetas" pasa a ser una sección: lista de tarjetas y, en cada una, el extracto abierto, las cuotas en curso y sus suscripciones.
 - "Registrar pago" y "Conciliar" son páginas propias. Los formularios cortos (suscripción, categoría, cambiar cuotas) son diálogos.
 - "Por confirmar" aparece en la navegación con su contador y permite corregir nombre y cuotas sin abrir el formulario.
-- Jerarquía de texto en tres niveles, controles compactos y textos cortos según `docs/design-v2.md`.
+- Jerarquía de texto en tres niveles, controles compactos y textos cortos según `DESIGN.md`.
 
-**Fuentes de verdad:** `docs/mockups/v2/` (37 pantallas con datos ficticios, revisadas contra lo que la app hace hoy) y `docs/design-v2.md` (colores, tipografía, componentes y reglas de textos).
+**Fuentes de verdad:** `docs/mockups/v2/` (37 pantallas con datos ficticios, revisadas contra lo que la app hace hoy) y `docs/design-v2.md` (colores, tipografía, componentes y reglas de textos), que al cierre pasó a ser `DESIGN.md`.
 
 **Terminado cuando:** todas las rutas tienen su versión nueva y coinciden con su mockup; el dueño usó solo la interfaz nueva durante un ciclo completo (registrar gastos, pagar y conciliar un extracto) sin volver a la anterior; la interfaz anterior, sus componentes, sus estilos y `DESIGN.md` fueron retirados, y `/v2/*` redirige a las rutas definitivas.
 
@@ -455,9 +455,9 @@ La app usa Next.js en Vercel con Supabase como base de datos, autenticación y t
 | Capa | Elección | Motivo |
 | --- | --- | --- |
 | Framework | Next.js (App Router) + TypeScript | Server Components para leer, Server Actions para escribir, un solo despliegue. |
-| Interfaz | Tailwind CSS + shadcn/ui | Componentes accesibles que viven en el repo y se pueden editar. |
+| Interfaz | Tailwind CSS v4 con tokens propios y Base UI | Componentes propios en el repo (`components/`); Base UI da diálogos, menús y ayudas accesibles. Desde H13 reemplaza a shadcn/ui. |
 | Formularios | React Hook Form + Zod | La misma validación en cliente y servidor. |
-| Gráficos | Recharts | Suficiente para barras, líneas y tortas de la app. |
+| Gráficos | Componentes propios (barras apiladas y columnas por mes) | Desde H13 los gráficos son barras simples con texto alternativo; Recharts se retiró. |
 | Base de datos y auth | Supabase (Postgres, Auth, RLS) | Postgres real, migraciones con CLI y tipos generados. |
 | Tareas programadas | Supabase Cron + Edge Functions | Corren junto a los datos, sin depender del hosting. |
 | Dinero y fechas | decimal.js, date-fns + date-fns-tz | Aritmética exacta y zona horaria fija. |
@@ -497,28 +497,38 @@ Todo lo que escribe datos pasa por Server Actions, que usan `lib/domain` para ca
 
 ## 8. Pantallas y flujos
 
-El producto tiene nueve pantallas; H12 agrega una décima, `/por-confirmar`. El diseño es mobile-first, con navegación inferior en el celular y lateral en el computador, y soporta modo claro y oscuro.
+Desde H13 (noviembre de 2026) la interfaz sigue `DESIGN.md`. El diseño es mobile-first: en el computador, navegación lateral con Inicio, Por confirmar (con contador), Tarjetas, Movimientos, Suscripciones y Ajustes, y "Nuevo gasto" arriba; en el celular, navegación inferior con Inicio, Tarjetas, el botón central de nuevo gasto, Movimientos y "Más" (D61). Modo oscuro principal y claro.
 
 | Ruta | Pantalla | Contenido |
 | --- | --- | --- |
-| `/` | Meses | Franja de tarjetas con cupo y utilización, deuda total registrada secundaria, alerta de vencidos y lista de meses (actual, próximos y anteriores). Acción "Nuevo gasto". |
-| `/meses/[mes]` | Detalle del mes | Total calculado o conocido, pendiente de confirmar pago, cargos previstos, bloques por tarjeta, desglose por concepto y categoría, y navegación entre meses. |
-| `/movimientos` | Historial | Lista agrupada por día con filtros por mes de compra, tarjeta, categoría, tipo y texto; sin gráficos. |
-| `/movimientos/nuevo` | Registro rápido | Valor, tarjeta (la última usada por defecto), categoría, comercio, cuotas. Fecha de hoy por defecto. |
-| `/movimientos/[id]` | Detalle | Datos del movimiento y, si tiene cuotas, su tabla de amortización. |
-| `/tarjetas/[id]` | Detalle de tarjeta | Extracto abierto, próximos y anteriores; compras a cuotas activas con su avance (ej. 4/12). |
-| `/tarjetas/[id]/extractos/[cutoff]` | Extracto | Desglose por concepto, total calculado frente al real, marcar como pagado. |
-| `/suscripciones` | Suscripciones | Lista con próximo cobro, costo mensual y anual total, pruebas por vencer. |
-| `/ajustes` | Ajustes | Tarjetas, categorías, preferencias y exportación de datos. |
-| `/por-confirmar` | Por confirmar (H12) | Borradores capturados del correo, con sugerencias marcadas, para confirmar, unir o descartar. No es un quinto destino de la navegación (D25). |
+| `/login` | Inicio de sesión | Correo y contraseña, o enlace por correo. |
+| `/` | Inicio | Próximo pago con su desglose por tarjeta, tarjetas con cupo disponible y "Cupo usado" por moneda, "Para atender" (vencidos, pagos próximos, borradores y extractos por conciliar) y columnas de meses de pago. Sin acción principal (D66). |
+| `/meses` | Meses | Mes actual, próximos y anteriores por mes de pago, con estado, total por tarjeta y alerta de vencidos. |
+| `/meses/[mes]` | Mes | Total y fecha de pago, deuda total, comparación, pendiente de confirmar pago; extractos con su periodo y fecha límite, "Registrar pago" por fila y marcar pagado en su menú; conceptos, dólares y categorías; "Compras de [mes]" (D5) como dato secundario. |
+| `/tarjetas` | Tarjetas | Cada tarjeta activa con próximo pago, cupo disponible, deuda total y extracto abierto; archivadas aparte con "Desarchivar". |
+| `/tarjetas/[id]` | Tarjeta | Resumen, extracto abierto agrupado (compras, cuotas, suscripciones con previstos, intereses estimados), suscripciones, cuotas en curso y extractos por mes. |
+| `/tarjetas/[id]/extractos/[cutoff]` | Extracto | Pago mínimo y deuda total por moneda con los valores del banco, marcar pagado, conceptos, pagos y abonos, y movimientos. |
+| `/tarjetas/[id]/extractos/[cutoff]/pago` | Registrar pago | Mínimo, total u otro valor por moneda, reparto del abono a capital y pago en dólares con pesos. |
+| `/tarjetas/[id]/extractos/[cutoff]/conciliar` | Conciliar | Al Corte frente al banco por moneda, tasa de compras y saldo por compra. |
+| `/movimientos` | Movimientos | Lista por día del mes de compra (D5) con búsqueda y filtros por tarjeta, categoría y tipo; sin gráficos. |
+| `/movimientos/nuevo` | Nuevo gasto | Compra o avance, valor y moneda, tarjeta (la última usada), comercio con sugerencias, categoría, cuotas y fecha; "Así queda" con la cuota, el corte, el primer pago y los intereses estimados. También confirma un borrador con `?borrador=`. |
+| `/movimientos/[id]` | Movimiento | Datos, avance del plan, cuotas, costo de diferir, historial de abonos y cambios de cuotas, editar y eliminar. |
+| `/movimientos/[id]/editar` | Editar movimiento | El mismo formulario, o solo comercio, categoría y nota cuando la compra tiene abonos. |
+| `/por-confirmar` | Por confirmar (H12) | Borradores del correo para confirmar con nombre y cuotas en la misma tarjeta, unir con uno registrado, editar todo o descartar. |
+| `/suscripciones` | Suscripciones | Costo mensual y anual por moneda, próximo cobro, suscripciones por tarjeta y canceladas aparte; crear y editar en diálogo. |
+| `/ajustes` | Ajustes | Tarjetas, categorías, captura de alertas, importar extracto, respaldo, TRM vigente, tema y sesión. |
+| `/ajustes/tarjetas/nueva`, `/ajustes/tarjetas/[id]` | Tarjeta (formulario) | Datos, ciclo y cupo, tasas y cargos, cómo cobra el banco; archivar. |
+| `/ajustes/importar` | Importar extracto | Archivo `al-corte-import` v1, verificación contra el banco y revisión de nuevos, ya registrados y conflictos (F22). |
+
+Las rutas `/v2/*` del periodo de construcción redirigen a las definitivas.
 
 **Flujo principal: registrar una compra a cuotas**
 
-1. Desde Meses, el usuario toca "Nuevo gasto".
+1. Desde cualquier pantalla, el usuario toca "Nuevo gasto".
 2. Escribe el valor, elige tarjeta y categoría, y cambia cuotas de 1 a 6.
-3. Antes de guardar, el formulario muestra la vista previa: valor de la primera cuota, total de intereses y extracto donde cae la primera cuota.
+3. Antes de guardar, "Así queda" muestra el valor de la primera cuota, el corte y el primer pago, y los intereses estimados.
 4. Al guardar, se crean el movimiento y sus 6 cuotas en una sola transacción de base de datos.
-5. Al volver, los meses afectados muestran los nuevos totales y la franja de tarjetas el nuevo cupo disponible.
+5. Vuelve a Inicio con el aviso "Gasto guardado"; los meses afectados muestran los nuevos totales y las tarjetas el nuevo cupo disponible.
 
 ## 9. Tareas programadas y notificaciones
 
@@ -584,7 +594,7 @@ El MVP original se construyó en 9 hitos (H0–H8); H9 agrega la vista por meses
 11. **H10. Fidelidad con el extracto bancario (MVP 1.2).** Compras en curso, intereses sobre saldo, pago mínimo y deuda total por moneda, suscripciones diferidas, pagos por tipo y abonos a capital, cierre mensual, cambio de cuotas, comisión de avance por movimiento e importación de los extractos reales de noviembre. Pasos 27 a 35 de `plans/`.
 12. **H11. Registro más rápido y costo real (v2).** Cuotas y categoría sugeridas por comercio, costo de diferir, importación mensual de extractos con la TRM diaria, y pago del saldo USD en pesos con el cupo valorado a la TRM vigente. Pasos 36 a 39 de `plans/`. Sigue a H10, cerrado el 21 de noviembre de 2026.
 13. **H12. Capa de IA y captura por correo (v2).** Capa de IA, borradores por confirmar, endpoint de ingesta con reglas, interpretación con IA, script de Apps Script y validación. Pasos 40 a 45 de `plans/`.
-14. **H13. Rediseño de la interfaz (v2).** Preparación de datos compartidos, base visual, pantallas por flujo en `/v2`, celular y modo claro, uso en paralelo y cambio definitivo. Pasos 46 a 56 de `plans/`.
+14. **H13. Rediseño de la interfaz (v2).** Preparación de datos compartidos, base visual, pantallas por flujo en `/v2`, celular y modo claro, uso en paralelo y cambio definitivo. Pasos 46 a 56 de `plans/`. Desde el 29 de noviembre de 2026 la interfaz nueva es la única, en las rutas definitivas (paso 56).
 
 **Cómo trabajar cada hito**
 

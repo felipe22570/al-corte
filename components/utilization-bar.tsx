@@ -1,8 +1,17 @@
-import { utilizationTone } from "@/lib/ui-status";
-import { StatusBadge } from "@/components/status-badge";
+import type { CardColor } from "@/lib/card-colors";
+import { cardBackground } from "./card-dot";
+import { cx } from "./cx";
 
-const colors = { ok: "bg-foreground", warning: "bg-warning", danger: "bg-danger", neutral: "bg-secondary" };
-export function UtilizationBar({ percent }: { percent: number }) {
-  const tone = utilizationTone(percent);
-  return <div className="space-y-2"><StatusBadge tone={tone} text={`${Math.round(percent)}% de utilización`} /><div role="progressbar" aria-label="Utilización" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.max(0, Math.min(100, percent))} aria-valuetext={`${Math.round(percent)}%`} className="h-2 overflow-hidden rounded-full bg-secondary"><div className={`h-full rounded-full ${colors[tone]}`} style={{ width: `${Math.max(0, Math.min(100, percent))}%` }} /></div></div>;
+/** Share of the bar to fill: a percentage clamped to 0–100; over the limit still fills the bar, never beyond it. */
+export function utilizationWidth(percent: number): number {
+  if (!Number.isFinite(percent)) return 0;
+  return Math.min(100, Math.max(0, percent));
+}
+
+/** Used credit of a card in its identity color, with a text alternative (accessibility). */
+export function UtilizationBar({ percent, color, className }: { percent: number; color: CardColor; className?: string }) {
+  const rounded = Math.round(percent);
+  return <div role="img" aria-label={`${rounded} por ciento usado`} className={cx("h-2 overflow-hidden rounded-bar bg-track", className)}>
+    <div className={cx("h-full", cardBackground[color])} style={{ width: `${utilizationWidth(percent)}%` }} />
+  </div>;
 }

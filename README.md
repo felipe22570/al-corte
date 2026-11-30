@@ -45,4 +45,4 @@ El esquema `private` contiene la implementación privilegiada del cobro inmediat
 
 ## Respaldo
 
-En Ajustes → Tus datos puedes descargar un JSON con las tablas de tu cuenta y las TRM compartidas, o CSV individuales. El JSON conserva los montos decimales como texto y es la opción recomendada para respaldar datos. Las tablas se consultan por separado: evita modificar datos mientras se genera el respaldo. Los CSV incluyen BOM UTF-8 y mantienen el texto original: antes de abrirlos en una hoja de cálculo, revisa los campos que puedan interpretarse como fórmulas. La exportación requiere una sesión activa y respeta las políticas RLS.
+En Ajustes → Datos → Respaldo puedes descargar un JSON con las tablas de tu cuenta y las TRM compartidas, o CSV individuales. El JSON conserva los montos decimales como texto y es la opción recomendada para respaldar datos. Las tablas se consultan por separado: evita modificar datos mientras se genera el respaldo. Los CSV incluyen BOM UTF-8 y mantienen el texto original: antes de abrirlos en una hoja de cálculo, revisa los campos que puedan interpretarse como fórmulas. La exportación requiere una sesión activa y respeta las políticas RLS.

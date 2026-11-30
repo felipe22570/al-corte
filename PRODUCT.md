@@ -32,7 +32,7 @@ Las métricas del PRD son objetivos, no resultados demostrados:
 - En el computador, el dueño revisa el desglose del extracto, registra el total real del banco y marca el extracto como pagado. La app registra pagos; no los ejecuta.
 - En el celular, registra valor, tarjeta, categoría, comercio y cuotas. La fecha de hoy y la última tarjeta usada reducen pasos. Antes de guardar una compra a cuotas, ve la primera cuota, los intereses y el extracto asignado.
 - H9 implementado y verificado con datos sintéticos locales; falta la revisión en producción y en el celular del dueño. La pantalla de inicio organiza todo por **mes de pago** (D18), con el actual destacado, próximos estimados y anteriores como historial. El mes actual muestra la fecha límite de cada tarjeta, avisa cuando faltan cinco días o menos y separa «Ya facturado» de «Aún puede crecer». Los cobros previstos van aparte. Cada mes permite entender los cargos por tarjeta, concepto y categoría, con totales que cuadran a la vista. Los vencidos siguen en su mes con alerta adicional (D23), no sumados al actual.
-- El control de pago es por extracto: "Pendiente de confirmar pago" no descuenta abonos registrados ni incluye previstos. Marcar pagado no crea un abono ni libera cupo, y la app lo dice junto a la acción. Se puede marcar un extracto aún abierto o futuro, con un aviso de que puede recibir cargos hasta su corte, pero la fecha de pago no puede ser posterior a hoy. El total mensual usa el calculado, no el total bancario de referencia (D26, D27).
+- El control de pago es por extracto y moneda: "Pendiente de confirmar pago" no descuenta abonos registrados ni incluye previstos. Marcar pagado no crea un abono ni libera cupo. Solo se registran pagos y se marcan pagados extractos ya cortados, y la fecha de pago no puede ser posterior a hoy. El total mensual usa el calculado, no el total bancario de referencia (D26, D27).
 - Las suscripciones activas generan sus cobros automáticamente. La automatización debe evitar duplicados y recuperar cobros pendientes dentro de la ventana definida en el PRD.
 - Moneda base COP, secundaria USD; zona horaria única `America/Bogota`. Los días de negocio no dependen de la zona del dispositivo.
 
@@ -59,14 +59,14 @@ Decisiones abiertas del PRD: método de intereses de bancos distintos a Bancolom
 - Español de Colombia, tuteando, frases cortas y tono directo. Sin lenguaje alarmista ni signos de exclamación.
 - No hay logo: no inventar uno ni convertir un icono en logotipo. El favicon neutro temporal aprobado no constituye un logo.
 - No agregar mensajes de venta ni afirmaciones promocionales a las pantallas de uso personal.
-- La identidad existente y sus restricciones se conservan. `app/globals.css` es la fuente de verdad de los tokens; este archivo no define una nueva dirección visual.
+- La identidad visual es la del rediseño H13 (noviembre de 2026): `DESIGN.md` la describe y `app/globals.css` guarda sus tokens. Este archivo no define una nueva dirección visual.
 
 ## Evidence on Hand
 
 - `docs/PRD.md`: objetivos, flujos, fases, reglas de dominio y decisiones aprobadas.
 - `AGENTS.md`: restricciones de seguridad, dinero, fechas, interfaz y forma de trabajo.
 - `README.md` y `plans/20-validacion-mvp.md`: cierre y evidencias de validación del MVP, con sus limitaciones y seguimientos. No equivalen a demostrar las métricas de uso real del PRD.
-- `app/`, `components/` y `app/globals.css`: implementación e identidad existentes; la ausencia de `DESIGN.md` no implica un proyecto sin diseño.
+- `DESIGN.md`, `app/globals.css`, `app/` y `components/`: sistema visual e implementación. `docs/mockups/v2/` conserva los mockups del rediseño como referencia.
 - Confirmación del dueño durante init: priorizar extractos; registrar desde el celular y revisar desde el computador; plataforma web/PWA de uso personal.
 
 No inventar extractos bancarios reales, comprobaciones de exactitud, testimonios ni resultados de uso que estas fuentes no acrediten.

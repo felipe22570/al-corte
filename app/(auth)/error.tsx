@@ -1,7 +1,11 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
 
-export default function AuthError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  return <main role="alert" className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-4"><h1 className="font-display text-title">No pudimos cargar esta pantalla</h1><p className="text-body text-muted-foreground">Inténtalo de nuevo.</p><Button onClick={reset}>Reintentar</Button></main>;
+/** Loading error of the sign-in screen: one line and "Reintentar", without showing the error. */
+export default function AuthError({ retry }: { error: unknown; retry: () => void }) {
+  return <main role="alert" className="flex min-h-dvh items-center justify-center p-6">
+    <EmptyState text="No pudimos cargar esta pantalla" action={<Button onClick={() => retry()}>Reintentar</Button>} className="w-full max-w-95" />
+  </main>;
 }

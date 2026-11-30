@@ -35,7 +35,7 @@ export function planPositions(rows: RawPlanRow[], cutoffs: Map<string, IsoDate>,
 
 export type MovementList = Awaited<ReturnType<typeof loadMovementList>>;
 
-/** Movimientos of the new interface: the purchase-month history (F7, D5) plus the position of each installment plan. */
+/** Movimientos: the purchase-month history (F7, D5) plus the position of each installment plan. */
 export async function loadMovementList(supabase: ServerClient, userId: string, filters: HistoryFilters, today: IsoDate) {
   const history = await loadHistory(supabase, userId, filters, Number.MAX_SAFE_INTEGER);
   const ids = history.filtered.filter((row) => row.installments_count > 1).map((row) => row.id);
@@ -72,7 +72,7 @@ export function installmentStates(input: {
 export type MovementView = NonNullable<Awaited<ReturnType<typeof loadMovementView>>>;
 
 /**
- * Movimiento of the new interface: the movement detail plus the state of each installment, the advance fee (D41) and the
+ * Movimiento: the movement detail plus the state of each installment, the advance fee (D41) and the
  * name of its subscription. Null when the movement does not exist.
  */
 export async function loadMovementView(supabase: ServerClient, userId: string, id: string, today: IsoDate) {

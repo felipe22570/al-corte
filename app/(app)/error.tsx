@@ -1,7 +1,14 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
 
-export default function AppError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  return <div role="alert" className="flex flex-col items-start gap-4"><h1 className="font-display text-title">No pudimos cargar esta pantalla</h1><p className="text-body text-muted-foreground">Inténtalo de nuevo.</p><Button onClick={reset}>Reintentar</Button></div>;
+/**
+ * Loading error of any screen (estados.html, "Error de carga"): the navigation stays, one line and "Reintentar", which
+ * fetches and renders the screen again. The error itself is not shown: it may carry data and the server logs it.
+ */
+export default function AppError({ retry }: { error: unknown; retry: () => void }) {
+  return <div role="alert">
+    <EmptyState text="No pudimos cargar esta pantalla" action={<Button onClick={() => retry()}>Reintentar</Button>} />
+  </div>;
 }

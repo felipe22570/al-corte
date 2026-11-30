@@ -18,31 +18,25 @@ it("invalidates every affected route pattern including old and new payment month
   expect(revalidatePath).toHaveBeenCalledWith("/movimientos/[id]/editar", "page");
 });
 
-it("also invalidates the new interface under /v2 (D63)", () => {
+it("invalidates the layout with the navigation counter and every screen pattern", () => {
   revalidateFinancialViews();
-  expect(revalidatePath).toHaveBeenCalledWith("/v2", "layout");
-  expect(revalidatePath).toHaveBeenCalledWith("/v2");
-  expect(revalidatePath).toHaveBeenCalledWith("/v2/tarjetas");
-  expect(revalidatePath).toHaveBeenCalledWith("/v2/meses/[mes]", "page");
-  expect(revalidatePath).toHaveBeenCalledWith("/v2/tarjetas/[id]/extractos/[cutoff]", "page");
-  expect(revalidatePath).toHaveBeenCalledWith("/v2/tarjetas/[id]/extractos/[cutoff]/conciliar", "page");
-  expect(revalidatePath).toHaveBeenCalledWith("/v2/movimientos/[id]/editar", "page");
-  expect(revalidatePath).toHaveBeenCalledWith("/v2/por-confirmar");
+  expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
+  expect(revalidatePath).toHaveBeenCalledWith("/tarjetas");
+  expect(revalidatePath).toHaveBeenCalledWith("/tarjetas/[id]/extractos/[cutoff]/conciliar", "page");
+  expect(revalidatePath).toHaveBeenCalledWith("/por-confirmar");
+  expect(revalidatePath.mock.calls.every(([path]) => !String(path).startsWith("/v2"))).toBe(true);
 });
 
-it("invalidates the statement, its card and its payment month in both interfaces", () => {
+it("invalidates the statement, its card and its payment month", () => {
   revalidateStatementViews({ card_id: "c1", cutoff_date: "2026-11-15", due_date: "2026-12-02" });
-  for (const base of ["", "/v2"]) {
-    expect(revalidatePath).toHaveBeenCalledWith(`${base}/tarjetas/c1`);
-    expect(revalidatePath).toHaveBeenCalledWith(`${base}/tarjetas/c1/extractos/2026-11-15`);
-    expect(revalidatePath).toHaveBeenCalledWith(`${base}/meses/2026-12`);
-  }
+  expect(revalidatePath).toHaveBeenCalledWith("/tarjetas/c1");
+  expect(revalidatePath).toHaveBeenCalledWith("/tarjetas/c1/extractos/2026-11-15");
+  expect(revalidatePath).toHaveBeenCalledWith("/meses/2026-12");
   expect(revalidatePath).toHaveBeenCalledWith("/");
-  expect(revalidatePath).toHaveBeenCalledWith("/v2");
-  expect(revalidatePath).toHaveBeenCalledWith("/v2/meses/[mes]", "page");
+  expect(revalidatePath).toHaveBeenCalledWith("/meses/[mes]", "page");
 });
 
-it("invalidates capture settings in both interfaces", () => {
+it("invalidates capture settings", () => {
   revalidateCaptureViews();
-  for (const path of ["/ajustes", "/", "/por-confirmar", "/v2/ajustes", "/v2", "/v2/por-confirmar"]) expect(revalidatePath).toHaveBeenCalledWith(path);
+  for (const path of ["/ajustes", "/", "/por-confirmar"]) expect(revalidatePath).toHaveBeenCalledWith(path);
 });

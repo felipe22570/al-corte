@@ -10,7 +10,7 @@ import { createClient } from "@/lib/supabase/server";
  * review and the save build everything again on the server; the browser only sends the file and the owner's decisions.
  */
 async function run(formData: FormData, dryRun: boolean): Promise<ImportRunResult> {
-  // The first review of the new interface also asks for the values before the import ("Antes").
+  // The first review also asks for the values before the import ("Antes").
   const baseline = dryRun && formData.get("baseline") === "1";
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: "Elige el archivo del extracto." };
