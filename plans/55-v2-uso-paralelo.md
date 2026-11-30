@@ -1,10 +1,10 @@
 # Paso 55 — Uso en paralelo
 
 - **Hito PRD:** H13 (parte 10 de 11)
-- **Estado:** 🟡 En progreso
+- **Estado:** ✅ Terminado y verificado
 - **Inicio:** 2026-11-28
-- **Fin:**
-- **Commit:**
+- **Fin:** 2026-11-29
+- **Commit:** 609b868
 - **Depende de:** 54
 - **Decisiones aplicables (decididas, ver README):** D64
 
@@ -28,7 +28,7 @@ Tareas reales que deben hacerse en v2 al menos una vez:
 
 Cada vez que haga falta volver a la interfaz anterior, se anota qué faltó. Las brechas se corrigen en este paso; no se agregan funcionalidades.
 
-Las casillas de arriba se marcaron con el recorrido local del agente (datos ficticios). El ciclo real del dueño en producción sigue pendiente.
+Las casillas de arriba se marcaron con el recorrido local del agente (datos ficticios); el dueño las repitió en producción con sus datos.
 
 ### Brechas encontradas
 
@@ -57,7 +57,7 @@ Observaciones iguales en ambas interfaces (no son brechas de v2): el formulario 
 
 ## Verificación
 
-- [ ] Lista de brechas vacía o con cada punto resuelto. Resueltas las del recorrido del agente; falta el ciclo real del dueño.
+- [x] Lista de brechas vacía o con cada punto resuelto.
 - [x] Los totales de v2 coinciden con los de la interfaz actual en Inicio, un mes, una tarjeta y un extracto.
 - [x] `pnpm typecheck && pnpm lint && pnpm test && pnpm test:coverage` en verde.
 
@@ -75,4 +75,5 @@ Observaciones iguales en ambas interfaces (no son brechas de v2): el formulario 
 - 2026-11-28 — Auditoría de paridad de v1 contra v2, pantalla por pantalla: todas las acciones del servidor de v1 tienen uso en v2 (salvo el inicio de sesión, que llega en el paso 56). Brechas y diferencias conservadas en la tabla de arriba. Correcciones solo en `app/v2` y `components/v2` (nuevo `AvailableCredit`), con pruebas: notas de "Así queda" en celular, moneda de facturación y tipo del borrador, contador compacto de 52 px, etiqueta "Anual", sobrecupo, fecha límite por extracto en Mes, avisos "Movimiento actualizado" y "Movimiento eliminado", alerta de vencidos con todos los meses, tarjeta para lectores de pantalla y plural de categorías. Sin cambios en la interfaz actual.
 - 2026-11-28 — Verificación: `pnpm typecheck`, `pnpm lint`, `pnpm test` (1011 pruebas) y `pnpm test:coverage` (dominio al 100 %) en verde. Consola sin errores. Ninguna ruta tiene scroll horizontal a 390 px.
 - 2026-11-28 — Capturas en `private/screenshots/s55/` (fuera de git). Recorrido numerado del `01-` al `45-` y las 25 vistas de v2 en `vistas/<ruta>-<oscuro|claro>-<1440|390>.png` (75). Datos de prueba que quedan en la base local: los movimientos y la suscripción del recorrido. El respaldo previo está en el scratchpad de la sesión.
-- Pendiente: el ciclo real del dueño en producción (D64), que requiere publicar estos cambios, y su confirmación de que no necesitó la interfaz anterior. Después, commit `fix: close v2 gaps found in parallel use`.
+- 2026-11-28 — Commit `609b868` publicado en producción.
+- 2026-11-29 — El dueño usó v2 en producción sobre el despliegue de `609b868` y confirma que todo funciona sin volver a la interfaz anterior (D64). Sin brechas nuevas.
