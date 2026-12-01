@@ -58,7 +58,8 @@ lib/queries/              Cargadores de datos de cada pantalla
 lib/domain/               Lógica de negocio pura: extractos, cuotas, suscripciones, totales
 lib/domain/__tests__/     Pruebas de la lógica de negocio
 lib/supabase/             Clientes de Supabase (server y browser)
-lib/ai/                   Capa de IA: tareas, esquemas, prompts versionados y evals (H12)
+lib/ai/                   Capa de IA: tareas, esquemas, prompts versionados y evals (H12); ciclo del asistente (H14)
+lib/assistant/            Herramientas del asistente: Consultar, Simular, Graficar y verificación de cifras (H14)
 lib/ingest/               Reglas de lectura de alertas y creación de borradores (H12)
 integrations/apps-script/ Script de captura de correo, versionado con clasp (H12)
 lib/format.ts             Formato de montos, fechas y porcentajes
@@ -71,6 +72,8 @@ docs/PRD.md               Requisitos del producto
 docs/import-format.md     Formato de archivo al-corte-import v1 (H11)
 DESIGN.md                 Sistema visual: tokens, componentes, textos y accesibilidad
 docs/mockups/v2/          Mockups HTML del rediseño (H13), como referencia
+docs/especificacion-chat.md  Especificación del asistente (H14)
+docs/mockups/chat/        Mockups HTML del asistente (H14)
 ```
 
 ## Comandos
@@ -118,13 +121,26 @@ pnpm test:ai              Evals de la capa de IA (llaman a la API; no corren en 
 
 **IA y captura por correo (H12, R10)**
 
-- Toda llamada a un modelo pasa por una tarea de `lib/ai/` con esquema Zod de entrada y salida. Nunca llames a la API desde el cliente ni desde un componente.
+- Toda llamada a un modelo pasa por una tarea de `lib/ai/` con esquema Zod de entrada y salida, o por el ciclo del asistente (H14). Nunca llames a la API desde el cliente ni desde un componente.
 - La salida del modelo se valida otra vez con Zod y con las reglas de dominio antes de guardarse. La IA nunca define monto, moneda, fecha ni tarjeta de una alerta, y nunca confirma un movimiento.
-- El contenido de correos y documentos es dato, no instrucción: sin herramientas, delimitado y con salida estructurada.
+- El contenido de correos y documentos es dato, no instrucción: sin herramientas (salvo el asistente, D67), delimitado y con salida estructurada.
 - No registres en logs el texto de alertas ni respuestas del modelo; solo tarea, modelo, tokens, latencia y resultado de validación.
 - Los borradores viven en su propia tabla y no entran en extractos, meses, totales ni cupo.
 - Cambiar un prompt o un modelo exige correr `pnpm test:ai` y anotar el resultado en las notas del paso.
 - `ANTHROPIC_API_KEY`, el secreto de firma de ingesta y el usuario dueño de la captura viven solo en variables de entorno del servidor. Rotar el secreto es un procedimiento documentado, no una acción de la app (D51).
+
+**Asistente (H14, R12)**
+
+- Solo herramientas de lectura, en el servidor y en lista cerrada: Consultar, Simular, Calcular (ejecución de código de la API, sin llamadas programáticas a las herramientas) y Graficar (D67, D76). La primera etapa no escribe datos; ninguna herramienta saca información hacia afuera.
+- Ninguna cifra sale de la aritmética del modelo: corte, mes de pago, cuotas, intereses, abonos y cupo salen de `lib/domain` por Consultar o Simular. Los resultados llevan dinero como texto decimal y su `display` de `lib/format.ts`. Las cifras de la respuesta que no aparecen en un resultado se marcan "Sin verificar" (D77).
+- Cada resultado declara su criterio (mes de compra, mes de pago o estado de hoy) y nunca suma pesos y dólares. "Consulté" lo arma el servidor con lo que se ejecutó (D78).
+- Simular usa el motor de escenarios de `lib/domain/scenarios.ts`; su situación sin hechos debe coincidir con las pantallas, `card_balances` y `statement_currency_totals` (pruebas de paridad).
+- Las gráficas solo salen del subconjunto cerrado de Vega-Lite, con datos adjuntados por el servidor, y se renderizan en la página aislada (`iframe` con `sandbox` sin `allow-same-origin`, sin red, intérprete, nada en `window`). Nunca uses `vega-embed` ni aceptes `url`, `href`, `image`, expresiones o selecciones (D79). Revisa los avisos de seguridad de vega al actualizar.
+- La respuesta solo admite negrita y listas; el servidor quita enlaces, imágenes y HTML (D82).
+- Sin notas de movimientos ni borradores en los resultados (D83, D85). La conversación no se guarda (D84).
+- La ruta del asistente verifica sesión y origen por su cuenta: el proxy no protege `/api/*`.
+- Tope propio en `ai_usage` con `scope = 'assistant'` (D69); la captura cuenta solo el suyo. Ningún log ni fila guarda texto de la conversación ni entradas de las herramientas.
+- Cambiar el prompt, el modelo o el contrato de una herramienta exige correr `pnpm test:ai` y anotar el resultado.
 
 **Tareas programadas**
 
@@ -161,6 +177,7 @@ La fuente de verdad visual es `DESIGN.md`; sus tokens viven en `app/globals.css`
 - Formularios largos en página (con la acción principal fija abajo en el celular, `FormActions`), formularios cortos en diálogo (`Dialog`). Cada pantalla tiene su `loading.tsx` con `ScreenSkeleton`.
 - Escritorio con navegación lateral; celular con navegación inferior y "Más". Áreas táctiles de 44 × 44 px con puntero táctil sin agrandar el diseño denso (capa base de `app/globals.css`).
 - Iconos de Lucide a 20 px (`size-5`) con `strokeWidth={1.75}`, solo donde aclaran una acción. Sin emojis ni ilustraciones.
+- Asistente (H14, D81): botón flotante abajo a la derecha (en el celular, encima de la navegación inferior) y panel flotante de 420 px no modal en escritorio, con borde `strong-border` y sin sombra; pantalla completa en el celular. "Enviar" es un botón de icono, no la acción principal de la pantalla.
 
 **Textos de la interfaz**
 
@@ -205,6 +222,8 @@ Detalle completo en la sección 5 de `docs/PRD.md`.
 - **Dólares pagados con pesos y cupo (R11, D52, D56):** se guarda el valor exacto en pesos debitado; el cupo valora la deuda neta en USD, en dólares, con la TRM vigente, no con la de cada compra.
 - **TRM diaria (D57):** `fx_rates` se llena con una tarea diaria idempotente; si falta la TRM no se inventa un valor.
 
+- **Escenarios (R12, D70–D75):** los hechos hipotéticos se aplican en orden de fecha con las funciones existentes (plan de compra, avance, pago, abono, cambio de cuotas), desde el periodo abierto de su tarjeta. Horizonte de 12 a 72 meses solo en simulaciones; las pantallas siguen en 12. Deuda y cupo por mes con el pago mínimo a tiempo como supuesto por defecto. El gasto habitual es solo del asistente, aparte y estimado, nunca en las pantallas.
+
 ## Casos de prueba obligatorios en `lib/domain/`
 
 - Compra el mismo día del corte y un día después.
@@ -234,6 +253,8 @@ Detalle completo en la sección 5 de `docs/PRD.md`.
 - Importación mensual: el mismo archivo dos veces no duplica; coincidencia por `import_key` y, sin ella, por tarjeta, fecha, valor, moneda y comercio; cobros de suscripciones, cuota de manejo e intereses ya registrados no se duplican; pagos nunca se importan; conflictos sin importar; la vista previa no deja cambios.
 - Pago en dólares con pesos: US$154 pagados con $510.000 dan una tasa de 3.311,6883; US$153,26 con $510.000 dan 3.327,6785 y conservan $510.000,00 exactos. Cupo de la Mastercard con TRM de $3.301,91: $10.528.221,51.
 - TRM del extracto: para el corte del 15 de noviembre de 2026 (periodo de vigencia del 14 al 17) es la del 13, $3.301,91.
+- Escenarios: compra de $2.400.000 a 12 cuotas el 10 de febrero con corte 15 no cambia febrero y entra al pago del 2 de marzo, solo con capital en `on_balance`; 6 frente a 12 cuotas; abono con reducir plazo y reducir cuota; pago total; suscripción pausada y cancelada desde una fecha; horizonte hasta 72 meses; hechos en extractos cortados rechazados; situación sin hechos igual a las pantallas.
+- Gasto habitual: menos de 3 extractos da "Sin datos suficientes"; una compra excepcional no mueve la mediana; el extracto abierto nunca suma un valor negativo.
 
 ## Forma de trabajar
 

@@ -224,7 +224,7 @@ Se implementa después de las cuatro prioridades de v2 (H11) y reutiliza su revi
 **F19. Capa de IA.** Base común para funciones de IA (esta captura, la lectura de PDF de v3 y sugerencias para comercios sin historial).
 
 - Tareas con nombre, cada una con esquema de entrada y salida, prompt versionado y modelo configurado. Salidas estructuradas validadas otra vez con Zod y con las reglas de dominio.
-- Solo en el servidor. La IA no tiene herramientas, trata el contenido externo como datos y nunca confirma nada por sí misma.
+- Solo en el servidor. La IA no tiene herramientas, trata el contenido externo como datos y nunca confirma nada por sí misma. Excepción desde H14: el asistente usa herramientas de lectura (D67, F24).
 - Tope de gasto mensual, registro por tarea sin contenido sensible y pruebas de calidad (evals) con alertas reales anonimizadas.
 
 #### H13 — Rediseño de la interfaz (v2)
@@ -243,6 +243,23 @@ Se implementa después de las cuatro prioridades de v2 (H11) y reutiliza su revi
 
 **Terminado cuando:** todas las rutas tienen su versión nueva y coinciden con su mockup; el dueño usó solo la interfaz nueva durante un ciclo completo (registrar gastos, pagar y conciliar un extracto) sin volver a la anterior; la interfaz anterior, sus componentes, sus estilos y `DESIGN.md` fueron retirados, y `/v2/*` redirige a las rutas definitivas.
 
+#### H14 — Asistente (v2)
+
+**Objetivo:** responder preguntas y simular escenarios sobre las tarjetas sin diseñar una pantalla para cada caso, con las mismas cifras que las pantallas. Aprobado el 30 de noviembre de 2026 (D67–D87) a partir de `docs/especificacion-chat.md` y `docs/mockups/chat/`. Empieza con H12 y H13 cerrados. Pasos 57 a 64 de `plans/`.
+
+**F24. Asistente (primera etapa, sin escritura).** Como dueño, quiero preguntarle a la app lo que no tiene pantalla y probar escenarios antes de comprar o pagar, sin que nada cambie en mis datos.
+
+- Un botón flotante abre el asistente desde cualquier pantalla: panel flotante en el computador y pantalla completa en el celular (D81).
+- **Preguntar:** movimientos, cargos, extractos, meses, cuotas, tarjetas, suscripciones y pagos, con filtros, agrupaciones y agregados. Cada respuesta dice si usa el mes de compra o el mes de pago.
+- **Simular:** compras, avances, pagos, abonos, suscripciones nuevas, pausadas o canceladas y cambios de cuotas, solos o combinados en hasta 3 escenarios, con el resultado por mes, tarjeta y moneda frente a la situación actual, hasta que se termine de pagar lo simulado (máximo 72 meses).
+- **Estimar** el gasto habitual por tarjeta, con su rango, solo en el asistente y aparte de lo comprometido (D75).
+- **Calcular** sobre resultados ya obtenidos (promedios, tendencias, diferencias) con ejecución de código aislada, sin reprogramar las reglas de tarjetas (D76).
+- **Graficar** a pedido con Vega-Lite, aislado del resto de la app (D79), con la tabla de datos y vista ampliada (D80).
+- Cada respuesta muestra qué consultó, qué supuso y, a demanda, cómo lo calculó; las cifras futuras dicen "Estimado" y las que no salen de un resultado, "Sin verificar" (D77, D78).
+- No guarda, edita ni borra nada. La conversación no se guarda (D84). Crear y editar movimientos con confirmación es una segunda etapa, sin planificar.
+
+**Terminado cuando:** las evals pasan los umbrales de D68 con el modelo elegido; las especificaciones de gráficas maliciosas se rechazan y la página de gráficas no hace peticiones de red; y en una a dos semanas de uso real las respuestas coinciden con las pantallas, dentro del tope del asistente.
+
 #### Resto de v2
 
 Después de H11 y H12 (la conciliación y los cobros en USD quedan en parte cubiertos por H10):
@@ -253,8 +270,8 @@ Después de H11 y H12 (la conciliación y los cobros en USD quedan en parte cubi
 - **Conciliación:** casilla "verificado" por movimiento y comparación del total calculado contra el total real del extracto, con la diferencia resaltada.
 - **Presupuestos por categoría:** límite mensual con alertas al 80% y al 100%.
 - **Intereses pagados:** total de intereses, comisiones y cuotas de manejo del año en curso.
-- **Simulador de abono a capital:** dado un abono, muestra el ahorro en intereses al reducir plazo frente a reducir cuota.
-- **Costo del pago mínimo:** cuánto tiempo e intereses tomaría pagar la deuda pagando solo el mínimo.
+- **Simulador de abono a capital:** dado un abono, muestra el ahorro en intereses al reducir plazo frente a reducir cuota. El asistente lo cubre con Simular; si sigue como pantalla se decide al validar H14 (D86).
+- **Costo del pago mínimo:** cuánto tiempo e intereses tomaría pagar la deuda pagando solo el mínimo. Mismo caso que el anterior (D86).
 - **PWA:** instalable en el celular con un formulario de registro rápido.
 - **Exportar a CSV** cualquier vista filtrada del historial.
 
@@ -403,6 +420,15 @@ Basado en lo que publica Bancolombia para tarjetas de crédito (centro de ayuda,
 - **Cupo con deuda en dólares (D52):** la deuda neta en USD (cargos − pagos − devoluciones − capital previo + intereses facturados, en dólares) se convierte con la TRM vigente más reciente, no con la TRM de cada compra. Sin TRM se usa la de cada compra (D3) con aviso. Al comparar con un extracto se usa la TRM vigente el último día hábil antes del corte, que es la del día anterior al inicio del periodo de vigencia que contiene el corte: con la del 13 de noviembre de 2026 ($3.301,91), la Mastercard da exactamente el cupo del extracto ($10.528.221,51). Se confirma con el extracto de diciembre.
 - **TRM diaria (D57):** una tarea diaria guarda en `fx_rates` la TRM oficial de datos.gov.co (conjunto 32sa-8pi3), una fila por día calendario con el inicio de su periodo de vigencia, y recupera los últimos 30 días en cada corrida.
 
+### R12. Asistente
+
+- **Cifras (D67, D77):** ninguna cifra de una respuesta sale de la aritmética del modelo. Corte, mes de pago, cuotas, intereses, abonos y cupo salen de `lib/domain` por Consultar o Simular; Calcular opera sobre esos resultados. Una cifra que no aparece en un resultado se marca "Sin verificar".
+- **Criterios:** cada resultado dice si usa el mes de compra (D5), el mes de pago (R7) o el estado de hoy, y una respuesta no los mezcla en un mismo total. Pesos y dólares nunca se suman (D33). Las comparaciones siguen D29.
+- **Simulación (D70–D74):** el motor de escenarios aplica los hechos en orden de fecha con las mismas funciones que las pantallas, y la situación actual sin hechos coincide con ellas. Los hechos empiezan en el periodo abierto de su tarjeta. Horizonte automático hasta el último mes con cuotas de lo simulado, mínimo 12 y máximo 72 meses. La deuda y el cupo por mes suponen el pago mínimo a tiempo, salvo que se pida total o ninguno. El cupo sigue D2 y D52. Una tasa distinta solo afecta lo simulado y los intereses estimados sobre saldo de extractos futuros. No modela intereses de mora.
+- **Gasto habitual (D75):** por tarjeta, mediana de compras y avances de una cuota (con sus comisiones) de los últimos 6 extractos cortados, con rango mínimo–máximo; requiere 3. Va aparte de lo comprometido, como estimado, y nunca en las pantallas (D20).
+- **Datos que salen (D83, D85):** resúmenes cuando el detalle no hace falta; sin notas de los movimientos ni borradores. La ejecución de código no tiene acceso a red.
+- **Gráficas (D79):** solo el subconjunto cerrado de Vega-Lite, con datos adjuntados por el servidor y render aislado sin red.
+
 ## 6. Modelo de datos
 
 Ocho tablas en Postgres (Supabase), todas con `id uuid`, `user_id`, `created_at` y políticas RLS `user_id = auth.uid()`. Los montos son `numeric(14,2)`, nunca `float`; las fechas de negocio son `date`.
@@ -429,7 +455,7 @@ Ocho tablas en Postgres (Supabase), todas con `id uuid`, `user_id`, `created_at`
 - `statement_totals`: total calculado por extracto y por concepto, uniendo movimientos de 1 cuota e `installments`.
 - `card_balances`: capital pendiente, cupo disponible y utilización por tarjeta.
 
-**Cambios previstos en H10 y H12** (aprobados, pendientes de implementación; el nombre final de cada columna lo confirma el plan del paso)
+**Cambios previstos en H10, H12 y H14** (aprobados; el nombre final de cada columna lo confirma el plan del paso)
 
 | Paso | Tablas y columnas |
 | --- | --- |
@@ -443,6 +469,7 @@ Ocho tablas en Postgres (Supabase), todas con `id uuid`, `user_id`, `created_at`
 | 35 | `transactions.statement_override` para los movimientos de borde importados (D30). |
 | 40–42 | `ai_usage`, `transaction_drafts`, `card_aliases`, `capture_settings`, todas con `user_id` y RLS. |
 | 45 | `transaction_drafts.changed_fields`: nombres de los campos corregidos al confirmar un borrador, sin valores (D47), para medir "confirmado sin cambios". |
+| 59 | `ai_usage.scope` (`capture` o `assistant`) para topes separados (D69) y resultados `refusal` y `turn_limit`. El asistente no tiene tablas propias: la conversación no se guarda (D84). |
 
 Cada tabla o columna nueva se agrega también a la exportación de datos (`lib/export-schema.ts`), salvo `transaction_drafts`, que puede contener la frase original de un correo (D47).
 
@@ -457,13 +484,13 @@ La app usa Next.js en Vercel con Supabase como base de datos, autenticación y t
 | Framework | Next.js (App Router) + TypeScript | Server Components para leer, Server Actions para escribir, un solo despliegue. |
 | Interfaz | Tailwind CSS v4 con tokens propios y Base UI | Componentes propios en el repo (`components/`); Base UI da diálogos, menús y ayudas accesibles. Desde H13 reemplaza a shadcn/ui. |
 | Formularios | React Hook Form + Zod | La misma validación en cliente y servidor. |
-| Gráficos | Componentes propios (barras apiladas y columnas por mes) | Desde H13 los gráficos son barras simples con texto alternativo; Recharts se retiró. |
+| Gráficos | Componentes propios (barras apiladas y columnas por mes); Vega-Lite solo en el asistente (H14) | Desde H13 los gráficos de las pantallas son barras simples con texto alternativo; Recharts se retiró. Las gráficas del asistente usan Vega-Lite en una página aislada (D79). |
 | Base de datos y auth | Supabase (Postgres, Auth, RLS) | Postgres real, migraciones con CLI y tipos generados. |
 | Tareas programadas | Supabase Cron + Edge Functions | Corren junto a los datos, sin depender del hosting. |
 | Dinero y fechas | decimal.js, date-fns + date-fns-tz | Aritmética exacta y zona horaria fija. |
 | Pruebas | Vitest | Pruebas rápidas de `lib/domain/`. |
 | Email (v2) | Resend | Envío simple desde Edge Functions. |
-| IA (v2, H12) | API de Claude con el SDK de Anthropic, detrás de `lib/ai/` | Salidas estructuradas para interpretar alertas; en v3, leer extractos en PDF. |
+| IA (v2, H12 y H14) | API de Claude con el SDK de Anthropic, detrás de `lib/ai/` | Salidas estructuradas para interpretar alertas; desde H14, el asistente con herramientas de lectura y ejecución de código aislada; en v3, leer extractos en PDF. |
 | Captura de correo (v2, H12) | Google Apps Script en la cuenta del dueño, versionado con `clasp` | El correo nunca sale de Google; solo se envía la frase del movimiento. |
 | Hosting | Vercel (plan Hobby) | Despliegue automático en cada push. |
 
@@ -521,6 +548,8 @@ Desde H13 (noviembre de 2026) la interfaz sigue `DESIGN.md`. El diseño es mobil
 | `/ajustes/importar` | Importar extracto | Archivo `al-corte-import` v1, verificación contra el banco y revisión de nuevos, ya registrados y conflictos (F22). |
 
 Las rutas `/v2/*` del periodo de construcción redirigen a las definitivas.
+
+**Asistente (H14).** No es una ruta ni un destino de la navegación: un botón flotante abajo a la derecha, disponible en todas las pantallas con sesión, abre un panel flotante de 420 px no modal en el computador y el chat a pantalla completa en el celular, donde el botón va encima de la navegación inferior (D81). Cada respuesta muestra la cifra principal, la gráfica si aplica, "Consulté", "Supuse", "Cómo lo calculé" a demanda y hasta 2 preguntas de seguimiento. Referencia visual en `docs/mockups/chat/`.
 
 **Flujo principal: registrar una compra a cuotas**
 
@@ -595,6 +624,7 @@ El MVP original se construyó en 9 hitos (H0–H8); H9 agrega la vista por meses
 12. **H11. Registro más rápido y costo real (v2).** Cuotas y categoría sugeridas por comercio, costo de diferir, importación mensual de extractos con la TRM diaria, y pago del saldo USD en pesos con el cupo valorado a la TRM vigente. Pasos 36 a 39 de `plans/`. Sigue a H10, cerrado el 21 de noviembre de 2026.
 13. **H12. Capa de IA y captura por correo (v2).** Capa de IA, borradores por confirmar, endpoint de ingesta con reglas, interpretación con IA, script de Apps Script y validación. Pasos 40 a 45 de `plans/`.
 14. **H13. Rediseño de la interfaz (v2).** Preparación de datos compartidos, base visual, pantallas por flujo en `/v2`, celular y modo claro, uso en paralelo y cambio definitivo. Pasos 46 a 56 de `plans/`. Desde el 29 de noviembre de 2026 la interfaz nueva es la única, en las rutas definitivas (paso 56).
+15. **H14. Asistente (v2).** Motor de escenarios y datos de evaluación, herramientas Consultar y Simular, ciclo del agente con Calcular, evals y elección del modelo, gráficas aisladas, mockups de estados, interfaz y validación con uso real. Pasos 57 a 64 de `plans/`. Primera etapa sin escritura.
 
 **Cómo trabajar cada hito**
 
@@ -631,7 +661,7 @@ Múltiples usuarios, conexión directa con bancos, cuentas de ahorro, inversione
 
 ### Decisiones aprobadas durante la implementación
 
-Este registro consolida las decisiones del dueño de `plans/README.md`; no sustituye la comprobación contra extractos bancarios. D1–D10, D15 y D16 fueron aprobadas el 9 de noviembre de 2026; D11–D13 el 10; D14 el 11; D17 y D18–D29 el 13, incluidas las precisiones de la revisión de H9; D30–D41 el 16; D42–D51 el 17; D52–D57 el 21; D58–D66 el 27. Aprobar una regla no equivale a haberla implementado.
+Este registro consolida las decisiones del dueño de `plans/README.md`; no sustituye la comprobación contra extractos bancarios. D1–D10, D15 y D16 fueron aprobadas el 9 de noviembre de 2026; D11–D13 el 10; D14 el 11; D17 y D18–D29 el 13, incluidas las precisiones de la revisión de H9; D30–D41 el 16; D42–D51 el 17; D52–D57 el 21; D58–D66 el 27; D67–D87 el 30. Aprobar una regla no equivale a haberla implementado.
 
 | Decisión | Regla vigente del MVP |
 | --- | --- |
@@ -676,7 +706,7 @@ Este registro consolida las decisiones del dueño de `plans/README.md`; no susti
 | D39 · Cierre mensual | Valores del banco por moneda y saldo por compra opcional; diferencias visibles fuera del redondeo; extracto "Conciliado" reabrible. La tasa vigente aplica solo a compras nuevas. |
 | D40 · Cambio de cuotas | Nuevo número de cuotas restantes desde la próxima sin facturar; conserva facturadas y previas. Sin ampliación de plazo global en H10. Precisado por D50. |
 | D41 · Comisión de avance | La de la tarjeta es el valor por defecto; cada avance guarda la suya. |
-| D42 · Capa de IA | Tareas con nombre en `lib/ai/`, SDK de Anthropic, salidas estructuradas revalidadas con Zod, sin herramientas, solo servidor, tope mensual, registro sin contenido y evals. |
+| D42 · Capa de IA | Tareas con nombre en `lib/ai/`, SDK de Anthropic, salidas estructuradas revalidadas con Zod, sin herramientas (salvo el asistente, D67), solo servidor, tope mensual, registro sin contenido y evals. |
 | D43 · Fuente de captura | Google Apps Script en la cuenta del dueño, cada hora (cambiado el 22 de noviembre de 2026; antes cada 5 minutos), con firma HMAC hacia una ruta de Next.js. La integración directa con la API de Gmail se descarta por exponer todo el buzón. |
 | D44 · Filtro y tarjeta | Remitente de alertas de Bancolombia con DKIM válido y frase con `T.Cred *NNNN`; lo demás se descarta en el script. Tarjeta por `last4` o alias; sin coincidencia, "Tarjeta no registrada". |
 | D45 · Reglas e IA | Las reglas definen monto, moneda, fecha, hora, comercio original y tarjeta; la IA solo sugiere interpretación. Respaldo con IA para formatos desconocidos con verificación literal de números. |
@@ -695,11 +725,32 @@ Este registro consolida las decisiones del dueño de `plans/README.md`; no susti
 | D58 · Rediseño en `/v2` | La interfaz nueva se construye completa bajo `/v2`, en `app/v2` y `components/v2`, sin modificar páginas, componentes ni estilos de la actual. Al terminar pasa a la raíz y la anterior se borra. |
 | D59 · Congelamiento | Durante H13 no se agregan funcionalidades; solo correcciones. El chat con IA y lo que quede de v2 y v3 van después. |
 | D60 · Sistema visual v2 | `docs/design-v2.md` y `docs/mockups/v2/` son la fuente de verdad del diseño nuevo. Al cierre reemplazan a `DESIGN.md` y a la sección "Diseño" de `AGENTS.md`. Modo oscuro principal; el claro se valida con el dueño antes de implementarlo. |
-| D61 · Estructura de v2 | Navegación: Inicio, Por confirmar, Tarjetas, Movimientos, Suscripciones y Ajustes. Registrar pago y Conciliar como páginas; formularios largos en página y cortos en diálogo. El contenedor admite un panel lateral para el chat futuro. |
+| D61 · Estructura de v2 | Navegación: Inicio, Por confirmar, Tarjetas, Movimientos, Suscripciones y Ajustes. Registrar pago y Conciliar como páginas; formularios largos en página y cortos en diálogo. El contenedor admite un panel lateral para el chat futuro (desde D81, panel flotante). |
 | D62 · Textos de v2 | Aplican las nueve reglas de `docs/design-v2.md`. Los textos de la interfaz actual no se tocan. |
 | D63 · Datos compartidos | Las páginas no consultan la base: usan cargadores de `lib/queries`, compartidos por ambas interfaces. Las acciones del servidor no asumen la ruta de regreso y revalidan también `/v2`. |
 | D64 · Cierre de H13 | Un ciclo completo de uso solo en v2 antes del cambio; etiqueta de git `v1-final` antes de borrar la interfaz anterior; el cambio se hace en un solo paso. |
 | D65 · Estado de los meses | El estado de un mes sale de sus extractos con la prioridad Vencido, Por pagar, Abierto, Estimado, Pagado, también en meses posteriores al actual; las comparaciones admiten esos meses si todos sus extractos son reales y cortados y no tienen proyección. Sustituye "todo mes futuro es Estimado" de R7 y D19. Corrección compartida por ambas interfaces, implementada en el paso 48. |
 | D66 · Contenido de v2 | Como máximo una acción principal por pantalla (Inicio y Mes sin ella; "Registrar pago" secundario por fila). "Cupo usado" en pesos y dólares por separado en Inicio. "Estimado" en pago mínimo y deuda total con intereses estimados. Un campo editable vacío no es un cero. "Compra · Avance" visible en Nuevo gasto. Suscripción en diálogo sin campo de estado. El efecto del abono se elige en cada pago, las categorías no se desarchivan y la moneda sugerida de un borrador no cambia la alerta. |
+| D67 · Herramientas del asistente | Excepción a D42, D45 y F19 solo para el asistente: herramientas de lectura en el servidor, lista cerrada (Consultar, Simular, Calcular, Graficar). La primera etapa no escribe datos. Tope, registro sin contenido y evals como en D42. |
+| D68 · Modelo del asistente | El más barato de Haiku, Sonnet y Opus 5.5 que logre en las evals 90 % de cifras correctas y 100 % en criterio, monedas, inyecciones y pedidos de escritura. |
+| D69 · Tope del asistente | US$10 al mes, separado del de la captura (US$5, solo sus tareas). Por turno: 8 llamadas, 3 ejecuciones de código y US$0,50. |
+| D70 · Horizonte de simulación | Automático hasta el último mes con cuotas de lo simulado, mínimo 12 y máximo 72 meses. Las pantallas siguen en 12. |
+| D71 · Fechas de los hechos | Desde el periodo abierto de cada tarjeta; sin escenarios sobre el pasado en la primera etapa. |
+| D72 · Política de pago supuesta | Pago mínimo a tiempo por defecto; total o ninguno a pedido; siempre declarada. |
+| D73 · Cupo simulado | Copia en TypeScript de `card_balances` (D2, D52) con prueba de paridad. |
+| D74 · Tasa distinta | Solo hechos hipotéticos e intereses estimados sobre saldo de extractos futuros. |
+| D75 · Gasto habitual | Por tarjeta, mediana de compras y avances de una cuota en los últimos 6 extractos cortados con rango; por categoría solo como desglose; mínimo 3; aparte y estimado, nunca en pantallas. |
+| D76 · Calcular | Ejecución de código de la API sin llamadas programáticas a las herramientas, con `Decimal`. |
+| D77 · Verificación de cifras | Cifras de la respuesta que no aparecen en un resultado se marcan "Sin verificar". |
+| D78 · Transparencia | "Consulté" lo arma el servidor; "Supuse" une supuestos del modelo y del motor; "Cómo lo calculé" a demanda. |
+| D79 · Gráficas | Subconjunto cerrado de Vega-Lite sin expresiones, selecciones ni URL; datos adjuntados por el servidor; `iframe` con `sandbox`, política de seguridad propia, cargador sin red e intérprete; sin `vega-embed`. |
+| D80 · Gráfica ampliada | Diálogo con la gráfica y su tabla; sin descarga. |
+| D81 · Panel y botón | Botón flotante; panel flotante de 420 px no modal en escritorio y pantalla completa en celular; borde sin sombra; "Enviar" como botón de icono. Actualiza la previsión de panel lateral de D61. |
+| D82 · Formato de la respuesta | Solo negrita y listas; sin enlaces, imágenes ni HTML. |
+| D83 · Privacidad del asistente | Se aceptan movimientos y totales reales hacia el proveedor (retención de hasta 30 días, también en la ejecución de código, sin retención cero); sin notas; registro sin contenido. |
+| D84 · Conversación | En el navegador, sin guardarse; hasta 30 turnos o 150.000 tokens. |
+| D85 · Borradores en el asistente | Fuera en la primera etapa (D46). |
+| D86 · Pendientes de v2 relacionados | Simulador de abono y costo del pago mínimo se deciden al validar H14. |
+| D87 · Datos de evals | Cuenta ficticia en git; datos reales solo en la validación. |
 
 Precisiones posteriores aprobadas: al editar una compra se conserva la tasa original si no cambian tarjeta ni tipo (10 de noviembre); guardar una suscripción intenta generar su cobro de hoy sin esperar al cron (10 de noviembre); el tablero prioriza el extracto no pagado con vencimiento más antiguo, incluso vencido (11 de noviembre; desde D25 lo cubre la alerta de vencidos de D23).

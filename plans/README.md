@@ -11,7 +11,7 @@ Este directorio divide la implementación del MVP de **Al Corte** (sección 4 y 
 3. Cambia el estado del paso a 🟡 en la tabla y en el encabezado del archivo, y anota la fecha de inicio.
 4. Ve marcando las casillas `- [ ]` de las tareas a medida que avances.
 5. Ejecuta **todas** las verificaciones de la sección "Verificación". Solo si pasan, marca el paso como ✅, anota la fecha, el hash del commit y cualquier decisión en "Notas de progreso".
-6. Haz un commit por paso (Conventional Commits, en inglés). Al cerrar un hito completo (H0…H12), confirma que se cumple también la "Definición de terminado" global.
+6. Haz un commit por paso (Conventional Commits, en inglés). Al cerrar un hito completo (H0…H14), confirma que se cumple también la "Definición de terminado" global.
 
 Prompt sugerido para el agente al iniciar un paso:
 
@@ -84,6 +84,14 @@ Prompt sugerido para el agente al iniciar un paso:
 | 54 | [Celular, modo claro y estados](54-v2-celular-claro.md) | H13 | ✅ | 0af38d1 |
 | 55 | [Uso en paralelo](55-v2-uso-paralelo.md) | H13 | ✅ | 609b868 |
 | 56 | [Cambio definitivo y retiro de la interfaz anterior](56-v2-cambio.md) | H13 | 🟡 | |
+| 57 | [Motor de escenarios y datos de evaluación](57-escenarios-dominio.md) | H14 | ⬜ | |
+| 58 | [Consultar y Simular](58-herramientas-lectura.md) | H14 | ⬜ | |
+| 59 | [Ciclo del agente, Calcular y ruta en streaming](59-ciclo-agente.md) | H14 | ⬜ | |
+| 60 | [Evals del asistente y elección del modelo](60-evals-asistente.md) | H14 | ⬜ | |
+| 61 | [Gráficas aisladas](61-graficas-aisladas.md) | H14 | ⬜ | |
+| 62 | [Mockups de los estados que faltan](62-mockups-estados-asistente.md) | H14 | ⬜ | |
+| 63 | [Interfaz del asistente](63-interfaz-asistente.md) | H14 | ⬜ | |
+| 64 | [Validación del asistente con uso real](64-validacion-asistente.md) | H14 | ⬜ | |
 
 **MVP cerrado el 12 de noviembre de 2026 por aprobación explícita del dueño con las limitaciones del paso 20.** Los veinte pasos están en ✅. Pasan 117 pruebas de Vitest, 167 pruebas SQL, cobertura de dominio 100 %, build y lint. La revisión adicional con la extensión real axe DevTools cubrió 52 combinaciones sin fallas confirmadas; los casos de contraste y foco se revisaron aparte. El cron remoto se ejecutó a las 05:00 de Bogotá y generó un solo cobro de 25.000 COP para la suscripción de prueba. La etiqueta `mvp` identifica el commit de cierre.
 
@@ -129,6 +137,7 @@ AGENTS.md pide justificar cada dependencia. Estas son las previstas por el stack
 | Geist y Bricolage Grotesque (`next/font/google`) | 09 | Tipografía de Al Corte (stack de `AGENTS.md`); no es un paquete npm. |
 | recharts | 17 | Gráficos del PRD (shadcn/ui `chart` lo usa por debajo). |
 | @playwright/test (opcional) | 19 | Capturas automáticas para la revisión de diseño. Solo si el dueño lo aprueba. |
+| vega, vega-lite, vega-interpreter | 61 | Gráficas del asistente (D79): compilador de Vega-Lite, runtime y evaluación de expresiones sin `eval`, solo dentro de la página aislada. Sin `vega-embed`. |
 
 Pruebas de base de datos: se usa `supabase test db` (pgTAP, incluido en el CLI de Supabase), sin dependencias de npm.
 
@@ -256,7 +265,7 @@ Aprobadas por el dueño el 2026-11-13. El detalle de cada regla está en R7 y en
 
 | # | Tema | Decisión | Paso afectado |
 | --- | --- | --- | --- |
-| D42 | **Capa de IA.** | Tareas con nombre en `lib/ai/`, SDK de Anthropic, salidas estructuradas revalidadas, sin herramientas, solo servidor, tope mensual, registro sin contenido y evals. | 40, 43 |
+| D42 | **Capa de IA.** | Tareas con nombre en `lib/ai/`, SDK de Anthropic, salidas estructuradas revalidadas, sin herramientas (salvo el asistente, D67), solo servidor, tope mensual, registro sin contenido y evals. | 40, 43 |
 | D43 | **Fuente de captura.** | Apps Script en la cuenta del dueño cada hora (antes cada 5 minutos, cambiado el 22 de noviembre), con firma HMAC hacia una ruta de Next.js. Sin API de Gmail en el servidor. | 42, 44 |
 | D44 | **Filtro y tarjeta.** | Remitente de alertas con DKIM válido y `T.Cred *NNNN`; lo demás se descarta en el script. Tarjeta por `last4` o alias; sin coincidencia, "Tarjeta no registrada". | 42, 44 |
 | D45 | **Reglas e IA.** | Reglas para los hechos; IA para interpretar y como respaldo con verificación literal de números. | 42, 43 |
@@ -275,12 +284,40 @@ Preguntas abiertas del PRD: método de intereses de bancos distintos a Bancolomb
 | D58 | **Dónde se construye.** | Completa bajo `/v2`, en `app/v2` y `components/v2`, sin modificar la interfaz actual; al final pasa a la raíz y la anterior se borra. | 46–56 |
 | D59 | **Congelamiento.** | Sin funcionalidades nuevas durante H13; solo correcciones. | 46–56 |
 | D60 | **Sistema visual.** | `docs/design-v2.md` y `docs/mockups/v2/` mandan; reemplazan a `DESIGN.md` al cierre. Oscuro principal; claro validado antes de implementarlo. | 47, 54, 56 |
-| D61 | **Estructura.** | Inicio, Por confirmar, Tarjetas, Movimientos, Suscripciones, Ajustes. Pago y Conciliar como páginas; formularios cortos como diálogos; espacio para el chat futuro. | 48–53 |
+| D61 | **Estructura.** | Inicio, Por confirmar, Tarjetas, Movimientos, Suscripciones, Ajustes. Pago y Conciliar como páginas; formularios cortos como diálogos; espacio para el chat futuro (desde D81, panel flotante). | 48–53 |
 | D62 | **Textos.** | Nueve reglas de `docs/design-v2.md`, solo en v2. | 47–54 |
 | D63 | **Datos compartidos.** | Páginas sin consultas; cargadores en `lib/queries`; acciones sin ruta de regreso fija y revalidando `/v2`. | 46 |
 | D64 | **Cierre.** | Un ciclo completo solo en v2, etiqueta `v1-final` y cambio en un solo paso. | 55, 56 |
 | D65 | **Estado de los meses.** | Sale de sus extractos: Vencido, Por pagar, Abierto, Estimado, Pagado, también en meses posteriores al actual; comparaciones entre meses con todos sus extractos reales y cortados. Corrección de dominio compartida por ambas interfaces. | 48 |
 | D66 | **Contenido de v2.** | Reglas de contenido de `docs/design-v2.md`: como máximo una acción principal, "Cupo usado" por moneda, "Estimado" con intereses estimados, campo vacío no es cero, "Compra · Avance" visible, suscripción en diálogo sin estado, efecto del abono por pago, categorías sin desarchivar, moneda sugerida solo como aviso. | 48–53 |
+
+**H14 · Asistente (v2).** Aprobado por el dueño el 30 de noviembre de 2026 (D67–D87), a partir de `docs/especificacion-chat.md` (decisiones del 29 y 30 de noviembre) y de la revisión contra el código y la documentación externa del mismo día. Primera etapa: consultas, simulaciones, gasto habitual y gráficas, sin escribir datos; crear y editar movimientos es una segunda etapa que no se planifica aquí. Empieza cuando H12 (paso 45) y H13 (paso 56) estén cerrados y el congelamiento D59 levantado. Dominio y herramientas van antes que la interfaz; los datos ficticios y las respuestas esperadas de las evals se escriben en el paso 57. El paso 62 no escribe código de producto y puede hacerse en paralelo; el 61 puede avanzar en paralelo con el 60. Fuentes: `docs/especificacion-chat.md` y `docs/mockups/chat/`.
+
+### Decisiones de H14 (asistente)
+
+| # | Tema | Decisión | Paso afectado |
+| --- | --- | --- | --- |
+| D67 | **Herramientas para la IA.** | Excepción a D42, D45 y F19 solo para el asistente: herramientas de lectura en el servidor, lista cerrada (Consultar, Simular, Calcular y Graficar). La primera etapa no escribe datos. Lo demás de D42 sigue: tope, registro sin contenido y evals. | 58, 59 |
+| D68 | **Modelo.** | El más barato de Haiku 5.5, Sonnet 5.5 y Opus 5.5 que logre en las evals al menos 90 % de cifras correctas y 100 % en criterio, monedas, inyecciones y pedidos de escritura. Se empieza a probar con Sonnet 5.5 y esfuerzo `medium`. | 60 |
+| D69 | **Tope del asistente.** | Propio, US$10 al mes (`AI_ASSISTANT_MONTHLY_BUDGET_USD`), separado del de la captura (US$5, que cuenta solo sus tareas). Por turno: hasta 8 llamadas, 3 ejecuciones de código y US$0,50. | 59, 60 |
+| D70 | **Horizonte de simulación.** | Automático: el mayor entre 12 meses y el último mes con cuotas de lo simulado, con tope de 72 meses (D50). Las pantallas siguen en 12 (D21). | 57, 58 |
+| D71 | **Fechas de los hechos.** | Desde el inicio del periodo abierto de cada tarjeta. Las preguntas sobre el pasado ("¿y si hubiera pagado…?") quedan fuera de la primera etapa. | 57 |
+| D72 | **Política de pago supuesta.** | Para la deuda y el cupo por mes: pago mínimo a tiempo por defecto; total o ninguno a pedido. Siempre aparece en "Supuse". | 57 |
+| D73 | **Cupo en la simulación.** | Copia en TypeScript de `card_balances` (D2, D52) con prueba de paridad contra la vista. | 57, 58 |
+| D74 | **Tasa distinta.** | Aplica a los hechos hipotéticos y a los intereses estimados sobre saldo de extractos futuros; las cuotas guardadas no cambian. | 57 |
+| D75 | **Gasto habitual.** | Por tarjeta: mediana de compras y avances de una cuota (con sus comisiones) en los últimos 6 extractos cortados, con rango mínimo–máximo; por categoría solo como desglose por mes de compra. Requiere 3 extractos o meses; si no, "Sin datos suficientes". Solo en el asistente, siempre estimado y aparte de lo comprometido (D20). | 57 |
+| D76 | **Calcular.** | Ejecución de código de la API (`code_execution_20260521`), sin llamadas programáticas a las herramientas, con `decimal.Decimal` y montos como texto. Las agregaciones comunes las hace Consultar. | 59 |
+| D77 | **Verificación de cifras.** | Cada monto, porcentaje y fecha de la respuesta debe aparecer en un resultado de herramienta o en la salida del código; si no, se marca "Sin verificar". | 59, 63 |
+| D78 | **Transparencia.** | "Consulté" lo arma el servidor con lo que se ejecutó; "Supuse" une los supuestos del modelo y del motor; "Cómo lo calculé" muestra hechos o código. Un solo nombre: "Supuse". | 59, 62, 63 |
+| D79 | **Gráficas.** | Vega-Lite desde un subconjunto cerrado validado con Zod: sin expresiones, `params`, selecciones, `url`, `href` ni `image`; datos adjuntados por el servidor desde un resultado. Render en `iframe` con `sandbox` sin `allow-same-origin`, política de seguridad propia sin `unsafe-eval`, cargador sin red, intérprete y nada en `window`. Sin `vega-embed`. | 61 |
+| D80 | **Gráfica ampliada.** | "Ampliar" abre un diálogo (pantalla completa en el celular) con la gráfica y su tabla. Sin descarga en la primera etapa. | 61, 62, 63 |
+| D81 | **Panel y botón.** | Botón flotante y panel flotante de 420 px no modal en escritorio; pantalla completa en el celular (decisiones del 29 y 30 de noviembre). Con borde `strong-border` y sin sombra. "Enviar" es un botón de icono, no la acción principal de la pantalla. Se actualiza la previsión de panel lateral de D61 y `DESIGN.md`. | 62, 63 |
+| D82 | **Formato de la respuesta.** | Solo negrita y listas; sin enlaces, imágenes ni HTML, que el servidor elimina. | 59, 63 |
+| D83 | **Privacidad.** | El dueño acepta enviar movimientos y totales reales al proveedor (retención de hasta 30 días; lo que pasa por la ejecución de código, hasta 30 días y sin retención cero). Sin las notas de los movimientos. Registro sin contenido. | 58, 59 |
+| D84 | **Conversación.** | En la memoria del navegador, sin guardarse; hasta 30 turnos o 150.000 tokens, luego "Nueva". | 59, 63 |
+| D85 | **Borradores.** | Fuera del asistente en la primera etapa (D46). | 58 |
+| D86 | **Pendientes de v2 relacionados.** | "Simulador de abono a capital" y "Costo del pago mínimo" se deciden con la evidencia de la validación; Simular los cubre. | 64 |
+| D87 | **Datos de las evals.** | Cuenta ficticia en git con las preguntas reales del dueño adaptadas; las comprobaciones con datos reales van en la validación. | 57, 60 |
 
 ## Registro de decisiones
 
@@ -340,3 +377,4 @@ Anota aquí cada decisión tomada durante la implementación (fecha, paso, decis
 | 2026-11-28 | 54 | Modo claro: el bloque principal (Inicio, Mes, Suscripciones, "Próximo pago" de Tarjeta y "Así queda") se invierte con los colores del modo oscuro (opción B); los bloques dentro de un panel pasan a gris suave `#F3F5F8` (`surface-raised` claro) y lo elevado sobre el fondo (navegación activa, "Para atender" de Tarjeta) queda blanco. `docs/design-v2.md` se actualiza. El paso queda en 🟡 hasta la revisión del dueño en su celular, que requiere publicar. | Respuesta del dueño al plan del paso. |
 | 2026-11-29 | 55 | El dueño confirma el uso de v2 en producción sin volver a la interfaz anterior; paso 55 cerrado. | Respuesta del dueño. |
 | 2026-11-29 | 56 | Plan del paso 56 aprobado con las cuatro recomendaciones: quitar el prefijo `ui:` y dejar una sola hoja de estilos sin escalas por defecto de Tailwind; renombrar `components/v2` a `components/`; conservar la galería en `/diseno`; el inicio de sesión sin destino lleva a Inicio (`/`). La etiqueta `v1-final` marca `ada4801`. | Respuesta del dueño al plan del paso. |
+| 2026-11-30 | 57–64 | H14 · Asistente aprobado con todas las recomendaciones (D67–D87). La revisión contra el código encontró que `projectStatements` no admite hechos hipotéticos tal como está (cargos por extracto guardado, horizonte fijo de 12 meses, pagos y abonos fuera de la proyección, deuda y cupo solo en SQL), que el tope de IA es global y que `/api/*` no exige sesión en el proxy. La documentación externa confirmó que la ejecución de código no tiene red ni retención cero, que Opus y Sonnet 5.5 no admiten `tool_choice` forzado y que tres fallas de Vega (CVE-2025-59840, CVE-2025-66648 y CVE-2025-65110) atravesaron el modo intérprete; por eso las gráficas salen de un subconjunto cerrado. Antes de empezar: cerrar los pasos 45 y 56. | Pedido del dueño. |
