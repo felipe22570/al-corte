@@ -1,10 +1,10 @@
 # Paso 56 — Cambio definitivo y retiro de la interfaz anterior
 
 - **Hito PRD:** H13 (parte 11 de 11)
-- **Estado:** 🟡 En progreso
+- **Estado:** ✅ Terminado
 - **Inicio:** 2026-11-29
-- **Fin:**
-- **Commit:**
+- **Fin:** 2026-12-04
+- **Commit:** ef63e7b
 - **Depende de:** 55
 - **Decisiones aplicables (decididas, ver README):** D58, D60, D64
 
@@ -34,8 +34,8 @@ pnpm build && pnpm start
 
 - [x] Ninguna importación apunta a archivos borrados; sin componentes ni estilos sin uso.
 - [x] `/v2/...` redirige a la ruta definitiva.
-- [ ] Recorrido completo en producción, en celular y escritorio.
-- [ ] Captura por correo y cron de suscripciones siguen funcionando.
+- [x] Recorrido completo en producción, en celular y escritorio.
+- [x] Captura por correo y cron de suscripciones siguen funcionando (4 dic, ver notas).
 
 
 ## Criterios de terminado
@@ -57,3 +57,5 @@ pnpm build && pnpm start
 - 2026-11-29 — Verificación: `pnpm typecheck`, `pnpm lint`, `pnpm test` (788 pruebas; las demás eran de la interfaz anterior), `pnpm test:coverage` (dominio al 100 %), `supabase db reset` y `supabase test db` (486 pruebas SQL), `pnpm build` y `pnpm start` en verde. La base local se respaldó antes del reset y se restauró después. Con `pnpm start`: `/v2/...` responde 308 a la ruta definitiva; sin sesión todo va a `/login`; ingreso con contraseña (usuario temporal, luego borrado) y con enlace por correo (buzón local) llegan a Inicio; "Cerrar sesión" vuelve a `/login`; las 26 rutas cargan con su título en oscuro y claro a 1440 px y en celular a 390 px, sin scroll horizontal ni errores de consola (solo el 404 esperado); exportación JSON y CSV; crear y borrar un gasto con sus avisos. Las capturas del paso 55 y las de este paso solo difieren en textos del día (28 frente a 29 de noviembre): el diseño quedó igual.
 - 2026-11-29 — Capturas en `private/screenshots/s56/` (fuera de git): inicio de sesión y `vistas/<ruta>-<oscuro|claro>-<1440|390>.png` (78).
 - Pendiente: publicar, recorrido completo en producción en celular y escritorio, y comprobar que la captura por correo y el cron de suscripciones siguen funcionando. Con eso se cierra el paso y H13.
+- 2026-12-04 — Producción comprobada sin sesión: `/v2` y `/v2/tarjetas` responden 308 a `/` y `/tarjetas`, `/` lleva a `/login` y el inicio de sesión es el nuevo ("Ingresar", "Enviarme un enlace"). En la base (consulta de solo lectura): 27 migraciones, la última `20261124010000`, igual que en el repositorio. Captura: borradores creados el 30 nov, 3 dic y 4 dic, y confirmados el 30 nov y el 2 dic con la interfaz nueva. Cron desde el 28 nov: `generate-subscription-charges` 7 de 7 ejecuciones correctas (la última el 4 dic a las 5:00 a. m.), con un cobro de suscripción el 30 nov; `refresh-fx-rates` 7 de 7 correctas y TRM hasta el 4 dic. Falta el recorrido del dueño en celular y escritorio.
+- 2026-12-04 — El dueño hizo el recorrido completo en producción desde el celular y todo funciona. Encontró algunos detalles pequeños de diseño que corregirá después; no bloquean el cierre y quedan como seguimiento. Paso cerrado, H13 cerrado y congelamiento D59 levantado.

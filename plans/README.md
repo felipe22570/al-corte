@@ -72,7 +72,7 @@ Prompt sugerido para el agente al iniciar un paso:
 | 42 | [Endpoint de ingesta y reglas de alertas](42-ingesta-reglas.md) | H12 | ✅ | 45b0f0b |
 | 43 | [Interpretación de alertas con IA](43-interpretacion-ia.md) | H12 | ✅ | 5fcc097 |
 | 44 | [Script de captura en Apps Script](44-apps-script.md) | H12 | ✅ | 9e75ac8 |
-| 45 | [Validación de H12](45-validacion-captura.md) | H12 | ✅ | Ver historial de git |
+| 45 | [Validación de H12](45-validacion-captura.md) | H12 | ✅ | d8276e1 |
 | 46 | [Preparación: datos compartidos y rutas neutrales](46-v2-preparacion.md) | H13 | ✅ | c802f2c |
 | 47 | [Base de v2: estilos, componentes y galería](47-v2-base.md) | H13 | ✅ | 41f66eb |
 | 48 | [Navegación, Inicio y Mes](48-v2-inicio-mes.md) | H13 | ✅ | e16c2f5 |
@@ -83,7 +83,7 @@ Prompt sugerido para el agente al iniciar un paso:
 | 53 | [Suscripciones, Ajustes, Importar e inicio de sesión](53-v2-suscripciones-ajustes.md) | H13 | ✅ | 212b583 |
 | 54 | [Celular, modo claro y estados](54-v2-celular-claro.md) | H13 | ✅ | 0af38d1 |
 | 55 | [Uso en paralelo](55-v2-uso-paralelo.md) | H13 | ✅ | 609b868 |
-| 56 | [Cambio definitivo y retiro de la interfaz anterior](56-v2-cambio.md) | H13 | 🟡 | |
+| 56 | [Cambio definitivo y retiro de la interfaz anterior](56-v2-cambio.md) | H13 | ✅ | ef63e7b |
 | 57 | [Motor de escenarios y datos de evaluación](57-escenarios-dominio.md) | H14 | ⬜ | |
 | 58 | [Consultar y Simular](58-herramientas-lectura.md) | H14 | ⬜ | |
 | 59 | [Ciclo del agente, Calcular y ruta en streaming](59-ciclo-agente.md) | H14 | ⬜ | |
@@ -275,7 +275,7 @@ Aprobadas por el dueño el 2026-11-13. El detalle de cada regla está en R7 y en
 
 Preguntas abiertas del PRD: método de intereses de bancos distintos a Bancolombia (por ejemplo, Nu) y notificaciones push (v2). El corte variable y la amortización de Bancolombia quedaron resueltos con D30 y D32. Se dejan anotadas en `docs/PRD.md`.
 
-**H13 · Rediseño de la interfaz (v2).** Aprobado por el dueño el 27 de noviembre de 2026 (D58–D64). La interfaz nueva se construye en `/v2` sin tocar la actual y la reemplaza en el paso 56. Fuentes de verdad: `docs/design-v2.md` y `docs/mockups/v2/`. El paso 46 no se despliega antes de cerrar el 45. Sin funcionalidades nuevas hasta cerrar el hito.
+**H13 · Rediseño de la interfaz (v2).** Aprobado por el dueño el 27 de noviembre de 2026 (D58–D64). La interfaz nueva se construye en `/v2` sin tocar la actual y la reemplaza en el paso 56. Fuentes de verdad: `docs/design-v2.md` y `docs/mockups/v2/`. El paso 46 no se despliega antes de cerrar el 45. Sin funcionalidades nuevas hasta cerrar el hito. **Cerrado el 4 de diciembre de 2026** con el paso 56: el dueño recorrió la app en producción sin problemas y el congelamiento (D59) queda levantado. Quedan detalles pequeños de diseño que el dueño corregirá después.
 
 ### Decisiones de H13 (rediseño de la interfaz)
 
@@ -379,3 +379,4 @@ Anota aquí cada decisión tomada durante la implementación (fecha, paso, decis
 | 2026-11-29 | 56 | Plan del paso 56 aprobado con las cuatro recomendaciones: quitar el prefijo `ui:` y dejar una sola hoja de estilos sin escalas por defecto de Tailwind; renombrar `components/v2` a `components/`; conservar la galería en `/diseno`; el inicio de sesión sin destino lleva a Inicio (`/`). La etiqueta `v1-final` marca `ada4801`. | Respuesta del dueño al plan del paso. |
 | 2026-11-30 | 57–64 | H14 · Asistente aprobado con todas las recomendaciones (D67–D87). La revisión contra el código encontró que `projectStatements` no admite hechos hipotéticos tal como está (cargos por extracto guardado, horizonte fijo de 12 meses, pagos y abonos fuera de la proyección, deuda y cupo solo en SQL), que el tope de IA es global y que `/api/*` no exige sesión en el proxy. La documentación externa confirmó que la ejecución de código no tiene red ni retención cero, que Opus y Sonnet 5.5 no admiten `tool_choice` forzado y que tres fallas de Vega (CVE-2025-59840, CVE-2025-66648 y CVE-2025-65110) atravesaron el modo intérprete; por eso las gráficas salen de un subconjunto cerrado. Antes de empezar: cerrar los pasos 45 y 56. | Pedido del dueño. |
 | 2026-12-04 | 45 | Paso 45 y H12 cerrados con los datos de producción (consulta de solo lectura) y la confirmación del dueño: todas las alertas esperadas llegaron como borrador, revisión en el celular hecha, gasto de IA de noviembre de US$0,258 (5,2 % del tope). | Respuesta del dueño. |
+| 2026-12-04 | 56 | Paso 56 y H13 cerrados: producción sirve la interfaz nueva (redirecciones de `/v2` e inicio de sesión), las migraciones coinciden con el repositorio, la captura y los cron de suscripciones y TRM funcionan, y el dueño recorrió la app en el celular sin problemas. Congelamiento D59 levantado. Los detalles pequeños de diseño que encontró quedan para después. | Respuesta del dueño. |
