@@ -1,10 +1,10 @@
 # Paso 57 — Motor de escenarios y datos de evaluación
 
 - **Hito PRD:** H14 (parte 1 de 8)
-- **Estado:** 🟡 En progreso
+- **Estado:** ✅ Terminado
 - **Inicio:** 2026-12-05
-- **Fin:**
-- **Commit:**
+- **Fin:** 2026-12-05
+- **Commit:** d7ba1b7
 - **Depende de:** 45 y 56 cerrados (H12 y H13 cerrados y congelamiento D59 levantado)
 - **Decisiones aplicables (decididas, ver README):** D70–D75, D87
 
