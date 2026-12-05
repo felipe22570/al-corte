@@ -31,14 +31,14 @@ export type SettingsPage = Awaited<ReturnType<typeof loadSettingsPage>>;
 
 /**
  * Ajustes (plan 53): the shared settings plus four new reads of data that already exists: movements
- * per category, the latest captured alert, AI spending this month in Bogotá against the budget and the TRM in force.
+ * per category, the latest captured alert, AI spending of the capture this month in Bogotá against its budget (D69: the assistant has its own) and the TRM in force.
  */
 export async function loadSettingsPage(supabase: ServerClient, userId: string, today: IsoDate, now: Date = new Date()) {
   const [settings, categoryRows, lastAlertAt, usageRows, rateResult] = await Promise.all([
     loadSettings(supabase, userId),
     fetchAllPages((from, to) => supabase.from("transactions").select("category_id").eq("user_id", userId).not("category_id", "is", null).order("id").range(from, to)),
     loadLastAlertAt(supabase, userId),
-    fetchAllPages((from, to) => supabase.from("ai_usage").select("cost_usd::text").eq("user_id", userId).gte("created_at", startOfBogotaMonth(now).toISOString()).order("id").range(from, to)),
+    fetchAllPages((from, to) => supabase.from("ai_usage").select("cost_usd::text").eq("user_id", userId).eq("scope", "capture").gte("created_at", startOfBogotaMonth(now).toISOString()).order("id").range(from, to)),
     supabase.from("fx_rates").select("date,usd_cop::text").lte("date", today).order("date", { ascending: false }).limit(1).maybeSingle(),
   ]);
   if (rateResult.error) throw new Error("No fue posible cargar los ajustes.");

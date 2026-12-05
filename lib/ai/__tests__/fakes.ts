@@ -54,7 +54,7 @@ export function context(client: AiClient | null, usage: AiUsageStore, budget = "
     userId: "00000000-0000-0000-0000-000000000040",
     client,
     usage,
-    config: { monthlyBudgetUsd: new Decimal(budget), modelFor: () => "claude-opus-5-5" },
+    config: { monthlyBudgetUsd: new Decimal(budget), assistantBudgetUsd: new Decimal(10), modelFor: () => "claude-opus-5-5" },
     // Each call to `now` advances 250 ms, so latency is deterministic.
     now: () => new Date(Date.UTC(2026, 10, 22, 15, 0, 0) + 250 * tick++),
   };

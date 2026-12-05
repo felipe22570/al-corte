@@ -10,7 +10,7 @@ export const EXPORT_TABLES = {
   notification_log: { label: "Registro de avisos", columns: ["id", "user_id", "kind", "ref_id", "scheduled_for", "sent_at", "created_at"], numeric: [] },
   card_aliases: { label: "Otros números de tarjeta", columns: ["id", "user_id", "card_id", "last4", "created_at"], numeric: [] },
   capture_settings: { label: "Captura de alertas", columns: ["user_id", "enabled", "created_at", "updated_at"], numeric: [] },
-  ai_usage: { label: "Uso de IA", columns: ["id", "user_id", "task", "prompt_version", "model", "input_tokens", "output_tokens", "cost_usd", "latency_ms", "result", "created_at"], numeric: ["cost_usd"] },
+  ai_usage: { label: "Uso de IA", columns: ["id", "user_id", "task", "prompt_version", "model", "input_tokens", "output_tokens", "cost_usd", "latency_ms", "result", "scope", "code_executions", "created_at"], numeric: ["cost_usd"] },
   fx_rates: { label: "TRM", columns: ["date", "usd_cop", "valid_from"], numeric: ["usd_cop"] },
 } as const;
 

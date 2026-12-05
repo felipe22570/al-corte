@@ -82,7 +82,7 @@ export async function runTask<Input extends z.ZodType, Output extends z.ZodType>
 
     let spent: Decimal;
     try {
-      spent = await ctx.usage.spentSince(ctx.userId, startOfBogotaMonth(now()));
+      spent = await ctx.usage.spentSince(ctx.userId, startOfBogotaMonth(now()), "capture");
     } catch {
       return { ok: false, reason: "usage_unavailable" };
     }

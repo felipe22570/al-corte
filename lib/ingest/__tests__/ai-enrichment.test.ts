@@ -33,7 +33,7 @@ function fakeAi(answers: { interpret?: unknown; extract?: unknown }, client = tr
   const context: AiContext = {
     userId: owner, client: client ? ai : null,
     usage: { spentSince: async () => new Decimal(0), record: async (row) => { usage.push(`${row.task}:${row.result}`); } },
-    config: { monthlyBudgetUsd: new Decimal(5), modelFor: () => "claude-opus-5-5" },
+    config: { monthlyBudgetUsd: new Decimal(5), assistantBudgetUsd: new Decimal(10), modelFor: () => "claude-opus-5-5" },
   };
   return { context, calls, usage };
 }

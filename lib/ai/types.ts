@@ -39,8 +39,11 @@ export type AiFailureReason =
 
 export type AiTaskResult<Output> = { ok: true; data: Output } | { ok: false; reason: AiFailureReason };
 
-/** Results stored in `ai_usage`: only the ones where the API was called or the budget stopped the call. */
-export type AiUsageResult = "ok" | "invalid_output" | "api_error" | "timeout" | "budget_exceeded";
+/** Results stored in `ai_usage`: only the ones where the API was called or a limit stopped the call. */
+export type AiUsageResult = "ok" | "invalid_output" | "api_error" | "timeout" | "budget_exceeded" | "refusal" | "turn_limit";
+
+/** Which feature spent it: each has its own monthly budget (D69). */
+export type AiUsageScope = "capture" | "assistant";
 
 /** One row of the usage log. Never carries prompts, inputs or outputs. */
 export type AiUsageRecord = {
@@ -53,10 +56,16 @@ export type AiUsageRecord = {
   costUsd: Decimal;
   latencyMs: number;
   result: AiUsageResult;
+  /** `capture` when missing. */
+  scope?: AiUsageScope;
+  /** Code executions of the call (Calcular, D76). */
+  codeExecutions?: number;
 };
 
 export type AiUsageStore = {
-  spentSince: (userId: string, since: Date) => Promise<Decimal>;
+  spentSince: (userId: string, since: Date, scope?: AiUsageScope) => Promise<Decimal>;
+  /** Calls of a feature since a moment, for the assistant's rate limit. */
+  callsSince?: (userId: string, since: Date, scope: AiUsageScope) => Promise<number>;
   record: (row: AiUsageRecord) => Promise<void>;
 };
 
@@ -66,7 +75,10 @@ export type AiClient = {
 };
 
 export type AiConfig = {
+  /** The capture's monthly budget (D42). */
   monthlyBudgetUsd: Decimal;
+  /** The assistant's own monthly budget (D69). */
+  assistantBudgetUsd: Decimal;
   modelFor: (taskName: string) => string;
 };
 

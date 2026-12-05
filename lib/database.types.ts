@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "ai_usage": {
                   Row: {
-                    "cost_usd": number,"created_at": string,"id": string,"input_tokens": number,"latency_ms": number,"model": string,"output_tokens": number,"prompt_version": string,"result": string,"task": string,"user_id": string
+                    "code_executions": number,"cost_usd": number,"created_at": string,"id": string,"input_tokens": number,"latency_ms": number,"model": string,"output_tokens": number,"prompt_version": string,"result": string,"scope": string,"task": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cost_usd"?: number,"created_at"?: string,"id"?: string,"input_tokens"?: number,"latency_ms"?: number,"model": string,"output_tokens"?: number,"prompt_version": string,"result": string,"task": string,"user_id"?: string
+                    "code_executions"?: number,"cost_usd"?: number,"created_at"?: string,"id"?: string,"input_tokens"?: number,"latency_ms"?: number,"model": string,"output_tokens"?: number,"prompt_version": string,"result": string,"scope"?: string,"task": string,"user_id"?: string
                   }
                   Update: {
-                    "cost_usd"?: number,"created_at"?: string,"id"?: string,"input_tokens"?: number,"latency_ms"?: number,"model"?: string,"output_tokens"?: number,"prompt_version"?: string,"result"?: string,"task"?: string,"user_id"?: string
+                    "code_executions"?: number,"cost_usd"?: number,"created_at"?: string,"id"?: string,"input_tokens"?: number,"latency_ms"?: number,"model"?: string,"output_tokens"?: number,"prompt_version"?: string,"result"?: string,"scope"?: string,"task"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -550,7 +550,7 @@ isOneToOne: false
           }
           Functions: {
             "ai_usage_spent_since":
-{ Args: { "p_since": string,"p_user_id": string }; Returns: string
+{ Args: { "p_scope"?: string,"p_since": string,"p_user_id": string }; Returns: string
                            },
 "change_installments":
 { Args: { "p_payload": Json }; Returns: string

@@ -40,6 +40,16 @@ describe.skipIf(!enabled)("ai_usage against local Supabase", () => {
 
       const rows = sql(`select result || '|' || input_tokens || '|' || output_tokens || '|' || cost_usd from public.ai_usage where user_id = '${userId}' order by created_at;`).trim().split("\n");
       expect(rows).toEqual(["ok|333|77|0.002872", "budget_exceeded|0|0|0.000000"]);
+
+      // D69: the assistant spends its own budget; the capture's stays the same and the other way around.
+      const since = new Date(Date.now() - 60_000);
+      await usage.record({ userId, task: "assistant", promptVersion: "v1", model: "claude-sonnet-5-5", inputTokens: 1, outputTokens: 1, costUsd: new Decimal("0.5"), latencyMs: 1, result: "ok", scope: "assistant", codeExecutions: 2 });
+      expect((await usage.spentSince(userId, since)).toFixed(6)).toBe("0.002872");
+      expect((await usage.spentSince(userId, since, "capture")).toFixed(6)).toBe("0.002872");
+      expect((await usage.spentSince(userId, since, "assistant")).toFixed(6)).toBe("0.500000");
+      expect(await usage.callsSince!(userId, since, "assistant")).toBe(1);
+      expect(await usage.callsSince!(userId, since, "capture")).toBe(2);
+      expect(sql(`select scope || '|' || code_executions from public.ai_usage where user_id = '${userId}' and task = 'assistant';`).trim()).toBe("assistant|2");
     } finally {
       sql(`delete from auth.users where id = '${userId}';`);
     }

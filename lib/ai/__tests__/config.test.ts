@@ -25,6 +25,13 @@ describe("AI configuration", () => {
     expect(() => readAiConfig({ AI_MONTHLY_BUDGET_USD: value })).toThrow("AI_MONTHLY_BUDGET_USD");
   });
 
+  it("gives the assistant its own budget, US$10 by default, and its own model variable (D69)", () => {
+    expect(readAiConfig({}).assistantBudgetUsd.toFixed(2)).toBe("10.00");
+    const config = readAiConfig({ AI_ASSISTANT_MONTHLY_BUDGET_USD: "3", AI_MODEL_ASSISTANT: "claude-sonnet-5-5" });
+    expect([config.assistantBudgetUsd.toFixed(2), config.monthlyBudgetUsd.toFixed(2), config.modelFor("assistant")]).toEqual(["3.00", "5.00", "claude-sonnet-5-5"]);
+    expect(() => readAiConfig({ AI_ASSISTANT_MONTHLY_BUDGET_USD: "diez" })).toThrow("AI_ASSISTANT_MONTHLY_BUDGET_USD");
+  });
+
   it("reads the API key only when it has a value", () => {
     expect(readAnthropicApiKey({})).toBeNull();
     expect(readAnthropicApiKey({ ANTHROPIC_API_KEY: "  " })).toBeNull();

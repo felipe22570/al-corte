@@ -33,7 +33,7 @@ select throws_ok($$ insert into public.ai_usage (user_id, task, prompt_version, 
 
 reset role;
 select ok(not has_table_privilege('anon', 'public.ai_usage', 'select'), 'anon no lee el registro');
-select ok(not has_function_privilege('anon', 'public.ai_usage_spent_since(uuid, timestamptz)', 'execute'), 'ni consulta el gasto');
+select ok(not has_function_privilege('anon', 'public.ai_usage_spent_since(uuid, timestamptz, text)', 'execute'), 'ni consulta el gasto');
 
 select * from finish();
 rollback;
