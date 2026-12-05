@@ -72,7 +72,7 @@ Prompt sugerido para el agente al iniciar un paso:
 | 42 | [Endpoint de ingesta y reglas de alertas](42-ingesta-reglas.md) | H12 | ✅ | 45b0f0b |
 | 43 | [Interpretación de alertas con IA](43-interpretacion-ia.md) | H12 | ✅ | 5fcc097 |
 | 44 | [Script de captura en Apps Script](44-apps-script.md) | H12 | ✅ | 9e75ac8 |
-| 45 | [Validación de H12](45-validacion-captura.md) | H12 | 🟡 | |
+| 45 | [Validación de H12](45-validacion-captura.md) | H12 | ✅ | Ver historial de git |
 | 46 | [Preparación: datos compartidos y rutas neutrales](46-v2-preparacion.md) | H13 | ✅ | c802f2c |
 | 47 | [Base de v2: estilos, componentes y galería](47-v2-base.md) | H13 | ✅ | 41f66eb |
 | 48 | [Navegación, Inicio y Mes](48-v2-inicio-mes.md) | H13 | ✅ | e16c2f5 |
@@ -259,7 +259,7 @@ Aprobadas por el dueño el 2026-11-13. El detalle de cada regla está en R7 y en
 | D56 | **Dólares pagados con pesos.** | Pesos exactos, tasa derivada con tolerancia de redondeo solo en pagos y diferencia cambiaria; el mes usa los pesos pagados para la parte pagada. | 39 |
 | D57 | **TRM diaria.** | La carga diaria de la TRM oficial en `fx_rates` pasa a H11: función SQL con la extensión `http` llamada por `pg_cron` (antes Edge Function), upsert de 30 días, carga inicial desde enero de 2026 y `valid_from`. | 38, 39 |
 
-**H12 · Capa de IA y captura por correo (v2).** Aprobado por el dueño el 17 de noviembre de 2026 (D42–D47). Se ejecuta después de H10 y de H11; el paso 41 reutiliza la revisión de la importación mensual del paso 38. Requiere un secreto `ANTHROPIC_API_KEY` y un secreto de firma de ingesta, ambos solo en el servidor.
+**H12 · Capa de IA y captura por correo (v2).** Aprobado por el dueño el 17 de noviembre de 2026 (D42–D47). Se ejecuta después de H10 y de H11; el paso 41 reutiliza la revisión de la importación mensual del paso 38. Requiere un secreto `ANTHROPIC_API_KEY` y un secreto de firma de ingesta, ambos solo en el servidor. **Cerrado el 4 de diciembre de 2026** con el paso 45: la captura recogió todas las alertas de tarjeta de crédito de la semana de uso real y el gasto de IA de noviembre fue de US$0,258.
 
 ### Decisiones de H12 (IA y captura por correo)
 
@@ -378,3 +378,4 @@ Anota aquí cada decisión tomada durante la implementación (fecha, paso, decis
 | 2026-11-29 | 55 | El dueño confirma el uso de v2 en producción sin volver a la interfaz anterior; paso 55 cerrado. | Respuesta del dueño. |
 | 2026-11-29 | 56 | Plan del paso 56 aprobado con las cuatro recomendaciones: quitar el prefijo `ui:` y dejar una sola hoja de estilos sin escalas por defecto de Tailwind; renombrar `components/v2` a `components/`; conservar la galería en `/diseno`; el inicio de sesión sin destino lleva a Inicio (`/`). La etiqueta `v1-final` marca `ada4801`. | Respuesta del dueño al plan del paso. |
 | 2026-11-30 | 57–64 | H14 · Asistente aprobado con todas las recomendaciones (D67–D87). La revisión contra el código encontró que `projectStatements` no admite hechos hipotéticos tal como está (cargos por extracto guardado, horizonte fijo de 12 meses, pagos y abonos fuera de la proyección, deuda y cupo solo en SQL), que el tope de IA es global y que `/api/*` no exige sesión en el proxy. La documentación externa confirmó que la ejecución de código no tiene red ni retención cero, que Opus y Sonnet 5.5 no admiten `tool_choice` forzado y que tres fallas de Vega (CVE-2025-59840, CVE-2025-66648 y CVE-2025-65110) atravesaron el modo intérprete; por eso las gráficas salen de un subconjunto cerrado. Antes de empezar: cerrar los pasos 45 y 56. | Pedido del dueño. |
+| 2026-12-04 | 45 | Paso 45 y H12 cerrados con los datos de producción (consulta de solo lectura) y la confirmación del dueño: todas las alertas esperadas llegaron como borrador, revisión en el celular hecha, gasto de IA de noviembre de US$0,258 (5,2 % del tope). | Respuesta del dueño. |
