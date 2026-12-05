@@ -527,3 +527,21 @@ describe("casos de borde", () => {
     expect(simulateScenario(onlyB, []).assumptions.some((item) => item.kind === "estimated_interest")).toBe(false);
   });
 });
+
+describe("opciones del asistente (paso 58)", () => {
+  it("amplía el horizonte hasta el mes pedido, sin pasar de 72 meses", () => {
+    expect(simulateScenario(assistantAccount(), [], { untilMonth: "2028-06", policy: "none" }).horizonMonths).toBe(17);
+    expect(simulateScenario(assistantAccount(), [], { untilMonth: "2026-06", policy: "none" }).horizonMonths).toBe(12);
+    const capped = simulateScenario(assistantAccount(), [], { untilMonth: "2040-01", policy: "none" });
+    expect(capped.horizonMonths).toBe(72);
+    expect(capped.assumptions).toContainEqual({ kind: "horizon_capped", lastMonth: "2040-01" });
+  });
+
+  it("una suscripción nueva cobra el día indicado desde su inicio", () => {
+    const result = simulateScenario(assistantAccount(), [{ type: "new_subscription", cardId: "card-a", date: "2027-02-10", billingDay: 5, amount: d(10000) }]);
+    // El 5 de febrero es antes del inicio: el primer cobro es el 5 de marzo, en el extracto del 15 de marzo (pago en abril).
+    expect(diff(result, "2027-03", "card-a")).toBeUndefined();
+    expect(money(diff(result, "2027-04", "card-a")!.minimum.COP)).toBe("10000.00");
+    expect(rejection(() => simulateScenario(assistantAccount(), [{ type: "new_subscription", cardId: "card-a", date: "2027-02-10", billingDay: 32, amount: d(1) }])).message).toBe("Día de cobro inválido");
+  });
+});

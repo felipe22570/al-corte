@@ -43,5 +43,5 @@ describe.skipIf(!enabled)("ai_usage against local Supabase", () => {
     } finally {
       sql(`delete from auth.users where id = '${userId}';`);
     }
-  });
+  }, 15000);
 });

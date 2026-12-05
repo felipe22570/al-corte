@@ -85,7 +85,7 @@ Prompt sugerido para el agente al iniciar un paso:
 | 55 | [Uso en paralelo](55-v2-uso-paralelo.md) | H13 | ✅ | 609b868 |
 | 56 | [Cambio definitivo y retiro de la interfaz anterior](56-v2-cambio.md) | H13 | ✅ | ef63e7b |
 | 57 | [Motor de escenarios y datos de evaluación](57-escenarios-dominio.md) | H14 | ✅ | d7ba1b7 |
-| 58 | [Consultar y Simular](58-herramientas-lectura.md) | H14 | ⬜ | |
+| 58 | [Consultar y Simular](58-herramientas-lectura.md) | H14 | 🟡 | |
 | 59 | [Ciclo del agente, Calcular y ruta en streaming](59-ciclo-agente.md) | H14 | ⬜ | |
 | 60 | [Evals del asistente y elección del modelo](60-evals-asistente.md) | H14 | ⬜ | |
 | 61 | [Gráficas aisladas](61-graficas-aisladas.md) | H14 | ⬜ | |

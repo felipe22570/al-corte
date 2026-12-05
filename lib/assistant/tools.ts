@@ -1,0 +1,47 @@
+import "server-only";
+
+import { transformJSONSchema } from "@anthropic-ai/sdk/lib/transform-json-schema";
+import type { Tool } from "@anthropic-ai/sdk/resources/messages/messages";
+import { z } from "zod";
+import { consult, consultInput } from "./consult";
+import { ToolError, type ToolSession } from "./session";
+import { simulate, simulateInput } from "./simulate";
+
+/** The read tools of the assistant, a closed list (D67). Calcular and Graficar join in steps 59 and 61. */
+export const ASSISTANT_TOOL_NAMES = ["consultar", "simular"] as const;
+export type AssistantToolName = typeof ASSISTANT_TOOL_NAMES[number];
+
+const descriptions: Record<AssistantToolName, string> = {
+  consultar: "Lee los datos de la cuenta: movimientos, cargos por mes de pago, extractos, meses, compras a cuotas, tarjetas, suscripciones y pagos. "
+    + "Filtra, agrupa (hasta 2 campos) y agrega por moneda. Cada resultado dice su criterio: mes de compra, mes de pago o estado de hoy. "
+    + "Copia las cifras de los campos display; pesos y dólares nunca se suman.",
+  simular: "Simula de 1 a 3 escenarios con hechos hipotéticos (compras, avances, pagos, abonos, suscripciones, pausas y cambios de cuotas) y los compara "
+    + "con hoy, por mes de pago, tarjeta y moneda. No guarda nada. Los hechos van desde el periodo abierto de cada tarjeta. "
+    + "Declara en assumptions lo que supusiste.",
+};
+const schemas = { consultar: consultInput, simular: simulateInput };
+
+/** Tool definitions for the API, with strict input schemas: the model can only send what the schema allows. */
+export function assistantToolDefinitions(): Tool[] {
+  return ASSISTANT_TOOL_NAMES.map((name) => ({
+    name, description: descriptions[name], strict: true,
+    input_schema: transformJSONSchema(z.toJSONSchema(schemas[name], { io: "input", unrepresentable: "throw" }) as Parameters<typeof transformJSONSchema>[0]) as Tool["input_schema"],
+  }));
+}
+
+export type ToolOutcome = { isError: false; content: Record<string, unknown> } | { isError: true; content: { code: string; message: string } };
+
+/**
+ * Runs one read tool. Expected failures go back to the model as `is_error` results with a code and a message in Spanish,
+ * so it can correct the call (step 59 allows two retries per tool and turn); anything else is a server error.
+ */
+export async function runAssistantTool(session: ToolSession, name: string, input: unknown): Promise<ToolOutcome> {
+  try {
+    if (name === "consultar") return { isError: false, content: await consult(session, input) };
+    if (name === "simular") return { isError: false, content: await simulate(session, input) };
+    return { isError: true, content: { code: "invalid_filter", message: `La herramienta ${name} no existe.` } };
+  } catch (error) {
+    if (error instanceof ToolError) return { isError: true, content: { code: error.code, message: error.message } };
+    throw error;
+  }
+}

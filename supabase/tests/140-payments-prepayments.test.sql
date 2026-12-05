@@ -9,7 +9,7 @@ values ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaa
 select has_column('public', 'transactions', 'paid_statement_id', 'el pago guarda el extracto que cubre');
 select has_column('public', 'transactions', 'payment_kind', 'el pago guarda su tipo');
 select has_column('public', 'cards', 'payment_allocation_rule', 'la tarjeta define la regla de abonos');
-select is((select payment_allocation_rule::text from public.cards), 'bancolombia_priority', 'la regla por defecto es la de Bancolombia');
+select is((select payment_allocation_rule::text from public.cards where id = 'aaaaaaaa-0000-4000-8000-000000000001'), 'bancolombia_priority', 'la regla por defecto es la de Bancolombia');
 select is((select relrowsecurity from pg_class where oid = 'public.principal_prepayments'::regclass), true, 'abonos con RLS');
 
 set local role authenticated;

@@ -173,6 +173,8 @@ export type MonthCharge = {
   estimated?: boolean;
   /** Assistant scenarios only: habitual spending estimated by D75, never shown on the screens (D20). */
   habitual?: boolean;
+  /** The movement behind the charge: itself, or the purchase of an installment (assistant, step 58). */
+  transactionId?: string;
 };
 
 /**
@@ -186,7 +188,7 @@ export type ProjectedCharge = {
   amountCop: Decimal | null;
   /** TRM of a dollar charge; the projection's TRM when missing. */
   fxRate?: Decimal | null;
-  subscriptionId?: string; date?: IsoDate;
+  subscriptionId?: string; date?: IsoDate; transactionId?: string;
   /** Installment of an on-balance card (D32): its statement carries the estimated interest on this basis. */
   interestBasis?: BalanceInterestInstallment;
   habitual?: boolean;
@@ -220,6 +222,8 @@ type Movement = Parameters<typeof statementItemsFromMovements>[0][number] & {
 };
 type Installment = {
   id: string; statementId: string; categoryId: string | null; totalCop: Decimal;
+  /** The purchase or advance the installment belongs to. */
+  transactionId?: string;
   /** Installment total in the purchase currency (D33); defaults to `totalCop` in COP. */
   total?: Decimal; currency?: Currency;
   /** Needed only for on-balance cards (D32). */
@@ -316,14 +320,14 @@ export function projectStatements(input: ProjectionInput): { statements: Project
     const charges = chargesByStatement.get(movement.statementId) ?? [];
     charges.push({ id: movement.id, origin: "real", concept: item.concept, categoryId: movement.categoryId,
       amountCop: item.amountCop, amount: movement.amount ?? item.amountCop, currency: movement.currency ?? "COP", fxRate: movement.fxRate,
-      subscriptionId: movement.subscriptionId ?? undefined, date: movement.date });
+      subscriptionId: movement.subscriptionId ?? undefined, date: movement.date, transactionId: movement.id });
     chargesByStatement.set(movement.statementId, charges);
   }
   const interestBasis = new Map<string, BalanceInterestInstallment[]>();
   for (const installment of input.installments) {
     const charges = chargesByStatement.get(installment.statementId) ?? [];
     charges.push({ id: installment.id, origin: "real", concept: "installments", categoryId: installment.categoryId, amountCop: installment.totalCop,
-      amount: installment.total ?? installment.totalCop, currency: installment.currency ?? "COP" });
+      amount: installment.total ?? installment.totalCop, currency: installment.currency ?? "COP", transactionId: installment.transactionId });
     chargesByStatement.set(installment.statementId, charges);
     if (installment.interestBasis) interestBasis.set(installment.statementId, [...interestBasis.get(installment.statementId) ?? [], installment.interestBasis]);
   }
@@ -407,7 +411,7 @@ export function projectStatements(input: ProjectionInput): { statements: Project
     if (!statement) return;
     statement.charges.push({ id: charge.id, origin: "projected", concept: charge.concept, categoryId: charge.categoryId, amountCop: charge.amountCop,
       amount: charge.amount, currency: charge.currency, fxRate: charge.currency === "USD" ? charge.fxRate ?? input.fxRate : null,
-      subscriptionId: charge.subscriptionId, date: charge.date, ...(charge.habitual ? { habitual: true } : {}) });
+      subscriptionId: charge.subscriptionId, date: charge.date, transactionId: charge.transactionId, ...(charge.habitual ? { habitual: true } : {}) });
     if (charge.currency === "COP") statement.projectedTotal = statement.projectedTotal.plus(charge.amount);
     else {
       statement.projectedUsd = statement.projectedUsd.plus(charge.amount);

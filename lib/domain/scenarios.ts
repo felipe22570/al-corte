@@ -116,7 +116,7 @@ export function projectionInputOf(input: ScenarioInput): ProjectionInput {
       const statementId = statementIds.get(`${target.cardId}:${row.cutoffDate}`);
       if (!statementId) throw new Error("Falta el extracto de una cuota.");
       return {
-        id: `${target.id}:${row.number}`, statementId, categoryId: target.categoryId, totalCop: row.totalCop, total: row.total, currency: target.currency,
+        id: `${target.id}:${row.number}`, statementId, categoryId: target.categoryId, totalCop: row.totalCop, total: row.total, currency: target.currency, transactionId: target.id,
         interestBasis: {
           principal: row.principal, balanceAfter: row.balanceAfter, purchaseDate: target.date, rateEa: target.rateEa,
           interestFree: target.interestFree, currency: target.currency, fxRate: target.terms.fxRate,
@@ -186,7 +186,8 @@ export type ScenarioFact =
   | { type: "cash_advance"; cardId: string; date: IsoDate; amount: Decimal; installments?: number; fee?: Decimal }
   | { type: "payment"; cardId: string; date: IsoDate; kind: PaymentKind; currency?: Currency; amount?: Decimal; statementCutoff?: IsoDate; effect?: PrepaymentEffect }
   | { type: "prepayment"; transactionId: string; date: IsoDate; amount: Decimal; effect?: PrepaymentEffect }
-  | { type: "new_subscription"; cardId: string; date: IsoDate; amount: Decimal; currency?: Currency; frequency?: Frequency; installments?: number; categoryId?: string | null }
+  /** `date` is the start; the billing day is its day unless given (R4: a missing day is the last of the month). */
+  | { type: "new_subscription"; cardId: string; date: IsoDate; amount: Decimal; currency?: Currency; frequency?: Frequency; billingDay?: number; installments?: number; categoryId?: string | null }
   | { type: "stop_subscription"; subscriptionId: string; date: IsoDate; mode: "pause" | "cancel" }
   | { type: "installment_change"; transactionId: string; date: IsoDate; remaining: number };
 
@@ -201,6 +202,8 @@ export type ScenarioOptions = {
   fxRate?: Decimal;
   /** D75: adds the habitual spending of each card, as an estimate apart from what is committed. */
   habitual?: boolean;
+  /** Payment month ("YYYY-MM") the result must reach, beyond the automatic horizon; still up to 72 months (D70). */
+  untilMonth?: string;
 };
 
 export type ScenarioAssumption =
@@ -365,7 +368,8 @@ function toProjection(ctx: Context, state: State, horizonMonths: number, cardId?
     projectedCharges.push({
       id: movement.id, cardId: movement.cardId, cutoffDate: movement.cutoffDate, concept: item.concept, categoryId: movement.categoryId, amount, currency: movement.currency,
       amountCop: movement.amountCop === null ? null : movement.amountCop.minus(prepaidCop), fxRate: movement.fxRate,
-      subscriptionId: movement.subscriptionId ?? undefined, date: movement.date, ...(movement.origin === "habitual" ? { habitual: true } : {}),
+      subscriptionId: movement.subscriptionId ?? undefined, date: movement.date,
+      ...(movement.origin === "habitual" ? { habitual: true } : movement.origin === "projected" ? {} : { transactionId: movement.id }),
     });
   }
   const installments: ProjectionInput["installments"] = [];
@@ -380,12 +384,13 @@ function toProjection(ctx: Context, state: State, horizonMonths: number, cardId?
       if (target.origin === "real" && (target.hypotheticalFrom === null || row.number < target.hypotheticalFrom)) {
         const statement = ctx.saved.get(keyOf(target.cardId, row.cutoffDate!));
         if (!statement) throw new Error("Falta el extracto de una cuota.");
-        installments.push({ id, statementId: statement.id, categoryId: target.categoryId, totalCop: row.totalCop, total: row.total, currency: target.currency, interestBasis });
+        installments.push({ id, statementId: statement.id, categoryId: target.categoryId, totalCop: row.totalCop, total: row.total, currency: target.currency, transactionId: target.id, interestBasis });
         continue;
       }
       projectedCharges.push({
         id, cardId: target.cardId, cutoffDate: row.cutoffDate!, concept: "installments", categoryId: target.categoryId, amount: row.total, currency: target.currency,
         amountCop: target.copKnown ? row.totalCop : null, fxRate: target.copKnown ? target.terms.fxRate : null, subscriptionId: target.subscriptionId, date: target.date, interestBasis,
+        ...(target.origin === "projected" ? {} : { transactionId: target.id }),
       });
     }
   }
@@ -694,7 +699,7 @@ function applyFact(ctx: Context, state: State, fact: ScenarioFact, index: number
       checkInstallments(installments, index);
       const subscription: SimSubscription = {
         id: `scenario:${index}`, cardId: card.id, categoryId: fact.categoryId ?? null, amount: fact.amount, currency, frequency: fact.frequency ?? "monthly",
-        billingDay: parseIsoDate(fact.date).day, startDate: fact.date, status: "active", installmentsCount: installments, stopFrom: null,
+        billingDay: fact.billingDay ?? parseIsoDate(fact.date).day, startDate: fact.date, status: "active", installmentsCount: installments, stopFrom: null,
       };
       state.subscriptions.push(subscription);
       queueSubscription(ctx, state, subscription, fact.date, new Set());
@@ -888,9 +893,9 @@ function run(input: ScenarioInput, facts: ScenarioFact[], options: ScenarioOptio
  * D70: the longest of 12 months and the last payment month with installments of the facts, up to 72. Computed from the
  * facts alone: prepayments and payments only shorten plans.
  */
-export function scenarioHorizon(input: ScenarioInput, facts: ScenarioFact[]): { months: number; capped: boolean; lastMonth: string } {
+export function scenarioHorizon(input: ScenarioInput, facts: ScenarioFact[], untilMonth?: string): { months: number; capped: boolean; lastMonth: string } {
   const currentMonth = monthKey(input.today);
-  let last = currentMonth;
+  let last = untilMonth && untilMonth > currentMonth ? untilMonth : currentMonth;
   for (const fact of facts) {
     const target = "transactionId" in fact ? input.targets.find((item) => item.id === fact.transactionId) : undefined;
     const subscription = fact.type === "stop_subscription" ? input.subscriptions.find((item) => item.id === fact.subscriptionId) : undefined;
@@ -964,7 +969,7 @@ function debtFreeMonth(scenario: ScenarioRun): string | null {
  * compares the result with "Hoy" month by month, card by card and currency by currency.
  */
 export function simulateScenario(input: ScenarioInput, facts: ScenarioFact[], options: ScenarioOptions = {}): ScenarioResult {
-  const horizon = scenarioHorizon(input, facts);
+  const horizon = scenarioHorizon(input, facts, options.untilMonth);
   const shared: ScenarioOptions = { policy: options.policy, habitual: options.habitual };
   const baseline = run(input, [], shared, horizon.months).run;
   const scenario = run(input, facts, options, horizon.months);

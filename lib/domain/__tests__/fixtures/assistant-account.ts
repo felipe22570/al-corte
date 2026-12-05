@@ -10,12 +10,13 @@
  * - Card C (archived, per installment, cutoff 10, payment 25): furniture in 12 installments with balance left.
  */
 import Decimal from "decimal.js";
+import type { AssistantAccount } from "@/lib/assistant/account";
 import { statementPaidAt } from "../../balances";
 import type { IsoDate } from "../../dates";
 import type { InstallmentRow } from "../../installments";
 import type { Currency } from "../../money";
 import type { PrepaymentBasis } from "../../months";
-import { applyPrepayment, type PrepaymentEffect } from "../../payments";
+import { applyPrepayment, type PaymentKind, type PrepaymentEffect } from "../../payments";
 import { monthlyRateFromEA } from "../../rates";
 import type { ScenarioCard, ScenarioInput, ScenarioMovement, ScenarioStatement, ScenarioSubscription, ScenarioTarget } from "../../scenarios";
 import { statementCutoffFor, statementPeriod } from "../../statements";
@@ -50,6 +51,8 @@ export class AccountBuilder {
   private targets: ScenarioTarget[] = [];
   private bases: PrepaymentBasis[] = [];
   private subscriptions: ScenarioSubscription[] = [];
+  private paymentKinds: Record<string, PaymentKind> = {};
+  private prepaymentRecords: AssistantAccount["prepayments"] = [];
 
   constructor(private today: IsoDate, private fxRate: Decimal | null) {}
 
@@ -148,7 +151,7 @@ export class AccountBuilder {
   }
 
   /** register_payment: the payment in the statement of its date, covering `paidCutoff`, with directed prepayments. */
-  payment(options: { id: string; cardId: string; date: IsoDate; amount: string; currency?: Currency; fxRate?: string; paidCutoff: IsoDate; prepayments?: Array<{ targetId: string; amount: string; effect?: PrepaymentEffect }> }) {
+  payment(options: { id: string; cardId: string; date: IsoDate; amount: string; currency?: Currency; fxRate?: string; paidCutoff: IsoDate; kind?: PaymentKind; prepayments?: Array<{ targetId: string; amount: string; effect?: PrepaymentEffect }> }) {
     const card = this.cardOf(options.cardId);
     const statement = this.statementOfDate(card.id, options.date);
     const paid = this.statement(card.id, options.paidCutoff);
@@ -160,12 +163,14 @@ export class AccountBuilder {
       amountCop: fxRate ? amount.times(fxRate).toDecimalPlaces(2) : amount, fxRate, installmentsCount: 1, source: "manual",
       categoryId: null, subscriptionId: null, paidStatementId: paid.id,
     });
+    this.paymentKinds[options.id] = options.kind ?? "other";
     for (const prepayment of options.prepayments ?? []) {
       const target = this.targets.find((item) => item.id === prepayment.targetId);
       if (!target) throw new Error(`Compra desconocida: ${prepayment.targetId}`);
       const value = new Decimal(prepayment.amount);
       const applied = applyPrepayment({ target, amount: value, date: options.date, effect: prepayment.effect ?? "reduce_term" });
       target.prepayments.push({ amount: value, amountCop: applied.amountCop, date: options.date });
+      this.prepaymentRecords.push({ paymentId: options.id, transactionId: target.id, amount: value, effect: prepayment.effect ?? "reduce_term", assumed: false });
       if (applied.rows) {
         target.rows = target.rows.filter((row) => row.number < applied.replacedFromNumber!).concat(applied.rows);
         for (const row of applied.rows) this.statement(card.id, row.cutoffDate!);
@@ -189,6 +194,11 @@ export class AccountBuilder {
   subscription(subscription: ScenarioSubscription) {
     this.subscriptions.push(subscription);
     return this;
+  }
+
+  /** What a payment recorded besides the engine's data: its kind (D37) and its prepayments (R9). */
+  paymentDetails() {
+    return { paymentKinds: { ...this.paymentKinds }, prepayments: [...this.prepaymentRecords] };
   }
 
   build(): ScenarioInput {
@@ -226,6 +236,10 @@ export const CARD_C: ScenarioCard = {
 
 /** Builds the account; `fxRate` can be removed to test a missing TRM. */
 export function assistantAccount(options: { fxRate?: Decimal | null } = {}): ScenarioInput {
+  return assistantBuilder(options).build();
+}
+
+function assistantBuilder(options: { fxRate?: Decimal | null }): AccountBuilder {
   const builder = new AccountBuilder(ASSISTANT_TODAY, options.fxRate === undefined ? ASSISTANT_FX_RATE : options.fxRate);
   builder.card(CARD_A).card(CARD_B).card(CARD_C);
 
@@ -252,11 +266,11 @@ export function assistantAccount(options: { fxRate?: Decimal | null } = {}): Sce
   builder.purchase({ id: "a-ai-jan", cardId: "card-a", date: "2027-01-12", amount: "20", currency: "USD", fxRate: "4100", installments: 36, categoryId: CATEGORIES.subscriptions, source: "subscription", subscriptionId: "sub-ai" });
   builder.purchase({ id: "a-market-jan", cardId: "card-a", date: "2027-01-17", amount: "120000", installments: 1, categoryId: CATEGORIES.market });
   // Payments: October and November statements in full; December with $600.000 more as a prepayment to the laptop.
-  builder.payment({ id: "a-pay-oct", cardId: "card-a", date: "2026-11-01", amount: "619900", paidCutoff: "2026-10-15" }).markPaid("card-a", "2026-10-15", "COP", "2026-11-01");
-  builder.payment({ id: "a-pay-nov", cardId: "card-a", date: "2026-12-01", amount: "705900", paidCutoff: "2026-11-15" }).markPaid("card-a", "2026-11-15", "COP", "2026-12-01");
+  builder.payment({ id: "a-pay-oct", cardId: "card-a", date: "2026-11-01", amount: "619900", paidCutoff: "2026-10-15", kind: "total" }).markPaid("card-a", "2026-10-15", "COP", "2026-11-01");
+  builder.payment({ id: "a-pay-nov", cardId: "card-a", date: "2026-12-01", amount: "705900", paidCutoff: "2026-11-15", kind: "minimum" }).markPaid("card-a", "2026-11-15", "COP", "2026-12-01");
   builder.payment({ id: "a-pay-dec", cardId: "card-a", date: "2026-12-28", amount: "1666900", paidCutoff: "2026-12-15",
     prepayments: [{ targetId: "a-laptop", amount: "600000" }] }).markPaid("card-a", "2026-12-15", "COP", "2026-12-28");
-  builder.payment({ id: "a-pay-dec-usd", cardId: "card-a", date: "2026-12-28", amount: "4", currency: "USD", fxRate: "4150", paidCutoff: "2026-12-15" }).markPaid("card-a", "2026-12-15", "USD", "2026-12-28");
+  builder.payment({ id: "a-pay-dec-usd", cardId: "card-a", date: "2026-12-28", amount: "4", currency: "USD", fxRate: "4150", paidCutoff: "2026-12-15", kind: "total" }).markPaid("card-a", "2026-12-15", "USD", "2026-12-28");
   builder.subscription({ id: "sub-stream", name: "Streaming", cardId: "card-a", categoryId: CATEGORIES.subscriptions, amount: new Decimal("45900"), currency: "COP",
     frequency: "monthly", billingDay: 8, startDate: "2026-09-08", status: "active", installmentsCount: 1 });
   builder.subscription({ id: "sub-ai", name: "Asistente IA", cardId: "card-a", categoryId: CATEGORIES.subscriptions, amount: new Decimal("20"), currency: "USD",
@@ -280,8 +294,40 @@ export function assistantAccount(options: { fxRate?: Decimal | null } = {}): Sce
   const furniture = builder.build().targets.find((target) => target.id === "c-furniture")!;
   for (const row of furniture.rows.filter((item) => item.cutoffDate! <= "2026-12-10")) {
     const period = statementPeriod(CARD_C, row.cutoffDate!);
-    builder.payment({ id: `c-pay-${row.number}`, cardId: "card-c", date: period.dueDate, amount: row.total.toFixed(2), paidCutoff: row.cutoffDate! })
+    builder.payment({ id: `c-pay-${row.number}`, cardId: "card-c", date: period.dueDate, amount: row.total.toFixed(2), paidCutoff: row.cutoffDate!, kind: "minimum" })
       .markPaid("card-c", row.cutoffDate!, "COP", period.dueDate);
   }
-  return builder.build();
+  return builder;
+}
+
+/** Merchants of the fictitious account, as the alerts and the owner would write them. */
+const MERCHANTS: Record<string, string> = {
+  "a-fridge": "Hogar Ficticio Nevera", "a-market-oct": "Mercado Ejemplo", "a-market-nov": "Mercado Ejemplo", "a-market-dec": "Mercado Ejemplo",
+  "a-market-dec2": "Mercado Ejemplo", "a-market-jan": "Mercado Ejemplo", "a-stream-oct": "Streaming Demo", "a-stream-nov": "Streaming Demo",
+  "a-stream-dec": "Streaming Demo", "a-stream-jan": "Streaming Demo", "a-laptop": "Tienda Tecnología Demo", "a-course": "Curso en Línea Demo",
+  "a-restaurant-dec": "Restaurante Prueba", "a-ai-dec": "Asistente IA Demo", "a-ai-jan": "Asistente IA Demo", "a-advance": "Cajero Ficticio",
+  "b-restaurant-nov": "Restaurante Prueba", "b-market-dec": "Mercado Ejemplo", "b-trip": "Aerolínea Ficticia", "b-restaurant-jan": "Café Ejemplo",
+  "b-refund-jan": "Café Ejemplo", "c-furniture": "Muebles Demo",
+};
+
+/** The fictitious account as the assistant's tools read it (step 58), with the labels a real account has. */
+export function assistantSnapshot(options: { fxRate?: Decimal | null } = {}): AssistantAccount {
+  const builder = assistantBuilder(options);
+  const data = builder.build();
+  return {
+    data,
+    cards: [
+      { id: "card-a", name: "Visa ficticia", bank: "Banco Ficticio", last4: "1111" },
+      { id: "card-b", name: "Mastercard ficticia", bank: "Banco Ficticio", last4: "2222" },
+      { id: "card-c", name: "Tarjeta archivada", bank: "Otro Banco", last4: "3333" },
+    ],
+    categories: [
+      { id: CATEGORIES.market, name: "Mercado" }, { id: CATEGORIES.restaurants, name: "Restaurantes" }, { id: CATEGORIES.technology, name: "Tecnología" },
+      { id: CATEGORIES.home, name: "Hogar" }, { id: CATEGORIES.travel, name: "Viajes" }, { id: CATEGORIES.subscriptions, name: "Suscripciones" },
+      { id: CATEGORIES.education, name: "Educación" },
+    ],
+    merchants: Object.fromEntries(data.movements.map((movement) => [movement.id, MERCHANTS[movement.id] ?? null])),
+    bank: {},
+    ...builder.paymentDetails(),
+  };
 }

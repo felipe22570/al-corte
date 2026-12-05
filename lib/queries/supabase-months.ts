@@ -174,7 +174,7 @@ export function createSupabaseMonthSource(client: Client, userId: string): Month
           const purchase = purchases.get(item.transaction_id);
           if (!purchase) throw new Error("No pudimos consultar la categoría de una cuota.");
           return {
-            id: item.id, statementId: item.statement_id, categoryId: purchase.category_id, totalCop: new Decimal(item.total_cop),
+            id: item.id, statementId: item.statement_id, categoryId: purchase.category_id, totalCop: new Decimal(item.total_cop), transactionId: item.transaction_id,
             total: new Decimal(item.total), currency: purchase.currency,
             interestBasis: {
               principal: new Decimal(item.principal), balanceAfter: new Decimal(item.balance_after), purchaseDate: purchase.date,
