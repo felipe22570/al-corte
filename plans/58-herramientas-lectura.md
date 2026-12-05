@@ -1,10 +1,10 @@
 # Paso 58 — Consultar y Simular
 
 - **Hito PRD:** H14 (parte 2 de 8)
-- **Estado:** 🟡 En progreso
+- **Estado:** ✅ Terminado
 - **Inicio:** 2026-12-05
-- **Fin:**
-- **Commit:**
+- **Fin:** 2026-12-05
+- **Commit:** 9625c81
 - **Depende de:** 57
 - **Decisiones aplicables (decididas, ver README):** D67, D70–D75, D83, D85
 
