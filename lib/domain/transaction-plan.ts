@@ -48,6 +48,8 @@ export function buildTransactionPlan(input: TransactionPlanInput, card: Transact
   };
   return {
     firstCutoff,
+    /** Every row of the plan, previous ones included (D31). */
+    rows: plan.rows,
     dueDate: dueDateFor(card.paymentDay, firstCutoff),
     firstInstallment: plan.firstInstallment.total.toFixed(),
     firstInstallmentCop: plan.firstInstallment.totalCop.toFixed(),

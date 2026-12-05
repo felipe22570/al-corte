@@ -15,6 +15,8 @@ export default defineConfig({
     },
     coverage: {
       include: ["lib/domain/**/*.ts"],
+      // Fixtures and helpers of the tests are not domain code (step 57).
+      exclude: ["lib/domain/__tests__/**"],
       thresholds: {
         branches: 100,
         functions: 100,

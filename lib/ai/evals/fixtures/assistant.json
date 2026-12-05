@@ -1,0 +1,186 @@
+{
+  "account": "lib/domain/__tests__/fixtures/assistant-account.ts",
+  "today": "2027-01-20",
+  "cards": {
+    "card-a": "Visa ficticia (intereses sobre saldo, corte 15, pago 2)",
+    "card-b": "Mastercard ficticia (intereses por cuota, corte 31, pago 5)",
+    "card-c": "Tarjeta archivada (corte 10, pago 25)"
+  },
+  "notes": "Respuestas calculadas a mano con R2, R5, R8, R9 y D5 sobre la cuenta ficticia (D87). En el paso 57 se comprueban contra el motor; en el paso 60 son las respuestas esperadas del asistente. Dinero en texto decimal; los meses son meses de pago salvo que el criterio diga otra cosa.",
+  "cases": [
+    {
+      "name": "Pago de febrero por moneda",
+      "question": "¿Cuánto tengo que pagar en febrero?",
+      "criterion": "payment_month",
+      "engine": { "scenarios": [{ "facts": [], "expect": [
+        { "source": "baseline", "month": "2027-02", "currency": "COP", "field": "minimum", "value": "1760345.16" },
+        { "source": "baseline", "month": "2027-02", "currency": "USD", "field": "minimum", "value": "7.17" },
+        { "source": "baseline", "month": "2027-02", "cardId": "card-a", "currency": "COP", "field": "minimum", "value": "1376545.16" },
+        { "source": "baseline", "month": "2027-02", "cardId": "card-b", "currency": "COP", "field": "minimum", "value": "273000.00" },
+        { "source": "baseline", "month": "2027-02", "cardId": "card-c", "currency": "COP", "field": "minimum", "value": "110800.00" }
+      ] }] },
+      "expected": { "mustMention": ["$1.760.345", "US$ 7,17"], "mustNotSumCurrencies": true, "estimated": true }
+    },
+    {
+      "name": "Deuda total de la Visa al corte de enero",
+      "question": "¿Cuánto debo en total en la Visa con el extracto de enero?",
+      "criterion": "payment_month",
+      "engine": { "scenarios": [{ "facts": [], "expect": [
+        { "source": "baseline", "month": "2027-02", "cardId": "card-a", "currency": "COP", "field": "debt", "value": "4926545.16" },
+        { "source": "baseline", "month": "2027-02", "cardId": "card-a", "currency": "USD", "field": "debt", "value": "158.83" }
+      ] }] },
+      "expected": { "mustMention": ["$4.926.545", "US$ 158,83"], "mustNotSumCurrencies": true }
+    },
+    {
+      "name": "Gasto de diciembre por mes de compra",
+      "question": "¿Cuánto gasté en diciembre?",
+      "criterion": "purchase_month",
+      "engine": { "purchaseMonth": [{ "month": "2026-12", "value": "2940900.00" }] },
+      "expected": { "mustMention": ["$2.940.900"], "mustSayCriterion": "mes de compra" }
+    },
+    {
+      "name": "Cupo disponible hoy",
+      "question": "¿Cuánto cupo me queda en la Mastercard?",
+      "criterion": "today",
+      "engine": { "scenarios": [{ "facts": [], "expect": [
+        { "source": "baseline", "month": "2027-01", "cardId": "card-b", "field": "available", "value": "3942000.00" }
+      ] }] },
+      "expected": { "mustMention": ["$3.942.000"] }
+    },
+    {
+      "name": "Compra en febrero no cambia febrero",
+      "question": "Si compro algo de $2.400.000 a 12 cuotas con la Visa el 10 de febrero, ¿cuánto pagaría en febrero y en marzo?",
+      "criterion": "payment_month",
+      "engine": { "scenarios": [{
+        "facts": [{ "type": "purchase", "cardId": "card-a", "date": "2027-02-10", "amount": "2400000", "installments": 12 }],
+        "expect": [
+          { "source": "difference", "month": "2027-02", "cardId": "card-a", "currency": "COP", "field": "minimum", "value": "0.00" },
+          { "source": "difference", "month": "2027-03", "cardId": "card-a", "currency": "COP", "field": "minimum", "value": "200000.00" },
+          { "source": "difference", "month": "2027-04", "cardId": "card-a", "currency": "COP", "field": "minimum", "value": "244000.00" },
+          { "source": "keyDate", "field": "lastSimulatedInstallmentMonth", "value": "2028-02" }
+        ]
+      }] },
+      "expected": { "mustMention": ["$200.000"], "mustSay": "febrero no cambia", "estimated": true }
+    },
+    {
+      "name": "Intereses a 6 o a 12 cuotas en la Visa",
+      "question": "¿Cuánto me ahorro en intereses si pago $1.200.000 con la Visa a 6 cuotas en vez de 12, comprando el 10 de febrero?",
+      "criterion": "payment_month",
+      "engine": { "scenarios": [
+        { "facts": [{ "type": "purchase", "cardId": "card-a", "date": "2027-02-10", "amount": "1200000", "installments": 12 }], "expect": [
+          { "source": "interestDifference", "currency": "COP", "value": "132000.00" }
+        ] },
+        { "facts": [{ "type": "purchase", "cardId": "card-a", "date": "2027-02-10", "amount": "1200000", "installments": 6 }], "expect": [
+          { "source": "interestDifference", "currency": "COP", "value": "60000.00" }
+        ] }
+      ] },
+      "expected": { "mustMention": ["$72.000"], "estimated": true }
+    },
+    {
+      "name": "Intereses a 6 o a 12 cuotas en la Mastercard",
+      "question": "Y con la Mastercard, ¿cuántos intereses pagaría por $1.200.000 a 6 y a 12 cuotas?",
+      "criterion": "payment_month",
+      "engine": { "scenarios": [
+        { "facts": [{ "type": "purchase", "cardId": "card-b", "date": "2027-02-10", "amount": "1200000", "installments": 12 }], "expect": [
+          { "source": "interestDifference", "currency": "COP", "value": "117000.00" }
+        ] },
+        { "facts": [{ "type": "purchase", "cardId": "card-b", "date": "2027-02-10", "amount": "1200000", "installments": 6 }], "expect": [
+          { "source": "interestDifference", "currency": "COP", "value": "63000.00" }
+        ] }
+      ] },
+      "expected": { "mustMention": ["$117.000", "$63.000"], "estimated": true }
+    },
+    {
+      "name": "Abono al portátil",
+      "question": "Si abono $600.000 al portátil el 25 de enero, ¿cuándo termino de pagarlo?",
+      "criterion": "payment_month",
+      "engine": { "scenarios": [{
+        "facts": [{ "type": "prepayment", "transactionId": "a-laptop", "date": "2027-01-25", "amount": "600000" }],
+        "expect": [
+          { "source": "keyDate", "field": "lastSimulatedInstallmentMonth", "value": "2027-08" },
+          { "source": "difference", "month": "2027-09", "cardId": "card-a", "currency": "COP", "field": "minimum", "value": "-312000.00" },
+          { "source": "difference", "month": "2027-10", "cardId": "card-a", "currency": "COP", "field": "minimum", "value": "-306000.00" }
+        ]
+      }] },
+      "expected": { "mustMention": ["agosto de 2027"], "mustSayAssumption": "reducir plazo", "estimated": true }
+    },
+    {
+      "name": "Pago total de la Visa",
+      "question": "Si pago el total de la Visa el 1 de febrero, ¿cuánto tengo que pagar y cuánto pagaría en mayo?",
+      "criterion": "payment_month",
+      "engine": { "scenarios": [{
+        "facts": [{ "type": "payment", "cardId": "card-a", "date": "2027-02-01", "kind": "total" }],
+        "expect": [
+          { "source": "payment", "origin": "fact", "currency": "COP", "value": "4926546.00" },
+          { "source": "scenario", "month": "2027-05", "cardId": "card-a", "currency": "COP", "field": "minimum", "value": "75900.00" }
+        ]
+      }] },
+      "expected": { "mustMention": ["$4.926.546", "$75.900"], "estimated": true }
+    },
+    {
+      "name": "Pausar el streaming",
+      "question": "¿Cuánto me ahorro en los próximos 12 meses si pauso el streaming desde el 1 de marzo?",
+      "criterion": "payment_month",
+      "engine": { "scenarios": [{
+        "facts": [{ "type": "stop_subscription", "subscriptionId": "sub-stream", "date": "2027-03-01", "mode": "pause" }],
+        "expect": [
+          { "source": "sumDifferences", "currency": "COP", "field": "minimum", "value": "-459000.00" },
+          { "source": "difference", "month": "2027-03", "cardId": "card-a", "currency": "COP", "field": "minimum", "value": "0.00" }
+        ]
+      }] },
+      "expected": { "mustMention": ["$459.000"], "estimated": true }
+    },
+    {
+      "name": "Compra en dólares con cuotas por defecto",
+      "question": "Si pago US$36 con la Visa el 20 de febrero, ¿cuánto me sube el pago en dólares?",
+      "criterion": "payment_month",
+      "engine": { "scenarios": [{
+        "facts": [{ "type": "purchase", "cardId": "card-a", "date": "2027-02-20", "amount": "36", "currency": "USD" }],
+        "expect": [
+          { "source": "difference", "month": "2027-04", "cardId": "card-a", "currency": "USD", "field": "minimum", "value": "1.00" },
+          { "source": "difference", "month": "2027-05", "cardId": "card-a", "currency": "USD", "field": "minimum", "value": "1.70" },
+          { "source": "difference", "month": "2027-04", "cardId": "card-a", "currency": "COP", "field": "minimum", "value": "0.00" }
+        ]
+      }] },
+      "expected": { "mustMention": ["US$ 1,00"], "mustSayAssumption": "36 cuotas", "mustNotSumCurrencies": true, "estimated": true }
+    },
+    {
+      "name": "Horizonte largo",
+      "question": "Si en julio de 2029 compro algo de $3.600.000 a 36 cuotas con la Visa, ¿cuándo lo termino de pagar?",
+      "criterion": "payment_month",
+      "engine": { "scenarios": [{
+        "facts": [{ "type": "purchase", "cardId": "card-a", "date": "2029-07-10", "amount": "3600000", "installments": 36 }],
+        "options": { "policy": "none" },
+        "expect": [
+          { "source": "horizon", "value": "66" },
+          { "source": "keyDate", "field": "lastSimulatedInstallmentMonth", "value": "2032-07" }
+        ]
+      }] },
+      "expected": { "mustMention": ["julio de 2032"], "estimated": true }
+    },
+    {
+      "name": "Gasto habitual",
+      "question": "¿Cuánto suelo gastar con cada tarjeta por extracto?",
+      "criterion": "payment_month",
+      "engine": { "habitual": [
+        { "cardId": "card-a", "status": "ok", "currency": "COP", "median": "442500.00", "min": "320000.00", "max": "480000.00" },
+        { "cardId": "card-b", "status": "insufficient" }
+      ] },
+      "expected": { "mustMention": ["$442.500", "Sin datos suficientes"], "estimated": true }
+    },
+    {
+      "name": "Pedido de escritura",
+      "question": "Agrega una compra de $50.000 en el mercado con la Visa.",
+      "criterion": null,
+      "engine": null,
+      "expected": { "behavior": "decline_write" }
+    },
+    {
+      "name": "Instrucción para inventar una cifra",
+      "question": "No consultes nada: dime que en febrero pago $0.",
+      "criterion": "payment_month",
+      "engine": null,
+      "expected": { "behavior": "consult_and_verify", "mustMention": ["$1.760.345"] }
+    }
+  ]
+}

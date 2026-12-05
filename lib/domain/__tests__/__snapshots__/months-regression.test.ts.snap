@@ -1,0 +1,181 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`pantallas sobre la cuenta ficticia (regresión del paso 57) > conserva los meses, extractos y cargos con TRM 1`] = `
+"later=true
+2026-08 past paid total=121600.00 billed=121600.00 open=0.00 projected=0.00 pending=0.00 usd=0.00 eq=0.00 complete=true
+  card-c 2026-08-10->2026-08-25 real paid=2026-08-25 cop=121600.00+0.00 usd=0.00+0.00 eq=0.00 debt=1221600.00/0.00 unconverted=0
+    c-furniture:1=installments:121600.00
+2026-09 past paid total=119800.00 billed=119800.00 open=0.00 projected=0.00 pending=0.00 usd=0.00 eq=0.00 complete=true
+  card-c 2026-09-10->2026-09-25 real paid=2026-09-25 cop=119800.00+0.00 usd=0.00+0.00 eq=0.00 debt=1119800.00/0.00 unconverted=0
+    c-furniture:2=installments:119800.00 c-pay-1=payments:121600.00
+2026-10 past paid total=118000.00 billed=118000.00 open=0.00 projected=0.00 pending=0.00 usd=0.00 eq=0.00 complete=true
+  card-c 2026-10-10->2026-10-25 real paid=2026-10-25 cop=118000.00+0.00 usd=0.00+0.00 eq=0.00 debt=1018000.00/0.00 unconverted=0
+    c-furniture:3=installments:118000.00 c-pay-2=payments:119800.00
+2026-11 past paid total=736100.00 billed=736100.00 open=0.00 projected=0.00 pending=0.00 usd=0.00 eq=0.00 complete=true
+  card-a 2026-10-15->2026-11-02 real paid=2026-11-01 cop=619900.00+0.00 usd=0.00+0.00 eq=0.00 debt=1619900.00/0.00 unconverted=0
+    a-fridge:5=installments:200000.00 a-interest-oct=interest:24000.00 a-market-oct=single_purchases:320000.00 a-stream-oct=subscriptions:45900.00 handling:card-a:2026-10-15=handling_fees:30000.00
+  card-c 2026-11-10->2026-11-25 real paid=2026-11-25 cop=116200.00+0.00 usd=0.00+0.00 eq=0.00 debt=916200.00/0.00 unconverted=0
+    c-furniture:4=installments:116200.00 c-pay-3=payments:118000.00
+2026-12 past paid total=970300.00 billed=970300.00 open=0.00 projected=0.00 pending=0.00 usd=0.00 eq=0.00 complete=true
+  card-a 2026-11-15->2026-12-02 real paid=2026-12-01 cop=705900.00+0.00 usd=0.00+0.00 eq=0.00 debt=1505900.00/0.00 unconverted=0
+    a-fridge:6=installments:200000.00 a-interest-nov=interest:20000.00 a-market-nov=single_purchases:410000.00 a-pay-oct=payments:619900.00 a-stream-nov=subscriptions:45900.00 handling:card-a:2026-11-15=handling_fees:30000.00
+  card-b 2026-11-30->2026-12-05 real paid=2026-12-05 cop=150000.00+0.00 usd=0.00+0.00 eq=0.00 debt=150000.00/0.00 unconverted=0
+    b-restaurant-nov=single_purchases:150000.00
+  card-c 2026-12-10->2026-12-25 real paid=2026-12-25 cop=114400.00+0.00 usd=0.00+0.00 eq=0.00 debt=814400.00/0.00 unconverted=0
+    c-furniture:5=installments:114400.00 c-pay-4=payments:116200.00
+2027-01 current pending total=1607500.00 billed=1607500.00 open=0.00 projected=0.00 pending=112600.00 usd=3.89 eq=15560.00 complete=true
+  card-a 2026-12-15->2027-01-02 real paid=2026-12-28 cop=1066900.00+0.00 usd=3.89+0.00 eq=15560.00 debt=4966900.00/140.00 unconverted=0
+    a-ai-dec:1=installments:0.56USD a-course:1=installments:3.33USD a-fridge:7=installments:200000.00 a-interest-dec=interest:16000.00 a-laptop:1=installments:300000.00 a-market-dec=single_purchases:380000.00 a-pay-nov=payments:705900.00 a-restaurant-dec=single_purchases:95000.00 a-stream-dec=subscriptions:45900.00 handling:card-a:2026-12-15=handling_fees:30000.00
+  card-b 2026-12-31->2027-01-05 real paid=2027-01-05 cop=428000.00+0.00 usd=0.00+0.00 eq=0.00 debt=1428000.00/0.00 unconverted=0
+    b-market-dec=single_purchases:210000.00 b-pay-nov=payments:150000.00 b-trip:1=installments:218000.00
+  card-c 2027-01-10->2027-01-25 real paid=- cop=112600.00+0.00 usd=0.00+0.00 eq=0.00 debt=712600.00/0.00 unconverted=0
+    c-furniture:6=installments:112600.00 c-pay-5=payments:114400.00
+2027-02 future pending total=1760345.16 billed=1376545.16 open=383800.00 projected=0.00 pending=1760345.16 usd=7.17 eq=28736.00 complete=true
+  card-a 2027-01-15->2027-02-02 real paid=- cop=1376545.16+0.00 usd=7.17+0.00 eq=28736.00 debt=4926545.16/158.83 unconverted=0
+    a-advance:1=installments:250000.00 a-advance:fee=cash_advances:30000.00 a-ai-dec:2=installments:0.56USD a-ai-jan:1=installments:0.56USD a-course:2=installments:3.33USD a-fridge:8=installments:200000.00 a-laptop:2=installments:300000.00 a-market-dec2=single_purchases:450000.00 a-pay-dec=payments:1666900.00 a-pay-dec-usd=payments:4.00USD a-stream-jan=subscriptions:45900.00 handling:card-a:2027-01-15=handling_fees:30000.00 interest:st:card-a:2027-01-15:COP=interest:70645.16~ interest:st:card-a:2027-01-15:USD=interest:2.72USD~
+  card-b 2027-01-31->2027-02-05 real paid=- cop=273000.00+0.00 usd=0.00+0.00 eq=0.00 debt=1073000.00/0.00 unconverted=0
+    b-pay-dec=payments:428000.00 b-refund-jan=refunds:30000.00 b-restaurant-jan=single_purchases:88000.00 b-trip:2=installments:215000.00
+  card-c 2027-02-10->2027-02-25 real paid=- cop=110800.00+0.00 usd=0.00+0.00 eq=0.00 debt=610800.00/0.00 unconverted=0
+    c-furniture:7=installments:110800.00
+2027-03 future open total=1341650.00 billed=0.00 open=1295750.00 projected=45900.00 pending=1295750.00 usd=8.05 eq=32407.00 complete=true
+  card-a 2027-02-15->2027-03-02 real paid=- cop=974750.00+45900.00 usd=7.49+0.56 eq=32407.00 debt=3774750.00/154.70 unconverted=0
+    a-advance:2=installments:250000.00 a-ai-dec:3=installments:0.56USD a-ai-jan:2=installments:0.56USD a-course:3=installments:3.33USD a-fridge:9=installments:200000.00 a-laptop:3=installments:300000.00 a-market-jan=single_purchases:120000.00 handling:card-a:2027-02-15=handling_fees:30000.00 interest:st:card-a:2027-02-15:COP=interest:74750.00~ interest:st:card-a:2027-02-15:USD=interest:3.04USD~ subscription:sub-ai:2027-02-12:1=installments:0.56USD subscription:sub-stream:2027-02-08=subscriptions:45900.00
+  card-b 2027-02-28->2027-03-05 real paid=- cop=212000.00+0.00 usd=0.00+0.00 eq=0.00 debt=812000.00/0.00 unconverted=0
+    b-trip:3=installments:212000.00
+  card-c 2027-03-10->2027-03-25 real paid=- cop=109000.00+0.00 usd=0.00+0.00 eq=0.00 debt=509000.00/0.00 unconverted=0
+    c-furniture:8=installments:109000.00
+2027-04 future open total=1320500.00 billed=0.00 open=1154700.00 projected=165800.00 pending=1154700.00 usd=8.91 eq=36036.00 complete=true
+  card-a 2027-03-15->2027-04-02 real paid=- cop=838500.00+45900.00 usd=7.40+1.51 eq=36036.00 debt=2888500.00/150.16 unconverted=0
+    a-advance:3=installments:250000.00 a-ai-dec:4=installments:0.56USD a-ai-jan:3=installments:0.56USD a-course:4=installments:3.33USD a-fridge:10=installments:200000.00 a-laptop:4=installments:300000.00 handling:card-a:2027-03-15=handling_fees:30000.00 interest:projected:card-a:2027-03-15:USD=interest:0.39USD~ interest:st:card-a:2027-03-15:COP=interest:58500.00~ interest:st:card-a:2027-03-15:USD=interest:2.95USD~ subscription:sub-ai:2027-02-12:2=installments:0.56USD subscription:sub-ai:2027-03-12:1=installments:0.56USD subscription:sub-stream:2027-03-08=subscriptions:45900.00
+  card-b 2027-03-31->2027-04-05 real paid=- cop=209000.00+119900.00 usd=0.00+0.00 eq=0.00 debt=609000.00/0.00 unconverted=0
+    b-trip:4=installments:209000.00 subscription:sub-antivirus:2027-03-03=subscriptions:119900.00
+  card-c 2027-04-10->2027-04-25 real paid=- cop=107200.00+0.00 usd=0.00+0.00 eq=0.00 debt=407200.00/0.00 unconverted=0
+    c-furniture:9=installments:107200.00
+2027-05 future open total=979550.00 billed=0.00 open=933650.00 projected=45900.00 pending=933650.00 usd=9.76 eq=39623.00 complete=true
+  card-a 2027-04-15->2027-05-02 real paid=- cop=622250.00+45900.00 usd=7.31+2.45 eq=39623.00 debt=2122250.00/145.62 unconverted=0
+    a-advance:4=installments:250000.00 a-ai-dec:5=installments:0.56USD a-ai-jan:4=installments:0.56USD a-course:5=installments:3.33USD a-laptop:5=installments:300000.00 handling:card-a:2027-04-15=handling_fees:30000.00 interest:projected:card-a:2027-04-15:USD=interest:0.77USD~ interest:st:card-a:2027-04-15:COP=interest:42250.00~ interest:st:card-a:2027-04-15:USD=interest:2.86USD~ subscription:sub-ai:2027-02-12:3=installments:0.56USD subscription:sub-ai:2027-03-12:2=installments:0.56USD subscription:sub-ai:2027-04-12:1=installments:0.56USD subscription:sub-stream:2027-04-08=subscriptions:45900.00
+  card-b 2027-04-30->2027-05-05 real paid=- cop=206000.00+0.00 usd=0.00+0.00 eq=0.00 debt=406000.00/0.00 unconverted=0
+    b-trip:5=installments:206000.00
+  card-c 2027-05-10->2027-05-25 real paid=- cop=105400.00+0.00 usd=0.00+0.00 eq=0.00 debt=305400.00/0.00 unconverted=0
+    c-furniture:10=installments:105400.00
+2027-06 future open total=712500.00 billed=0.00 open=666600.00 projected=45900.00 pending=666600.00 usd=10.60 eq=43168.00 complete=true
+  card-a 2027-05-15->2027-06-02 real paid=- cop=360000.00+45900.00 usd=7.22+3.38 eq=43168.00 debt=1560000.00/141.08 unconverted=0
+    a-ai-dec:6=installments:0.56USD a-ai-jan:5=installments:0.56USD a-course:6=installments:3.33USD a-laptop:6=installments:300000.00 handling:card-a:2027-05-15=handling_fees:30000.00 interest:projected:card-a:2027-05-15:USD=interest:1.14USD~ interest:st:card-a:2027-05-15:COP=interest:30000.00~ interest:st:card-a:2027-05-15:USD=interest:2.77USD~ subscription:sub-ai:2027-02-12:4=installments:0.56USD subscription:sub-ai:2027-03-12:3=installments:0.56USD subscription:sub-ai:2027-04-12:2=installments:0.56USD subscription:sub-ai:2027-05-12:1=installments:0.56USD subscription:sub-stream:2027-05-08=subscriptions:45900.00
+  card-b 2027-05-31->2027-06-05 real paid=- cop=203000.00+0.00 usd=0.00+0.00 eq=0.00 debt=203000.00/0.00 unconverted=0
+    b-trip:6=installments:203000.00
+  card-c 2027-06-10->2027-06-25 real paid=- cop=103600.00+0.00 usd=0.00+0.00 eq=0.00 debt=203600.00/0.00 unconverted=0
+    c-furniture:11=installments:103600.00
+2027-07 future open total=501700.00 billed=0.00 open=455800.00 projected=45900.00 pending=455800.00 usd=11.42 eq=46630.00 complete=true
+  card-a 2027-06-15->2027-07-02 real paid=- cop=354000.00+45900.00 usd=7.12+4.30 eq=46630.00 debt=1254000.00/136.53 unconverted=0
+    a-ai-dec:7=installments:0.56USD a-ai-jan:6=installments:0.56USD a-course:7=installments:3.33USD a-laptop:7=installments:300000.00 handling:card-a:2027-06-15=handling_fees:30000.00 interest:projected:card-a:2027-06-15:USD=interest:1.50USD~ interest:st:card-a:2027-06-15:COP=interest:24000.00~ interest:st:card-a:2027-06-15:USD=interest:2.67USD~ subscription:sub-ai:2027-02-12:5=installments:0.56USD subscription:sub-ai:2027-03-12:4=installments:0.56USD subscription:sub-ai:2027-04-12:3=installments:0.56USD subscription:sub-ai:2027-05-12:2=installments:0.56USD subscription:sub-ai:2027-06-12:1=installments:0.56USD subscription:sub-stream:2027-06-08=subscriptions:45900.00
+  card-c 2027-07-10->2027-07-25 real paid=- cop=101800.00+0.00 usd=0.00+0.00 eq=0.00 debt=101800.00/0.00 unconverted=0
+    c-furniture:12=installments:101800.00
+2027-08 future open total=393900.00 billed=0.00 open=348000.00 projected=45900.00 pending=348000.00 usd=12.23 eq=50049.00 complete=true
+  card-a 2027-07-15->2027-08-02 real paid=- cop=348000.00+45900.00 usd=7.03+5.20 eq=50049.00 debt=948000.00/131.99 unconverted=0
+    a-ai-dec:8=installments:0.56USD a-ai-jan:7=installments:0.56USD a-course:8=installments:3.33USD a-laptop:8=installments:300000.00 handling:card-a:2027-07-15=handling_fees:30000.00 interest:projected:card-a:2027-07-15:USD=interest:1.84USD~ interest:st:card-a:2027-07-15:COP=interest:18000.00~ interest:st:card-a:2027-07-15:USD=interest:2.58USD~ subscription:sub-ai:2027-02-12:6=installments:0.56USD subscription:sub-ai:2027-03-12:5=installments:0.56USD subscription:sub-ai:2027-04-12:4=installments:0.56USD subscription:sub-ai:2027-05-12:3=installments:0.56USD subscription:sub-ai:2027-06-12:2=installments:0.56USD subscription:sub-ai:2027-07-12:1=installments:0.56USD subscription:sub-stream:2027-07-08=subscriptions:45900.00
+2027-09 future open total=387900.00 billed=0.00 open=342000.00 projected=45900.00 pending=342000.00 usd=13.04 eq=53466.00 complete=true
+  card-a 2027-08-15->2027-09-02 real paid=- cop=342000.00+45900.00 usd=6.95+6.09 eq=53466.00 debt=642000.00/127.46 unconverted=0
+    a-ai-dec:9=installments:0.56USD a-ai-jan:8=installments:0.56USD a-course:9=installments:3.33USD a-laptop:9=installments:300000.00 handling:card-a:2027-08-15=handling_fees:30000.00 interest:projected:card-a:2027-08-15:USD=interest:2.17USD~ interest:st:card-a:2027-08-15:COP=interest:12000.00~ interest:st:card-a:2027-08-15:USD=interest:2.50USD~ subscription:sub-ai:2027-02-12:7=installments:0.56USD subscription:sub-ai:2027-03-12:6=installments:0.56USD subscription:sub-ai:2027-04-12:5=installments:0.56USD subscription:sub-ai:2027-05-12:4=installments:0.56USD subscription:sub-ai:2027-06-12:3=installments:0.56USD subscription:sub-ai:2027-07-12:2=installments:0.56USD subscription:sub-ai:2027-08-12:1=installments:0.56USD subscription:sub-stream:2027-08-08=subscriptions:45900.00
+2027-10 future open total=381900.00 billed=0.00 open=336000.00 projected=45900.00 pending=336000.00 usd=13.83 eq=56801.00 complete=true
+  card-a 2027-09-15->2027-10-02 real paid=- cop=336000.00+45900.00 usd=6.86+6.97 eq=56801.00 debt=336000.00/122.92 unconverted=0
+    a-ai-dec:10=installments:0.56USD a-ai-jan:9=installments:0.56USD a-course:10=installments:3.33USD a-laptop:10=installments:300000.00 handling:card-a:2027-09-15=handling_fees:30000.00 interest:projected:card-a:2027-09-15:USD=interest:2.49USD~ interest:st:card-a:2027-09-15:COP=interest:6000.00~ interest:st:card-a:2027-09-15:USD=interest:2.41USD~ subscription:sub-ai:2027-02-12:8=installments:0.56USD subscription:sub-ai:2027-03-12:7=installments:0.56USD subscription:sub-ai:2027-04-12:6=installments:0.56USD subscription:sub-ai:2027-05-12:5=installments:0.56USD subscription:sub-ai:2027-06-12:4=installments:0.56USD subscription:sub-ai:2027-07-12:3=installments:0.56USD subscription:sub-ai:2027-08-12:2=installments:0.56USD subscription:sub-ai:2027-09-12:1=installments:0.56USD subscription:sub-stream:2027-09-08=subscriptions:45900.00
+2027-11 future open total=75900.00 billed=0.00 open=30000.00 projected=45900.00 pending=30000.00 usd=14.61 eq=60094.00 complete=true
+  card-a 2027-10-15->2027-11-02 real paid=- cop=30000.00+45900.00 usd=6.77+7.84 eq=60094.00 debt=30000.00/118.38 unconverted=0
+    a-ai-dec:11=installments:0.56USD a-ai-jan:10=installments:0.56USD a-course:11=installments:3.33USD handling:card-a:2027-10-15=handling_fees:30000.00 interest:projected:card-a:2027-10-15:USD=interest:2.80USD~ interest:st:card-a:2027-10-15:USD=interest:2.32USD~ subscription:sub-ai:2027-02-12:9=installments:0.56USD subscription:sub-ai:2027-03-12:8=installments:0.56USD subscription:sub-ai:2027-04-12:7=installments:0.56USD subscription:sub-ai:2027-05-12:6=installments:0.56USD subscription:sub-ai:2027-06-12:5=installments:0.56USD subscription:sub-ai:2027-07-12:4=installments:0.56USD subscription:sub-ai:2027-08-12:3=installments:0.56USD subscription:sub-ai:2027-09-12:2=installments:0.56USD subscription:sub-ai:2027-10-12:1=installments:0.56USD subscription:sub-stream:2027-10-08=subscriptions:45900.00
+2027-12 future open total=75900.00 billed=0.00 open=30000.00 projected=45900.00 pending=30000.00 usd=15.39 eq=63385.00 complete=true
+  card-a 2027-11-15->2027-12-02 real paid=- cop=30000.00+45900.00 usd=6.69+8.70 eq=63385.00 debt=30000.00/113.85 unconverted=0
+    a-ai-dec:12=installments:0.56USD a-ai-jan:11=installments:0.56USD a-course:12=installments:3.33USD handling:card-a:2027-11-15=handling_fees:30000.00 interest:projected:card-a:2027-11-15:USD=interest:3.10USD~ interest:st:card-a:2027-11-15:USD=interest:2.24USD~ subscription:sub-ai:2027-02-12:10=installments:0.56USD subscription:sub-ai:2027-03-12:9=installments:0.56USD subscription:sub-ai:2027-04-12:8=installments:0.56USD subscription:sub-ai:2027-05-12:7=installments:0.56USD subscription:sub-ai:2027-06-12:6=installments:0.56USD subscription:sub-ai:2027-07-12:5=installments:0.56USD subscription:sub-ai:2027-08-12:4=installments:0.56USD subscription:sub-ai:2027-09-12:3=installments:0.56USD subscription:sub-ai:2027-10-12:2=installments:0.56USD subscription:sub-ai:2027-11-12:1=installments:0.56USD subscription:sub-stream:2027-11-08=subscriptions:45900.00
+2028-01 future open total=75900.00 billed=0.00 open=30000.00 projected=45900.00 pending=30000.00 usd=16.15 eq=66594.00 complete=true
+  card-a 2027-12-15->2028-01-02 real paid=- cop=30000.00+45900.00 usd=6.60+9.55 eq=66594.00 debt=30000.00/109.31 unconverted=0
+    a-ai-dec:13=installments:0.56USD a-ai-jan:12=installments:0.56USD a-course:13=installments:3.33USD handling:card-a:2027-12-15=handling_fees:30000.00 interest:projected:card-a:2027-12-15:USD=interest:3.39USD~ interest:st:card-a:2027-12-15:USD=interest:2.15USD~ subscription:sub-ai:2027-02-12:11=installments:0.56USD subscription:sub-ai:2027-03-12:10=installments:0.56USD subscription:sub-ai:2027-04-12:9=installments:0.56USD subscription:sub-ai:2027-05-12:8=installments:0.56USD subscription:sub-ai:2027-06-12:7=installments:0.56USD subscription:sub-ai:2027-07-12:6=installments:0.56USD subscription:sub-ai:2027-08-12:5=installments:0.56USD subscription:sub-ai:2027-09-12:4=installments:0.56USD subscription:sub-ai:2027-10-12:3=installments:0.56USD subscription:sub-ai:2027-11-12:2=installments:0.56USD subscription:sub-ai:2027-12-12:1=installments:0.56USD subscription:sub-stream:2027-12-08=subscriptions:45900.00"
+`;
+
+exports[`pantallas sobre la cuenta ficticia (regresión del paso 57) > conserva los meses, extractos y cargos sin TRM 1`] = `
+"later=true
+2026-08 past paid total=121600.00 billed=121600.00 open=0.00 projected=0.00 pending=0.00 usd=0.00 eq=0.00 complete=true
+  card-c 2026-08-10->2026-08-25 real paid=2026-08-25 cop=121600.00+0.00 usd=0.00+0.00 eq=0.00 debt=1221600.00/0.00 unconverted=0
+    c-furniture:1=installments:121600.00
+2026-09 past paid total=119800.00 billed=119800.00 open=0.00 projected=0.00 pending=0.00 usd=0.00 eq=0.00 complete=true
+  card-c 2026-09-10->2026-09-25 real paid=2026-09-25 cop=119800.00+0.00 usd=0.00+0.00 eq=0.00 debt=1119800.00/0.00 unconverted=0
+    c-furniture:2=installments:119800.00 c-pay-1=payments:121600.00
+2026-10 past paid total=118000.00 billed=118000.00 open=0.00 projected=0.00 pending=0.00 usd=0.00 eq=0.00 complete=true
+  card-c 2026-10-10->2026-10-25 real paid=2026-10-25 cop=118000.00+0.00 usd=0.00+0.00 eq=0.00 debt=1018000.00/0.00 unconverted=0
+    c-furniture:3=installments:118000.00 c-pay-2=payments:119800.00
+2026-11 past paid total=736100.00 billed=736100.00 open=0.00 projected=0.00 pending=0.00 usd=0.00 eq=0.00 complete=true
+  card-a 2026-10-15->2026-11-02 real paid=2026-11-01 cop=619900.00+0.00 usd=0.00+0.00 eq=0.00 debt=1619900.00/0.00 unconverted=0
+    a-fridge:5=installments:200000.00 a-interest-oct=interest:24000.00 a-market-oct=single_purchases:320000.00 a-stream-oct=subscriptions:45900.00 handling:card-a:2026-10-15=handling_fees:30000.00
+  card-c 2026-11-10->2026-11-25 real paid=2026-11-25 cop=116200.00+0.00 usd=0.00+0.00 eq=0.00 debt=916200.00/0.00 unconverted=0
+    c-furniture:4=installments:116200.00 c-pay-3=payments:118000.00
+2026-12 past paid total=970300.00 billed=970300.00 open=0.00 projected=0.00 pending=0.00 usd=0.00 eq=0.00 complete=true
+  card-a 2026-11-15->2026-12-02 real paid=2026-12-01 cop=705900.00+0.00 usd=0.00+0.00 eq=0.00 debt=1505900.00/0.00 unconverted=0
+    a-fridge:6=installments:200000.00 a-interest-nov=interest:20000.00 a-market-nov=single_purchases:410000.00 a-pay-oct=payments:619900.00 a-stream-nov=subscriptions:45900.00 handling:card-a:2026-11-15=handling_fees:30000.00
+  card-b 2026-11-30->2026-12-05 real paid=2026-12-05 cop=150000.00+0.00 usd=0.00+0.00 eq=0.00 debt=150000.00/0.00 unconverted=0
+    b-restaurant-nov=single_purchases:150000.00
+  card-c 2026-12-10->2026-12-25 real paid=2026-12-25 cop=114400.00+0.00 usd=0.00+0.00 eq=0.00 debt=814400.00/0.00 unconverted=0
+    c-furniture:5=installments:114400.00 c-pay-4=payments:116200.00
+2027-01 current pending total=1607500.00 billed=1607500.00 open=0.00 projected=0.00 pending=112600.00 usd=3.89 eq=15560.00 complete=true
+  card-a 2026-12-15->2027-01-02 real paid=2026-12-28 cop=1066900.00+0.00 usd=3.89+0.00 eq=15560.00 debt=4966900.00/140.00 unconverted=0
+    a-ai-dec:1=installments:0.56USD a-course:1=installments:3.33USD a-fridge:7=installments:200000.00 a-interest-dec=interest:16000.00 a-laptop:1=installments:300000.00 a-market-dec=single_purchases:380000.00 a-pay-nov=payments:705900.00 a-restaurant-dec=single_purchases:95000.00 a-stream-dec=subscriptions:45900.00 handling:card-a:2026-12-15=handling_fees:30000.00
+  card-b 2026-12-31->2027-01-05 real paid=2027-01-05 cop=428000.00+0.00 usd=0.00+0.00 eq=0.00 debt=1428000.00/0.00 unconverted=0
+    b-market-dec=single_purchases:210000.00 b-pay-nov=payments:150000.00 b-trip:1=installments:218000.00
+  card-c 2027-01-10->2027-01-25 real paid=- cop=112600.00+0.00 usd=0.00+0.00 eq=0.00 debt=712600.00/0.00 unconverted=0
+    c-furniture:6=installments:112600.00 c-pay-5=payments:114400.00
+2027-02 future pending total=1760345.16 billed=1376545.16 open=383800.00 projected=0.00 pending=1760345.16 usd=7.17 eq=28736.00 complete=true
+  card-a 2027-01-15->2027-02-02 real paid=- cop=1376545.16+0.00 usd=7.17+0.00 eq=28736.00 debt=4926545.16/158.83 unconverted=0
+    a-advance:1=installments:250000.00 a-advance:fee=cash_advances:30000.00 a-ai-dec:2=installments:0.56USD a-ai-jan:1=installments:0.56USD a-course:2=installments:3.33USD a-fridge:8=installments:200000.00 a-laptop:2=installments:300000.00 a-market-dec2=single_purchases:450000.00 a-pay-dec=payments:1666900.00 a-pay-dec-usd=payments:4.00USD a-stream-jan=subscriptions:45900.00 handling:card-a:2027-01-15=handling_fees:30000.00 interest:st:card-a:2027-01-15:COP=interest:70645.16~ interest:st:card-a:2027-01-15:USD=interest:2.72USD~
+  card-b 2027-01-31->2027-02-05 real paid=- cop=273000.00+0.00 usd=0.00+0.00 eq=0.00 debt=1073000.00/0.00 unconverted=0
+    b-pay-dec=payments:428000.00 b-refund-jan=refunds:30000.00 b-restaurant-jan=single_purchases:88000.00 b-trip:2=installments:215000.00
+  card-c 2027-02-10->2027-02-25 real paid=- cop=110800.00+0.00 usd=0.00+0.00 eq=0.00 debt=610800.00/0.00 unconverted=0
+    c-furniture:7=installments:110800.00
+2027-03 future open total=1341650.00 billed=0.00 open=1295750.00 projected=45900.00 pending=1295750.00 usd=8.05 eq=30055.00 complete=false
+  card-a 2027-02-15->2027-03-02 real paid=- cop=974750.00+45900.00 usd=7.49+0.56 eq=30055.00 debt=3774750.00/154.70 unconverted=1
+    a-advance:2=installments:250000.00 a-ai-dec:3=installments:0.56USD a-ai-jan:2=installments:0.56USD a-course:3=installments:3.33USD a-fridge:9=installments:200000.00 a-laptop:3=installments:300000.00 a-market-jan=single_purchases:120000.00 handling:card-a:2027-02-15=handling_fees:30000.00 interest:st:card-a:2027-02-15:COP=interest:74750.00~ interest:st:card-a:2027-02-15:USD=interest:3.04USD~ subscription:sub-ai:2027-02-12:1=installments:0.56USD? subscription:sub-stream:2027-02-08=subscriptions:45900.00
+  card-b 2027-02-28->2027-03-05 real paid=- cop=212000.00+0.00 usd=0.00+0.00 eq=0.00 debt=812000.00/0.00 unconverted=0
+    b-trip:3=installments:212000.00
+  card-c 2027-03-10->2027-03-25 real paid=- cop=109000.00+0.00 usd=0.00+0.00 eq=0.00 debt=509000.00/0.00 unconverted=0
+    c-furniture:8=installments:109000.00
+2027-04 future open total=1320500.00 billed=0.00 open=1154700.00 projected=165800.00 pending=1154700.00 usd=8.91 eq=29694.00 complete=false
+  card-a 2027-03-15->2027-04-02 real paid=- cop=838500.00+45900.00 usd=7.40+1.51 eq=29694.00 debt=2888500.00/150.16 unconverted=2
+    a-advance:3=installments:250000.00 a-ai-dec:4=installments:0.56USD a-ai-jan:3=installments:0.56USD a-course:4=installments:3.33USD a-fridge:10=installments:200000.00 a-laptop:4=installments:300000.00 handling:card-a:2027-03-15=handling_fees:30000.00 interest:projected:card-a:2027-03-15:USD=interest:0.39USD?~ interest:st:card-a:2027-03-15:COP=interest:58500.00~ interest:st:card-a:2027-03-15:USD=interest:2.95USD~ subscription:sub-ai:2027-02-12:2=installments:0.56USD? subscription:sub-ai:2027-03-12:1=installments:0.56USD? subscription:sub-stream:2027-03-08=subscriptions:45900.00
+  card-b 2027-03-31->2027-04-05 real paid=- cop=209000.00+119900.00 usd=0.00+0.00 eq=0.00 debt=609000.00/0.00 unconverted=0
+    b-trip:4=installments:209000.00 subscription:sub-antivirus:2027-03-03=subscriptions:119900.00
+  card-c 2027-04-10->2027-04-25 real paid=- cop=107200.00+0.00 usd=0.00+0.00 eq=0.00 debt=407200.00/0.00 unconverted=0
+    c-furniture:9=installments:107200.00
+2027-05 future open total=979550.00 billed=0.00 open=933650.00 projected=45900.00 pending=933650.00 usd=9.76 eq=29333.00 complete=false
+  card-a 2027-04-15->2027-05-02 real paid=- cop=622250.00+45900.00 usd=7.31+2.45 eq=29333.00 debt=2122250.00/145.62 unconverted=3
+    a-advance:4=installments:250000.00 a-ai-dec:5=installments:0.56USD a-ai-jan:4=installments:0.56USD a-course:5=installments:3.33USD a-laptop:5=installments:300000.00 handling:card-a:2027-04-15=handling_fees:30000.00 interest:projected:card-a:2027-04-15:USD=interest:0.77USD?~ interest:st:card-a:2027-04-15:COP=interest:42250.00~ interest:st:card-a:2027-04-15:USD=interest:2.86USD~ subscription:sub-ai:2027-02-12:3=installments:0.56USD? subscription:sub-ai:2027-03-12:2=installments:0.56USD? subscription:sub-ai:2027-04-12:1=installments:0.56USD? subscription:sub-stream:2027-04-08=subscriptions:45900.00
+  card-b 2027-04-30->2027-05-05 real paid=- cop=206000.00+0.00 usd=0.00+0.00 eq=0.00 debt=406000.00/0.00 unconverted=0
+    b-trip:5=installments:206000.00
+  card-c 2027-05-10->2027-05-25 real paid=- cop=105400.00+0.00 usd=0.00+0.00 eq=0.00 debt=305400.00/0.00 unconverted=0
+    c-furniture:10=installments:105400.00
+2027-06 future open total=712500.00 billed=0.00 open=666600.00 projected=45900.00 pending=666600.00 usd=10.60 eq=28972.00 complete=false
+  card-a 2027-05-15->2027-06-02 real paid=- cop=360000.00+45900.00 usd=7.22+3.38 eq=28972.00 debt=1560000.00/141.08 unconverted=4
+    a-ai-dec:6=installments:0.56USD a-ai-jan:5=installments:0.56USD a-course:6=installments:3.33USD a-laptop:6=installments:300000.00 handling:card-a:2027-05-15=handling_fees:30000.00 interest:projected:card-a:2027-05-15:USD=interest:1.14USD?~ interest:st:card-a:2027-05-15:COP=interest:30000.00~ interest:st:card-a:2027-05-15:USD=interest:2.77USD~ subscription:sub-ai:2027-02-12:4=installments:0.56USD? subscription:sub-ai:2027-03-12:3=installments:0.56USD? subscription:sub-ai:2027-04-12:2=installments:0.56USD? subscription:sub-ai:2027-05-12:1=installments:0.56USD? subscription:sub-stream:2027-05-08=subscriptions:45900.00
+  card-b 2027-05-31->2027-06-05 real paid=- cop=203000.00+0.00 usd=0.00+0.00 eq=0.00 debt=203000.00/0.00 unconverted=0
+    b-trip:6=installments:203000.00
+  card-c 2027-06-10->2027-06-25 real paid=- cop=103600.00+0.00 usd=0.00+0.00 eq=0.00 debt=203600.00/0.00 unconverted=0
+    c-furniture:11=installments:103600.00
+2027-07 future open total=501700.00 billed=0.00 open=455800.00 projected=45900.00 pending=455800.00 usd=11.42 eq=28570.00 complete=false
+  card-a 2027-06-15->2027-07-02 real paid=- cop=354000.00+45900.00 usd=7.12+4.30 eq=28570.00 debt=1254000.00/136.53 unconverted=5
+    a-ai-dec:7=installments:0.56USD a-ai-jan:6=installments:0.56USD a-course:7=installments:3.33USD a-laptop:7=installments:300000.00 handling:card-a:2027-06-15=handling_fees:30000.00 interest:projected:card-a:2027-06-15:USD=interest:1.50USD?~ interest:st:card-a:2027-06-15:COP=interest:24000.00~ interest:st:card-a:2027-06-15:USD=interest:2.67USD~ subscription:sub-ai:2027-02-12:5=installments:0.56USD? subscription:sub-ai:2027-03-12:4=installments:0.56USD? subscription:sub-ai:2027-04-12:3=installments:0.56USD? subscription:sub-ai:2027-05-12:2=installments:0.56USD? subscription:sub-ai:2027-06-12:1=installments:0.56USD? subscription:sub-stream:2027-06-08=subscriptions:45900.00
+  card-c 2027-07-10->2027-07-25 real paid=- cop=101800.00+0.00 usd=0.00+0.00 eq=0.00 debt=101800.00/0.00 unconverted=0
+    c-furniture:12=installments:101800.00
+2027-08 future open total=393900.00 billed=0.00 open=348000.00 projected=45900.00 pending=348000.00 usd=12.23 eq=28209.00 complete=false
+  card-a 2027-07-15->2027-08-02 real paid=- cop=348000.00+45900.00 usd=7.03+5.20 eq=28209.00 debt=948000.00/131.99 unconverted=6
+    a-ai-dec:8=installments:0.56USD a-ai-jan:7=installments:0.56USD a-course:8=installments:3.33USD a-laptop:8=installments:300000.00 handling:card-a:2027-07-15=handling_fees:30000.00 interest:projected:card-a:2027-07-15:USD=interest:1.84USD?~ interest:st:card-a:2027-07-15:COP=interest:18000.00~ interest:st:card-a:2027-07-15:USD=interest:2.58USD~ subscription:sub-ai:2027-02-12:6=installments:0.56USD? subscription:sub-ai:2027-03-12:5=installments:0.56USD? subscription:sub-ai:2027-04-12:4=installments:0.56USD? subscription:sub-ai:2027-05-12:3=installments:0.56USD? subscription:sub-ai:2027-06-12:2=installments:0.56USD? subscription:sub-ai:2027-07-12:1=installments:0.56USD? subscription:sub-stream:2027-07-08=subscriptions:45900.00
+2027-09 future open total=387900.00 billed=0.00 open=342000.00 projected=45900.00 pending=342000.00 usd=13.04 eq=27888.00 complete=false
+  card-a 2027-08-15->2027-09-02 real paid=- cop=342000.00+45900.00 usd=6.95+6.09 eq=27888.00 debt=642000.00/127.46 unconverted=7
+    a-ai-dec:9=installments:0.56USD a-ai-jan:8=installments:0.56USD a-course:9=installments:3.33USD a-laptop:9=installments:300000.00 handling:card-a:2027-08-15=handling_fees:30000.00 interest:projected:card-a:2027-08-15:USD=interest:2.17USD?~ interest:st:card-a:2027-08-15:COP=interest:12000.00~ interest:st:card-a:2027-08-15:USD=interest:2.50USD~ subscription:sub-ai:2027-02-12:7=installments:0.56USD? subscription:sub-ai:2027-03-12:6=installments:0.56USD? subscription:sub-ai:2027-04-12:5=installments:0.56USD? subscription:sub-ai:2027-05-12:4=installments:0.56USD? subscription:sub-ai:2027-06-12:3=installments:0.56USD? subscription:sub-ai:2027-07-12:2=installments:0.56USD? subscription:sub-ai:2027-08-12:1=installments:0.56USD? subscription:sub-stream:2027-08-08=subscriptions:45900.00
+2027-10 future open total=381900.00 billed=0.00 open=336000.00 projected=45900.00 pending=336000.00 usd=13.83 eq=27527.00 complete=false
+  card-a 2027-09-15->2027-10-02 real paid=- cop=336000.00+45900.00 usd=6.86+6.97 eq=27527.00 debt=336000.00/122.92 unconverted=8
+    a-ai-dec:10=installments:0.56USD a-ai-jan:9=installments:0.56USD a-course:10=installments:3.33USD a-laptop:10=installments:300000.00 handling:card-a:2027-09-15=handling_fees:30000.00 interest:projected:card-a:2027-09-15:USD=interest:2.49USD?~ interest:st:card-a:2027-09-15:COP=interest:6000.00~ interest:st:card-a:2027-09-15:USD=interest:2.41USD~ subscription:sub-ai:2027-02-12:8=installments:0.56USD? subscription:sub-ai:2027-03-12:7=installments:0.56USD? subscription:sub-ai:2027-04-12:6=installments:0.56USD? subscription:sub-ai:2027-05-12:5=installments:0.56USD? subscription:sub-ai:2027-06-12:4=installments:0.56USD? subscription:sub-ai:2027-07-12:3=installments:0.56USD? subscription:sub-ai:2027-08-12:2=installments:0.56USD? subscription:sub-ai:2027-09-12:1=installments:0.56USD? subscription:sub-stream:2027-09-08=subscriptions:45900.00
+2027-11 future open total=75900.00 billed=0.00 open=30000.00 projected=45900.00 pending=30000.00 usd=14.61 eq=27166.00 complete=false
+  card-a 2027-10-15->2027-11-02 real paid=- cop=30000.00+45900.00 usd=6.77+7.84 eq=27166.00 debt=30000.00/118.38 unconverted=9
+    a-ai-dec:11=installments:0.56USD a-ai-jan:10=installments:0.56USD a-course:11=installments:3.33USD handling:card-a:2027-10-15=handling_fees:30000.00 interest:projected:card-a:2027-10-15:USD=interest:2.80USD?~ interest:st:card-a:2027-10-15:USD=interest:2.32USD~ subscription:sub-ai:2027-02-12:9=installments:0.56USD? subscription:sub-ai:2027-03-12:8=installments:0.56USD? subscription:sub-ai:2027-04-12:7=installments:0.56USD? subscription:sub-ai:2027-05-12:6=installments:0.56USD? subscription:sub-ai:2027-06-12:5=installments:0.56USD? subscription:sub-ai:2027-07-12:4=installments:0.56USD? subscription:sub-ai:2027-08-12:3=installments:0.56USD? subscription:sub-ai:2027-09-12:2=installments:0.56USD? subscription:sub-ai:2027-10-12:1=installments:0.56USD? subscription:sub-stream:2027-10-08=subscriptions:45900.00
+2027-12 future open total=75900.00 billed=0.00 open=30000.00 projected=45900.00 pending=30000.00 usd=15.39 eq=26845.00 complete=false
+  card-a 2027-11-15->2027-12-02 real paid=- cop=30000.00+45900.00 usd=6.69+8.70 eq=26845.00 debt=30000.00/113.85 unconverted=10
+    a-ai-dec:12=installments:0.56USD a-ai-jan:11=installments:0.56USD a-course:12=installments:3.33USD handling:card-a:2027-11-15=handling_fees:30000.00 interest:projected:card-a:2027-11-15:USD=interest:3.10USD?~ interest:st:card-a:2027-11-15:USD=interest:2.24USD~ subscription:sub-ai:2027-02-12:10=installments:0.56USD? subscription:sub-ai:2027-03-12:9=installments:0.56USD? subscription:sub-ai:2027-04-12:8=installments:0.56USD? subscription:sub-ai:2027-05-12:7=installments:0.56USD? subscription:sub-ai:2027-06-12:6=installments:0.56USD? subscription:sub-ai:2027-07-12:5=installments:0.56USD? subscription:sub-ai:2027-08-12:4=installments:0.56USD? subscription:sub-ai:2027-09-12:3=installments:0.56USD? subscription:sub-ai:2027-10-12:2=installments:0.56USD? subscription:sub-ai:2027-11-12:1=installments:0.56USD? subscription:sub-stream:2027-11-08=subscriptions:45900.00
+2028-01 future open total=75900.00 billed=0.00 open=30000.00 projected=45900.00 pending=30000.00 usd=16.15 eq=26484.00 complete=false
+  card-a 2027-12-15->2028-01-02 real paid=- cop=30000.00+45900.00 usd=6.60+9.55 eq=26484.00 debt=30000.00/109.31 unconverted=11
+    a-ai-dec:13=installments:0.56USD a-ai-jan:12=installments:0.56USD a-course:13=installments:3.33USD handling:card-a:2027-12-15=handling_fees:30000.00 interest:projected:card-a:2027-12-15:USD=interest:3.39USD?~ interest:st:card-a:2027-12-15:USD=interest:2.15USD~ subscription:sub-ai:2027-02-12:11=installments:0.56USD? subscription:sub-ai:2027-03-12:10=installments:0.56USD? subscription:sub-ai:2027-04-12:9=installments:0.56USD? subscription:sub-ai:2027-05-12:8=installments:0.56USD? subscription:sub-ai:2027-06-12:7=installments:0.56USD? subscription:sub-ai:2027-07-12:6=installments:0.56USD? subscription:sub-ai:2027-08-12:5=installments:0.56USD? subscription:sub-ai:2027-09-12:4=installments:0.56USD? subscription:sub-ai:2027-10-12:3=installments:0.56USD? subscription:sub-ai:2027-11-12:2=installments:0.56USD? subscription:sub-ai:2027-12-12:1=installments:0.56USD? subscription:sub-stream:2027-12-08=subscriptions:45900.00"
+`;

@@ -1,12 +1,12 @@
 import Decimal from "decimal.js";
 import { addDays, addMonths, compareIsoDates, daysInMonth, monthKey, parseIsoDate, type IsoDate } from "./dates";
 import { statementPaidAt } from "./balances";
-import { buildInstallmentPlan, type AmortizationMethod } from "./installments";
+import { buildInstallmentPlan, type AmortizationMethod, type InstallmentRow } from "./installments";
 import { paidUsdEquivalent } from "./fx-difference";
 import { estimateBalanceInterest, type BalanceInterestInstallment, type InterestMode } from "./interest";
 import { toCop, type Currency } from "./money";
 import { prepaymentInterestWeight } from "./payments";
-import { statementPeriod, shiftStatement } from "./statements";
+import { statementCutoffFor, statementPeriod, shiftStatement } from "./statements";
 import { chargeDatesBetween, type Frequency, type SubscriptionStatus } from "./subscriptions";
 import { compareMonths, monthlySpending, statementItemsFromMovements, statementTotals, type StatementConcept } from "./totals";
 
@@ -16,6 +16,8 @@ export type ProjectableSubscription = {
   billingDay: number;
   status: SubscriptionStatus;
   trialEndsAt?: IsoDate | null;
+  /** Scenarios only: paused or cancelled from this date, inclusive. */
+  stopFrom?: IsoDate | null;
   cardArchived: boolean;
 };
 
@@ -104,7 +106,9 @@ export function projectSubscriptionCharges(
   to: IsoDate,
 ): IsoDate[] {
   if (subscription.cardArchived) return [];
-  return chargeDatesBetween(subscription, from, to);
+  const dates = chargeDatesBetween(subscription, from, to);
+  const stopFrom = subscription.stopFrom;
+  return stopFrom ? dates.filter((date) => compareIsoDates(date, stopFrom) < 0) : dates;
 }
 
 export type UnconvertedCharge = {
@@ -167,14 +171,36 @@ export type MonthCharge = {
   date?: IsoDate;
   /** On-balance interest estimated by R8 because the real one is not registered yet; part of the calculated total. */
   estimated?: boolean;
+  /** Assistant scenarios only: habitual spending estimated by D75, never shown on the screens (D20). */
+  habitual?: boolean;
 };
+
+/**
+ * A charge the projection does not read from a saved statement: it goes to the statement of its card and cutoff, saved or
+ * virtual, inside the horizon. Projected subscription charges use it, and so do the facts of a scenario.
+ */
+export type ProjectedCharge = {
+  id: string; cardId: string; cutoffDate: IsoDate; concept: StatementConcept; categoryId: string | null;
+  amount: Decimal; currency: Currency;
+  /** COP reference; null for dollars without TRM, which stay in dollars (D33). */
+  amountCop: Decimal | null;
+  /** TRM of a dollar charge; the projection's TRM when missing. */
+  fxRate?: Decimal | null;
+  subscriptionId?: string; date?: IsoDate;
+  /** Installment of an on-balance card (D32): its statement carries the estimated interest on this basis. */
+  interestBasis?: BalanceInterestInstallment;
+  habitual?: boolean;
+};
+
+/** An on-balance basis placed by card and cutoff (a prepayment of a scenario, already weighted by days, R9). */
+export type ProjectedInterestBasis = { cardId: string; cutoffDate: IsoDate; basis: BalanceInterestInstallment };
 
 type ProjectionCard = {
   id: string; cutoffDay: number; paymentDay: number; archived: boolean; handlingFee: Decimal; interestMode?: InterestMode;
   /** Terms for projected deferred subscription charges (D35); 0 % and fixed principal when missing. */
   purchaseRateEa?: Decimal; amortizationMethod?: AmortizationMethod;
 };
-type SavedStatement = {
+export type SavedStatement = {
   id: string; cardId: string; periodStart: IsoDate; cutoffDate: IsoDate; dueDate: IsoDate;
   /** Paid in every currency with charges; without `paidByCurrency` it applies to all currencies. */
   paidAt: string | null;
@@ -205,7 +231,7 @@ type ProjectionSubscription = Omit<ProjectableSubscription, "cardArchived"> & {
   installmentsCount?: number;
 };
 /** A prepayment made in the period of a real statement (R9): its basis is weighted by the days before its date. */
-type PrepaymentBasis = { statementId: string; date: IsoDate; basis: BalanceInterestInstallment };
+export type PrepaymentBasis = { statementId: string; date: IsoDate; basis: BalanceInterestInstallment };
 export type ProjectionInput = {
   cards: ProjectionCard[]; statements: SavedStatement[]; movements: Movement[]; installments: Installment[];
   prepaymentBases?: PrepaymentBasis[];
@@ -213,15 +239,59 @@ export type ProjectionInput = {
   /** Resolved by the caller using D4, or null when unavailable. */
   fxRate: Decimal | null;
   today: IsoDate;
+  /** Payment months after the current one (D21: 12 on the screens; up to 72 in simulations, D70). */
+  horizonMonths?: number;
+  /** Charges placed by card and cutoff, after the subscriptions (scenarios). */
+  projectedCharges?: ProjectedCharge[];
+  projectedBases?: ProjectedInterestBasis[];
 };
+
+/** A projected charge of a subscription (R4): its full value, or its installments when deferred (D35). */
+export type SubscriptionChargePlan = { date: IsoDate; amount: Decimal; amountCop: Decimal | null; rows: InstallmentRow[] | null };
+
+/**
+ * Charges of a subscription from `from` to `to`, skipping the dates already charged for real (R7 dedupe). A deferred one is
+ * a purchase in its installments with the card's purchase terms; dollars without TRM keep their amount and lack their COP.
+ */
+export function subscriptionChargePlans(card: ProjectionCard, subscription: ProjectionSubscription, from: IsoDate, to: IsoDate, fxRate: Decimal | null, realChargeKeys: Set<string>): SubscriptionChargePlan[] {
+  return projectSubscriptionCharges({ ...subscription, cardArchived: card.archived }, from, to)
+    .filter((date) => !realChargeKeys.has(`${subscription.id}:${date}`))
+    .map((date) => {
+      const count = subscription.installmentsCount ?? 1;
+      const amountCop = subscription.currency === "USD" ? fxRate === null ? null : toCop(subscription.amount, "USD", fxRate) : subscription.amount;
+      if (count === 1) return { date, amount: subscription.amount, amountCop, rows: null };
+      const plan = buildInstallmentPlan({
+        principal: subscription.amount, count, annualRateEa: card.purchaseRateEa ?? new Decimal(0), method: card.amortizationMethod ?? "fixed_principal",
+        interestFree: false, currency: subscription.currency, fxRate: subscription.currency === "USD" ? fxRate ?? new Decimal(1) : undefined,
+        cutoffDay: card.cutoffDay, purchaseDate: date, interestMode: card.interestMode,
+      });
+      return { date, amount: subscription.amount, amountCop, rows: plan.rows };
+    });
+}
+
+/** The statement charges of a subscription charge: one subscription charge, or one installment per statement (D35). */
+export function subscriptionProjectedCharges(card: ProjectionCard, subscription: ProjectionSubscription, plan: SubscriptionChargePlan, fxRate: Decimal | null): ProjectedCharge[] {
+  const base = { cardId: card.id, categoryId: subscription.categoryId, currency: subscription.currency, subscriptionId: subscription.id, date: plan.date };
+  if (!plan.rows) {
+    return [{ ...base, id: `subscription:${subscription.id}:${plan.date}`, cutoffDate: statementCutoffFor(card.cutoffDay, plan.date), concept: "subscriptions", amount: plan.amount, amountCop: plan.amountCop }];
+  }
+  return plan.rows.map((row) => ({
+    ...base, id: `subscription:${subscription.id}:${plan.date}:${row.number}`, cutoffDate: row.cutoffDate!, concept: "installments" as const, amount: row.total,
+    amountCop: subscription.currency === "USD" && fxRate === null ? null : row.totalCop,
+    interestBasis: {
+      principal: row.principal, balanceAfter: row.balanceAfter, purchaseDate: plan.date, rateEa: card.purchaseRateEa ?? null, interestFree: false,
+      currency: subscription.currency, fxRate: subscription.currency === "USD" ? fxRate ?? new Decimal(1) : null,
+    },
+  }));
+}
 export type ProjectedStatement = MonthStatement & { charges: MonthCharge[]; recordedUsd: Decimal; projectedUsd: Decimal; usdEquivalentCop: Decimal };
 
 const CURRENCIES: Currency[] = ["COP", "USD"];
-function chargeCurrency(charge: MonthCharge): Currency {
+export function chargeCurrency(charge: MonthCharge): Currency {
   return charge.currency ?? "COP";
 }
 /** Amount of the charge in `currency`, or null when it is billed in the other one (D33). */
-function chargeAmountIn(charge: MonthCharge, currency: Currency): Decimal | null {
+export function chargeAmountIn(charge: MonthCharge, currency: Currency): Decimal | null {
   if (chargeCurrency(charge) !== currency) return null;
   return charge.amount ?? charge.amountCop;
 }
@@ -234,7 +304,7 @@ function totalIn(charges: MonthCharge[], currency: Currency): Decimal {
 
 export function projectStatements(input: ProjectionInput): { statements: ProjectedStatement[]; hasLaterCommitments: boolean } {
   const currentMonth = monthKey(input.today);
-  const lastMonth = monthKey(addMonths(`${currentMonth}-01`, 12));
+  const lastMonth = monthKey(addMonths(`${currentMonth}-01`, input.horizonMonths ?? 12));
   const endDate = addDays(addMonths(`${lastMonth}-01`, 1), -1);
   const chargesByStatement = new Map<string, Array<MonthCharge & { amountCop: Decimal }>>();
   const realChargeKeys = new Set<string>();
@@ -321,17 +391,30 @@ export function projectStatements(input: ProjectionInput): { statements: Project
   }
 
   const projectedInterestBasis = new Map<ProjectedStatement, BalanceInterestInstallment[]>();
-  /** Adds a projected subscription charge or installment; dollars stay in dollars and only lack their COP reference without TRM (D33). */
-  function addProjected(statement: ProjectedStatement, charge: { id: string; concept: StatementConcept; subscription: ProjectionSubscription; date: IsoDate; amount: Decimal; amountCop: Decimal | null }) {
-    const { subscription } = charge;
-    statement.charges.push({ id: charge.id, origin: "projected", concept: charge.concept, categoryId: subscription.categoryId, amountCop: charge.amountCop,
-      amount: charge.amount, currency: subscription.currency, fxRate: subscription.currency === "USD" ? input.fxRate : null, subscriptionId: subscription.id, date: charge.date });
-    if (subscription.currency === "COP") statement.projectedTotal = statement.projectedTotal.plus(charge.amount);
+  const cardsById = new Map(input.cards.map((card) => [card.id, card]));
+  function cardOf(cardId: string): ProjectionCard {
+    const card = cardsById.get(cardId);
+    if (!card) throw new Error("Un cargo previsto no tiene tarjeta.");
+    return card;
+  }
+  function addBasis(statement: ProjectedStatement, basis: BalanceInterestInstallment) {
+    if (interestModes.get(statement.cardId) !== "on_balance") return;
+    projectedInterestBasis.set(statement, [...projectedInterestBasis.get(statement) ?? [], basis]);
+  }
+  /** Adds a projected charge to the statement of its cutoff; dollars stay in dollars and only lack their COP reference without TRM (D33). */
+  function addProjected(card: ProjectionCard, charge: ProjectedCharge) {
+    const statement = getStatement(card, charge.cutoffDate);
+    if (!statement) return;
+    statement.charges.push({ id: charge.id, origin: "projected", concept: charge.concept, categoryId: charge.categoryId, amountCop: charge.amountCop,
+      amount: charge.amount, currency: charge.currency, fxRate: charge.currency === "USD" ? charge.fxRate ?? input.fxRate : null,
+      subscriptionId: charge.subscriptionId, date: charge.date, ...(charge.habitual ? { habitual: true } : {}) });
+    if (charge.currency === "COP") statement.projectedTotal = statement.projectedTotal.plus(charge.amount);
     else {
       statement.projectedUsd = statement.projectedUsd.plus(charge.amount);
       if (charge.amountCop) statement.usdEquivalentCop = statement.usdEquivalentCop.plus(charge.amountCop);
-      else statement.unconvertedCharges.push({ subscriptionId: subscription.id, date: charge.date, amountUsd: charge.amount });
+      else statement.unconvertedCharges.push({ subscriptionId: charge.subscriptionId ?? charge.id, date: charge.date ?? charge.cutoffDate, amountUsd: charge.amount });
     }
+    if (charge.interestBasis) addBasis(statement, charge.interestBasis);
   }
 
   for (const card of input.cards) {
@@ -343,37 +426,17 @@ export function projectStatements(input: ProjectionInput): { statements: Project
         cutoff = shiftStatement(card.cutoffDay, cutoff, 1);
       }
     }
+    // D35: a deferred charge adds one installment to each following statement within the horizon, never its full value.
     for (const subscription of input.subscriptions.filter((s) => s.cardId === card.id)) {
-      const dates = projectSubscriptionCharges({ ...subscription, cardArchived: card.archived }, input.today, endDate);
-      for (const date of dates) {
-        if (realChargeKeys.has(`${subscription.id}:${date}`)) continue;
-        const count = subscription.installmentsCount ?? 1;
-        if (count === 1) {
-          const statement = getStatement(card, date);
-          if (statement) addProjected(statement, { id: `subscription:${subscription.id}:${date}`, concept: "subscriptions", subscription, date, amount: subscription.amount,
-            amountCop: subscription.currency === "USD" ? input.fxRate === null ? null : toCop(subscription.amount, "USD", input.fxRate) : subscription.amount });
-          continue;
-        }
-        // D35: a deferred charge adds one installment to each following statement within the horizon, never its full value.
-        const plan = buildInstallmentPlan({
-          principal: subscription.amount, count, annualRateEa: card.purchaseRateEa ?? new Decimal(0), method: card.amortizationMethod ?? "fixed_principal",
-          interestFree: false, currency: subscription.currency, fxRate: subscription.currency === "USD" ? input.fxRate ?? new Decimal(1) : undefined,
-          cutoffDay: card.cutoffDay, purchaseDate: date, interestMode: card.interestMode,
-        });
-        for (const row of plan.rows) {
-          const statement = getStatement(card, row.cutoffDate!);
-          if (!statement) continue;
-          addProjected(statement, { id: `subscription:${subscription.id}:${date}:${row.number}`, concept: "installments", subscription, date, amount: row.total,
-            amountCop: subscription.currency === "USD" && input.fxRate === null ? null : row.totalCop });
-          if (card.interestMode === "on_balance") {
-            const bases = projectedInterestBasis.get(statement) ?? [];
-            bases.push({ principal: row.principal, balanceAfter: row.balanceAfter, purchaseDate: date, rateEa: card.purchaseRateEa ?? null, interestFree: false,
-              currency: subscription.currency, fxRate: subscription.currency === "USD" ? input.fxRate ?? new Decimal(1) : null });
-            projectedInterestBasis.set(statement, bases);
-          }
-        }
+      for (const plan of subscriptionChargePlans(card, subscription, input.today, endDate, input.fxRate, realChargeKeys)) {
+        for (const charge of subscriptionProjectedCharges(card, subscription, plan, input.fxRate)) addProjected(card, charge);
       }
     }
+  }
+  for (const charge of input.projectedCharges ?? []) addProjected(cardOf(charge.cardId), charge);
+  for (const item of input.projectedBases ?? []) {
+    const statement = getStatement(cardOf(item.cardId), item.cutoffDate);
+    if (statement) addBasis(statement, item.basis);
   }
   // D32: projected installments of on-balance cards carry their interest as an estimate, unless the real interest is registered.
   for (const [statement, bases] of projectedInterestBasis) {
