@@ -27,6 +27,10 @@ describe("AI configuration", () => {
 
   it("gives the assistant its own budget, US$10 by default, and its own model variable (D69)", () => {
     expect(readAiConfig({}).assistantBudgetUsd.toFixed(2)).toBe("10.00");
+    // D68: Haiku 5.5 with medium effort passed the evals; AI_MODEL_DEFAULT stays for the capture tasks.
+    expect([readAiConfig({ AI_MODEL_DEFAULT: "claude-opus-5-5" }).modelFor("assistant"), readAiConfig({}).assistantEffort]).toEqual(["claude-haiku-5-5", "medium"]);
+    expect(readAiConfig({ AI_ASSISTANT_EFFORT: "low" }).assistantEffort).toBe("low");
+    expect(() => readAiConfig({ AI_ASSISTANT_EFFORT: "máximo" })).toThrow("AI_ASSISTANT_EFFORT");
     const config = readAiConfig({ AI_ASSISTANT_MONTHLY_BUDGET_USD: "3", AI_MODEL_ASSISTANT: "claude-sonnet-5-5" });
     expect([config.assistantBudgetUsd.toFixed(2), config.monthlyBudgetUsd.toFixed(2), config.modelFor("assistant")]).toEqual(["3.00", "5.00", "claude-sonnet-5-5"]);
     expect(() => readAiConfig({ AI_ASSISTANT_MONTHLY_BUDGET_USD: "diez" })).toThrow("AI_ASSISTANT_MONTHLY_BUDGET_USD");

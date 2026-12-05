@@ -79,6 +79,8 @@ export type AiConfig = {
   monthlyBudgetUsd: Decimal;
   /** The assistant's own monthly budget (D69). */
   assistantBudgetUsd: Decimal;
+  /** The assistant's `output_config.effort` (chosen with the evals, D68). */
+  assistantEffort?: "low" | "medium" | "high";
   modelFor: (taskName: string) => string;
 };
 

@@ -55,12 +55,14 @@ export type AgentContext = {
   usage: AiUsageStore;
   config: AiConfig;
   tools: ToolSession;
+  /** `output_config.effort`: thinking, latency and cost of each call (chosen with the evals, D68). */
+  effort?: "low" | "medium" | "high";
   now?: () => Date;
 };
 
 const DATASET_LABELS: Record<string, string> = {
   movements: "Movimientos por fecha de compra", charges: "Cargos por mes de pago", statements: "Extractos", months: "Meses de pago",
-  plans: "Compras a cuotas", cards: "Tarjetas y cupo", subscriptions: "Suscripciones", payments: "Pagos y abonos",
+  plans: "Compras a cuotas", cards: "Tarjetas y cupo", subscriptions: "Suscripciones", payments: "Pagos y abonos", habitual: "Gasto habitual",
 };
 const CODE_TOOLS = new Set(["code_execution", "bash_code_execution", "text_editor_code_execution"]);
 
@@ -150,6 +152,7 @@ export async function runAgentTurn(conversation: ConversationTurn[], ctx: AgentC
     }
   };
 
+  const effort = ctx.effort ?? ctx.config.assistantEffort;
   const tools: ToolUnion[] = [
     ...assistantToolDefinitions(),
     { type: "code_execution_20260521", name: "code_execution" },
@@ -190,6 +193,7 @@ export async function runAgentTurn(conversation: ConversationTurn[], ctx: AgentC
     try {
       const stream = ctx.client.messages.stream({
         model, max_tokens: ASSISTANT_MAX_TOKENS, system, tools, messages, cache_control: { type: "ephemeral" }, ...(container ? { container } : {}),
+        ...(effort ? { output_config: { effort } } : {}),
       });
       for await (const event of stream) {
         if (event.type === "content_block_delta" && event.delta.type === "text_delta") emit({ type: "text", delta: event.delta.text });
@@ -253,6 +257,8 @@ export async function runAgentTurn(conversation: ConversationTurn[], ctx: AgentC
         results.push(outcome.content);
         consulted.push(consultedLabel(use.name, input, outcome.content));
         if (use.name === "simular") {
+          // The facts the model chose (and declared) are known figures too: the date of a hypothetical purchase.
+          results.push(input.scenarios);
           const content = outcome.content as { modelAssumptions?: string[]; engineAssumptions?: string[] };
           assumptions.push(...content.modelAssumptions ?? [], ...content.engineAssumptions ?? []);
           simulations.push(...((input.scenarios as Array<{ name: string; facts: unknown[] }> | undefined) ?? []));
@@ -274,6 +280,8 @@ export async function runAgentTurn(conversation: ConversationTurn[], ctx: AgentC
   emit({ type: "consulted", items: [...new Set(consulted)] });
   emit({ type: "assumptions", items: [...new Set(assumptions)] });
   emit({ type: "method", simulations, code });
-  emit({ type: "answer", text, followUps: followUps.map(sanitizeAnswer), unverified: unverifiedFigures(text, figureSources(results, code.map((item) => item.output))) });
+  // D77: figures come from a result, the code output or the owner's own words (the amounts of a hypothetical purchase).
+  const said = [ctx.tools.today, ...conversation.filter((turn) => turn.role === "user").map((turn) => turn.content)];
+  emit({ type: "answer", text, followUps: followUps.map(sanitizeAnswer), unverified: unverifiedFigures(text, figureSources(results, [...code.map((item) => item.output), ...said])) });
   return { ok: true };
 }

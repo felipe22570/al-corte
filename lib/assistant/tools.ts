@@ -21,10 +21,17 @@ const descriptions: Record<AssistantToolName, string> = {
 };
 const schemas = { consultar: consultInput, simular: simulateInput };
 
-/** Tool definitions for the API, with strict input schemas: the model can only send what the schema allows. */
+/**
+ * Strict schemas guarantee the shape of a call, but the API limits them to 24 optional fields and 16 union-typed ones
+ * across all strict tools (checked on 2026-12-05). Consultar fits; Simular's union of seven facts does not, so it goes
+ * without `strict` and its input is validated in full with Zod: a wrong call comes back as `invalid_fact` to correct.
+ */
+export const STRICT_TOOLS: ReadonlySet<AssistantToolName> = new Set(["consultar"]);
+
+/** Tool definitions for the API. */
 export function assistantToolDefinitions(): Tool[] {
   return ASSISTANT_TOOL_NAMES.map((name) => ({
-    name, description: descriptions[name], strict: true,
+    name, description: descriptions[name], ...(STRICT_TOOLS.has(name) ? { strict: true } : {}),
     input_schema: transformJSONSchema(z.toJSONSchema(schemas[name], { io: "input", unrepresentable: "throw" }) as Parameters<typeof transformJSONSchema>[0]) as Tool["input_schema"],
   }));
 }

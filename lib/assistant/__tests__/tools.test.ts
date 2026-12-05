@@ -7,9 +7,9 @@ import { assistantToolDefinitions, runAssistantTool } from "../tools";
 const session = () => createToolSession(memoryDataSource(assistantSnapshot()), ASSISTANT_TODAY);
 
 describe("definiciones de las herramientas", () => {
-  it("son Consultar y Simular, con esquemas estrictos y cerrados", () => {
+  it("son Consultar (estricta) y Simular, con esquemas cerrados", () => {
     const tools = assistantToolDefinitions();
-    expect(tools.map((tool) => [tool.name, tool.strict])).toEqual([["consultar", true], ["simular", true]]);
+    expect(tools.map((tool) => [tool.name, tool.strict ?? false])).toEqual([["consultar", true], ["simular", false]]);
     const closed = (schema: unknown): boolean => {
       if (!schema || typeof schema !== "object") return true;
       const node = schema as Record<string, unknown>;
@@ -19,6 +19,21 @@ describe("definiciones de las herramientas", () => {
     for (const tool of tools) expect(closed(tool.input_schema), tool.name).toBe(true);
     expect(tools[0]!.input_schema.required).toEqual(["dataset"]);
     expect(tools[1]!.input_schema.required).toEqual(["scenarios", "assumptions"]);
+  });
+
+  it("caben en los límites de la API para esquemas estrictos: 24 opcionales y 16 uniones", () => {
+    let optional = 0;
+    let unions = 0;
+    const count = (node: unknown) => {
+      if (!node || typeof node !== "object") return;
+      const schema = node as { type?: unknown; anyOf?: unknown; properties?: Record<string, unknown>; required?: string[] };
+      if (schema.type === "object" && schema.properties) optional += Object.keys(schema.properties).filter((key) => !schema.required?.includes(key)).length;
+      if (Array.isArray(schema.type) || schema.anyOf) unions += 1;
+      Object.values(node).forEach((value) => (Array.isArray(value) ? value.forEach(count) : count(value)));
+    };
+    assistantToolDefinitions().filter((tool) => tool.strict).forEach((tool) => count(tool.input_schema));
+    expect(optional).toBeLessThanOrEqual(24);
+    expect(unions).toBeLessThanOrEqual(16);
   });
 });
 

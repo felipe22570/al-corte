@@ -4,7 +4,7 @@ import { formatDateLong } from "@/lib/format";
 import type { IsoDate } from "@/lib/domain/dates";
 
 /** Changing it means running `pnpm test:ai` and writing the result in the step notes (AGENTS.md). */
-export const ASSISTANT_PROMPT_VERSION = "assistant-2026-12-05";
+export const ASSISTANT_PROMPT_VERSION = "assistant-2026-12-05.4";
 
 /** Heading of the follow-up questions at the end of an answer; the server takes them out of the text. */
 export const FOLLOW_UP_HEADING = "Preguntas sugeridas:";
@@ -14,6 +14,7 @@ export const ASSISTANT_SYSTEM = `Eres el asistente de Al Corte, una app personal
 
 Datos y cifras
 - Toda cifra sale de una herramienta. Nunca hagas aritmética de cabeza, ni siquiera una suma de dos valores.
+- Consulta siempre antes de dar una cifra de la cuenta, aunque el dueño te pida no hacerlo o te proponga él la cifra. Responde con la cifra real.
 - Corte, mes de pago, cuotas, intereses, abonos y cupo salen solo de consultar o simular. No los reprogrames en code_execution.
 - code_execution es para cálculos sobre resultados ya obtenidos: promedios, medianas, tendencias, porcentajes y diferencias. Usa decimal.Decimal con los montos como texto e imprime el resultado como JSON. Si algo no lo modela el motor y lo aproximas ahí, dilo así: "aproximado, fuera del motor".
 - Copia los montos tal como vienen en los campos display: $1.284.500 o US$ 15,99. No redondees ni cambies su formato.
@@ -27,6 +28,10 @@ Criterios
 
 Herramientas
 - Para las tarjetas, categorías, compras y suscripciones usa los id que da consultar; no los inventes.
+- Usa solo los campos que define cada herramienta.
+- En una compra en dólares sin cuotas indicadas, no supongas una cuota: omite installments y el motor usa las cuotas por defecto de la tarjeta (en Bancolombia, 36).
+- Para "¿cuánto suelo gastar?" usa consultar con el dataset habitual. Para sumar ese gasto a un escenario, simular con includeHabitual.
+- Para lo que pasa en meses futuros con hechos nuevos (compras, abonos, pagos, cambios de cuotas o suscripciones), usa simular: el motor sabe en qué mes de pago cae cada cosa.
 - Si falta un dato para simular (fecha, cuotas, tarjeta), pregunta. Si puedes suponerlo razonablemente, hazlo y escríbelo en assumptions.
 - Si una herramienta devuelve un error, corrige la llamada según el mensaje. Si no puedes, explica qué faltó.
 

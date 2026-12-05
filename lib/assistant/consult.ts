@@ -4,7 +4,7 @@ import Decimal from "decimal.js";
 import { z } from "zod";
 import { addMonths, compareIsoDates, isValidIsoDate, monthKey, type IsoDate } from "@/lib/domain/dates";
 import { deferralCostSummary } from "@/lib/domain/deferral-cost";
-import { medianRange } from "@/lib/domain/habitual-spending";
+import { habitualSpendingByCard, medianRange } from "@/lib/domain/habitual-spending";
 import { buildInstallmentPlan, installmentProgress, isInstallmentCompleted } from "@/lib/domain/installments";
 import { normalizeMerchant } from "@/lib/domain/merchant-suggestions";
 import type { Currency } from "@/lib/domain/money";
@@ -22,7 +22,7 @@ import {
 } from "./present";
 import { ToolError, type ToolSession } from "./session";
 
-export const CONSULT_DATASETS = ["movements", "charges", "statements", "months", "plans", "cards", "subscriptions", "payments"] as const;
+export const CONSULT_DATASETS = ["movements", "charges", "statements", "months", "plans", "cards", "subscriptions", "payments", "habitual"] as const;
 export const CONSULT_GROUPS = ["purchaseMonth", "paymentMonth", "card", "category", "merchant", "type", "concept", "currency"] as const;
 export const CONSULT_METRICS = ["sum", "count", "avg", "min", "max", "median"] as const;
 export const DEFAULT_ROW_LIMIT = 50;
@@ -35,7 +35,8 @@ const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).describe("Mes YYYY-MM"
 export const consultInput = z.object({
   dataset: z.enum(CONSULT_DATASETS).describe(
     "movements: movimientos registrados por fecha de compra (D5). charges: cargos por mes de pago (R7), reales y previstos. statements: extractos por moneda. "
-    + "months: meses de pago. plans: compras y avances a cuotas. cards: tarjetas con cupo de hoy. subscriptions: suscripciones. payments: pagos y abonos.",
+    + "months: meses de pago. plans: compras y avances a cuotas. cards: tarjetas con cupo de hoy. subscriptions: suscripciones. payments: pagos y abonos. "
+    + "habitual: gasto habitual por extracto de cada tarjeta (mediana y rango de los últimos 6 extractos cortados).",
   ),
   filters: z.object({
     from: isoDate.optional(), to: isoDate.optional(),
@@ -47,20 +48,23 @@ export const consultInput = z.object({
     currency: z.enum(["COP", "USD"]).optional(),
     origin: z.enum(["real", "projected"]).optional(),
     status: z.array(z.string().min(1).max(32)).max(6).optional(),
-  }).strict().optional(),
+  }).optional(),
   groupBy: z.array(z.enum(CONSULT_GROUPS)).max(2).optional(),
   metrics: z.array(z.enum(CONSULT_METRICS)).min(1).max(6).optional(),
-  sort: z.object({ by: z.enum(["value", "date", "key"]), dir: z.enum(["asc", "desc"]) }).strict().optional(),
+  sort: z.object({ by: z.enum(["value", "date", "key"]), dir: z.enum(["asc", "desc"]) }).optional(),
   limit: z.number().int().min(1).max(MAX_ROW_LIMIT).optional(),
-}).strict();
+});
 export type ConsultInput = z.infer<typeof consultInput>;
 type Filters = NonNullable<ConsultInput["filters"]>;
 type FilterKey = keyof Filters;
 type GroupKey = typeof CONSULT_GROUPS[number];
 type Metric = typeof CONSULT_METRICS[number];
 
-/** Which month a result speaks of: purchase date (D5), payment month (R7), today's state, or the date of each payment. */
-export type Criterion = "purchase_date_D5" | "payment_month_R7" | "snapshot_today" | "payment_date";
+/**
+ * Which month a result speaks of: purchase date (D5), payment month (R7), today's state, the date of each payment, or
+ * the statements already cut (habitual spending, D75).
+ */
+export type Criterion = "purchase_date_D5" | "payment_month_R7" | "snapshot_today" | "payment_date" | "cut_statements_D75";
 
 type Item = {
   date: IsoDate | null; purchaseMonth: string | null; paymentMonth: string | null;
@@ -331,6 +335,38 @@ const datasets: Record<typeof CONSULT_DATASETS[number], Dataset> = {
       } satisfies Item;
     }),
   },
+  habitual: {
+    criterion: "cut_statements_D75",
+    filters: ["cardIds", "status"],
+    groups: [],
+    statuses: ["ok", "insufficient"],
+    value: null,
+    defaultSort: { by: "key", dir: "asc" },
+    notes: () => [
+      "Gasto habitual (D75): mediana por extracto de las compras y avances de una cuota y sus comisiones, en los últimos 6 extractos cortados. Es estimado y va aparte de lo comprometido.",
+      "Con menos de 3 extractos cortados no hay datos suficientes.",
+    ],
+    build: ({ account, today }) => {
+      const cutoffs = new Map(account.data.statements.map((statement) => [statement.id, statement.cutoffDate]));
+      const spending = habitualSpendingByCard({
+        cardIds: account.data.cards.filter((card) => !card.archived).map((card) => card.id), statements: account.data.statements, today,
+        charges: account.data.movements.map((movement) => ({ ...movement, statementCutoff: cutoffs.get(movement.statementId)! })),
+      });
+      return spending.map((item) => ({
+        ...blank(), cardId: item.cardId, currency: "COP" as const, value: ZERO, status: item.status, sortKey: `${cardLabel(account, item.cardId).name}:${item.cardId}`,
+        row: {
+          card: cardLabel(account, item.cardId), statements: item.statements.length,
+          status: { value: item.status, label: item.status === "ok" ? "Con datos" : "Sin datos suficientes" },
+          ...(item.status === "ok" ? {
+            perStatement: Object.fromEntries((["COP", "USD"] as const).filter((currency) => currency === "COP" || !item.byCurrency.USD.max.isZero()).map((currency) => [currency, {
+              median: money(item.byCurrency[currency].median, currency), min: money(item.byCurrency[currency].min, currency), max: money(item.byCurrency[currency].max, currency),
+            }])),
+            estimated: true,
+          } : {}),
+        },
+      } satisfies Item));
+    },
+  },
 };
 
 function fail(code: "invalid_filter" | "unknown_id" | "range_out_of_data", message: string): never {
@@ -344,7 +380,8 @@ const FILTER_NAMES: Record<FilterKey, string> = {
 
 /** Checks the filters against the dataset and the data: unknown ids, unsupported filters and ranges without data. */
 function resolveFilters(name: typeof CONSULT_DATASETS[number], dataset: Dataset, input: ConsultInput, ctx: Context, dataStart: IsoDate | null) {
-  const filters: Filters = { ...input.filters };
+  // An empty list filters nothing: the model sometimes sends `status: []`.
+  const filters = Object.fromEntries(Object.entries(input.filters ?? {}).filter(([, value]) => !(Array.isArray(value) && value.length === 0))) as Filters;
   for (const key of Object.keys(filters) as FilterKey[]) {
     if (!dataset.filters.includes(key)) fail("invalid_filter", `El filtro ${FILTER_NAMES[key]} no aplica a ${name}. Filtros admitidos: ${dataset.filters.join(", ") || "ninguno"}.`);
   }

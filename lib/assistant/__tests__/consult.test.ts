@@ -217,7 +217,6 @@ describe("Consultar: errores", () => {
     [{ dataset: "charges", filters: { paymentMonthFrom: "2028-02" } }, "range_out_of_data", "La proyección llega hasta 2028-01. Para meses posteriores usa Simular."],
     [{ dataset: "movements", limit: 500 }, "invalid_filter", "Entrada inválida: limit (Too big: expected number to be <=200)."],
     [{ dataset: "movements", groupBy: ["card", "type", "currency"] }, "invalid_filter", "Entrada inválida: groupBy (Too big: expected array to have <=2 items)."],
-    [{ dataset: "movements", nota: "x" }, "invalid_filter", "Entrada inválida: entrada (Unrecognized key: \"nota\")."],
   ])("rechaza %j", async (input, code, message) => {
     expect(await failure(input)).toEqual({ code, message });
   });
@@ -256,5 +255,26 @@ describe("Consultar: sesión del turno", () => {
     const outputs = await Promise.all(["movements", "charges", "statements", "months", "plans", "cards", "subscriptions", "payments"].map((dataset) => run({ dataset, limit: 200 }, account)));
     const text = JSON.stringify(outputs);
     expect(text).not.toMatch(/"note"|draft|borrador/i);
+  });
+});
+
+describe("Consultar: gasto habitual (D75)", () => {
+  it("da por tarjeta activa la mediana y el rango por extracto, o dice que no hay datos suficientes", async () => {
+    const result = await run({ dataset: "habitual" });
+    expect(result.criterion).toBe("cut_statements_D75");
+    expect(result.rows).toEqual([
+      { card: { id: "card-b", name: "Mastercard ficticia ···· 2222" }, statements: 2, status: { value: "insufficient", label: "Sin datos suficientes" } },
+      { card: { id: "card-a", name: "Visa ficticia ···· 1111" }, statements: 4, status: { value: "ok", label: "Con datos" }, estimated: true,
+        perStatement: { COP: { median: { amount: "442500.00", display: "$442.500" }, min: { amount: "320000.00", display: "$320.000" }, max: { amount: "480000.00", display: "$480.000" } } } },
+    ]);
+    const account = assistantSnapshot();
+    account.data.movements.push({ ...account.data.movements.find((movement) => movement.id === "a-market-dec")!, id: "usd-x", currency: "USD", amount: new Decimal(10), amountCop: new Decimal(42000), fxRate: new Decimal(4200) });
+    const withUsd = await run({ dataset: "habitual", filters: { cardIds: ["card-a"], status: ["ok"] } }, account);
+    expect(withUsd.rows![0].perStatement.USD.max).toEqual({ amount: "10.00", display: "US$ 10,00" });
+  });
+
+  it("ignora campos que no existen y filtros vacíos", async () => {
+    const result = await run({ dataset: "cards", nota: "x", filters: { status: [], cardIds: ["card-b"], otro: 1 } });
+    expect(result.rows!.map((row) => row.card.id)).toEqual(["card-b"]);
   });
 });

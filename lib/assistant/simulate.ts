@@ -23,38 +23,41 @@ const percent = z.string().regex(/^\d{1,3}(\.\d{1,4})?$/).describe("Tasa efectiv
 const id = z.string().min(1).max(64);
 const currency = z.enum(["COP", "USD"]);
 const effect = z.enum(["reduce_term", "reduce_installment"]).describe("Efecto del abono: reducir plazo (por defecto) o reducir cuota");
-const installments = z.number().int().min(1).max(36);
+const installments = z.number().int().min(1).max(36).describe("Cuotas de 1 a 36. Si no las sabes, omítelo: el motor usa las de la tarjeta para esa moneda (36 en dólares en Bancolombia) y lo declara");
 
 const fact = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("purchase"), cardId: id, date: isoDate, amount, currency: currency.optional(), installments: installments.optional(), interestFree: z.boolean().optional(), categoryId: id.optional() }).strict(),
-  z.object({ type: z.literal("cash_advance"), cardId: id, date: isoDate, amount, installments: installments.optional(), fee: amount.optional() }).strict(),
+  z.object({ type: z.literal("purchase"), cardId: id, date: isoDate, amount, currency: currency.nullable().default(null), installments: installments.nullable().default(null), interestFree: z.boolean().nullable().default(null), categoryId: id.nullable().default(null) }),
+  z.object({ type: z.literal("cash_advance"), cardId: id, date: isoDate, amount, installments: installments.nullable().default(null), fee: amount.nullable().default(null) }),
   z.object({
-    type: z.literal("payment"), cardId: id, date: isoDate, kind: z.enum(["minimum", "total", "other"]), currency: currency.optional(),
-    amount: amount.optional().describe("Solo para kind \"other\""), cutoffDate: isoDate.optional().describe("Corte del extracto que se paga; por defecto, el último cortado"), effect: effect.optional(),
-  }).strict(),
-  z.object({ type: z.literal("prepayment"), transactionId: id, date: isoDate, amount, effect: effect.optional() }).strict(),
+    type: z.literal("payment"), cardId: id, date: isoDate, kind: z.enum(["minimum", "total", "other"]), currency: currency.nullable().default(null),
+    amount: amount.nullable().default(null).describe("Solo para kind \"other\""), cutoffDate: isoDate.nullable().default(null).describe("Corte del extracto que se paga; por defecto, el último cortado"), effect: effect.nullable().default(null),
+  }),
+  z.object({ type: z.literal("prepayment"), transactionId: id, date: isoDate, amount, effect: effect.nullable().default(null) }),
   z.object({
-    type: z.literal("subscription_new"), cardId: id, startDate: isoDate, amount, currency: currency.optional(), frequency: z.enum(["monthly", "yearly"]).optional(),
-    billingDay: z.number().int().min(1).max(31).optional(), installments: installments.optional(), categoryId: id.optional(),
-  }).strict(),
-  z.object({ type: z.literal("subscription_stop"), subscriptionId: id, from: isoDate, mode: z.enum(["pause", "cancel"]) }).strict(),
-  z.object({ type: z.literal("installment_change"), transactionId: id, date: isoDate, remaining: installments }).strict(),
+    type: z.literal("subscription_new"), cardId: id, startDate: isoDate, amount, currency: currency.nullable().default(null), frequency: z.enum(["monthly", "yearly"]).nullable().default(null),
+    billingDay: z.number().int().min(1).max(31).nullable().default(null), installments: installments.nullable().default(null), categoryId: id.nullable().default(null),
+  }),
+  z.object({ type: z.literal("subscription_stop"), subscriptionId: id, from: isoDate, mode: z.enum(["pause", "cancel"]) }),
+  z.object({ type: z.literal("installment_change"), transactionId: id, date: isoDate, remaining: installments }),
 ]);
 
 export const simulateInput = z.object({
-  scenarios: z.array(z.object({ name: z.string().min(1).max(40), facts: z.array(fact).max(MAX_FACTS) }).strict()).min(1).max(MAX_SCENARIOS),
-  horizon: z.object({ untilMonth: month.optional() }).strict().optional(),
+  scenarios: z.array(z.object({ name: z.string().min(1).max(40), facts: z.array(fact).max(MAX_FACTS) })).min(1).max(MAX_SCENARIOS),
+  horizon: z.object({ untilMonth: month.nullable().default(null) }).nullable().default(null),
   options: z.object({
-    rates: z.array(z.object({ cardId: id, purchaseRateEaPercent: percent.optional(), advanceRateEaPercent: percent.optional() }).strict()).max(6).optional(),
-    fxRate: amount.optional().describe("TRM distinta a la de hoy, en pesos por dólar"),
-    paymentPolicy: z.enum(["minimum", "total", "none"]).optional().describe("Cómo se pagan los extractos: mínimo a tiempo (por defecto), total o ninguno"),
-    includeHabitual: z.boolean().optional().describe("Suma el gasto habitual estimado de cada tarjeta, aparte de lo comprometido"),
-  }).strict().optional(),
-  detail: z.enum(["summary", "monthly"]).optional().describe("summary: solo los meses que cambian (por defecto); monthly: todos"),
+    rates: z.array(z.object({ cardId: id, purchaseRateEaPercent: percent.nullable().default(null), advanceRateEaPercent: percent.nullable().default(null) })).max(6).nullable().default(null),
+    fxRate: amount.nullable().default(null).describe("TRM distinta a la de hoy, en pesos por dólar"),
+    paymentPolicy: z.enum(["minimum", "total", "none"]).nullable().default(null).describe("Cómo se pagan los extractos: mínimo a tiempo (por defecto), total o ninguno"),
+    includeHabitual: z.boolean().nullable().default(null).describe("Suma el gasto habitual estimado de cada tarjeta, aparte de lo comprometido"),
+  }).nullable().default(null),
+  detail: z.enum(["summary", "monthly"]).nullable().default(null).describe("summary: solo los meses que cambian (por defecto); monthly: todos"),
   assumptions: z.array(z.string().min(1).max(200)).max(10).describe("Lo que supusiste porque faltaba (fecha, cuotas, tarjeta, tasa)"),
-}).strict();
+});
 export type SimulateInput = z.infer<typeof simulateInput>;
 type InputFact = z.infer<typeof fact>;
+
+/** A missing field may come as `null` or not come at all. */
+const opt = <T>(value: T | null): T | undefined => value ?? undefined;
 
 function invalid(message: string): never {
   throw new ToolError("invalid_fact", message);
@@ -72,16 +75,16 @@ function toFact(account: AssistantAccount, input: InputFact, where: string): Sce
   if ("categoryId" in input && input.categoryId && !account.categories.some((category) => category.id === input.categoryId)) throw new ToolError("unknown_id", `${where}: no existe la categoría ${input.categoryId}.`);
   switch (input.type) {
     case "purchase":
-      return { type: "purchase", cardId: input.cardId, date, amount: new Decimal(input.amount), currency: input.currency, installments: input.installments, interestFree: input.interestFree, categoryId: input.categoryId };
+      return { type: "purchase", cardId: input.cardId, date, amount: new Decimal(input.amount), currency: opt(input.currency), installments: opt(input.installments), interestFree: opt(input.interestFree), categoryId: input.categoryId };
     case "cash_advance":
-      return { type: "cash_advance", cardId: input.cardId, date, amount: new Decimal(input.amount), installments: input.installments, fee: input.fee === undefined ? undefined : new Decimal(input.fee) };
+      return { type: "cash_advance", cardId: input.cardId, date, amount: new Decimal(input.amount), installments: opt(input.installments), fee: input.fee === null ? undefined : new Decimal(input.fee) };
     case "payment":
       if (input.kind === "other" && !input.amount) invalid(`${where}: un pago de otro valor necesita el valor.`);
-      return { type: "payment", cardId: input.cardId, date, kind: input.kind, currency: input.currency, amount: input.amount === undefined ? undefined : new Decimal(input.amount), statementCutoff: input.cutoffDate, effect: input.effect };
+      return { type: "payment", cardId: input.cardId, date, kind: input.kind, currency: opt(input.currency), amount: input.amount === null ? undefined : new Decimal(input.amount), statementCutoff: opt(input.cutoffDate), effect: opt(input.effect) };
     case "prepayment":
-      return { type: "prepayment", transactionId: input.transactionId, date, amount: new Decimal(input.amount), effect: input.effect };
+      return { type: "prepayment", transactionId: input.transactionId, date, amount: new Decimal(input.amount), effect: opt(input.effect) };
     case "subscription_new":
-      return { type: "new_subscription", cardId: input.cardId, date, amount: new Decimal(input.amount), currency: input.currency, frequency: input.frequency, billingDay: input.billingDay, installments: input.installments, categoryId: input.categoryId };
+      return { type: "new_subscription", cardId: input.cardId, date, amount: new Decimal(input.amount), currency: opt(input.currency), frequency: opt(input.frequency), billingDay: opt(input.billingDay), installments: opt(input.installments), categoryId: input.categoryId };
     case "subscription_stop":
       return { type: "stop_subscription", subscriptionId: input.subscriptionId, date, mode: input.mode };
     case "installment_change":
@@ -139,6 +142,7 @@ function warnings(account: AssistantAccount, result: ScenarioResult): string[] {
 const sumBy = (items: ScenarioDifference[], field: "minimum", currency: Currency) => items.reduce((total, item) => total.plus(item[field][currency]), new Decimal(0));
 
 function presentRun(account: AssistantAccount, run: ScenarioRun, months: Set<string> | null, differences: ScenarioDifference[] | null) {
+  const { today } = account.data;
   return run.months.filter((item) => !months || months.has(item.month)).map((item) => {
     const changes = differences?.filter((difference) => difference.month === item.month) ?? null;
     return {
@@ -148,6 +152,7 @@ function presentRun(account: AssistantAccount, run: ScenarioRun, months: Set<str
         const habitual = { COP: card.byCurrency.COP.habitual, USD: card.byCurrency.USD.habitual };
         return {
           card: cardLabel(account, card.cardId),
+          statements: card.statements.map((statement) => ({ cutoff: dateField(statement.cutoffDate, today), due: dateField(statement.dueDate, today) })),
           minimum: byCurrency({ COP: card.byCurrency.COP.minimum, USD: card.byCurrency.USD.minimum }),
           debtAfterCutoff: byCurrency({ COP: card.byCurrency.COP.debt, USD: card.byCurrency.USD.debt }),
           availableAfterPayment: money(card.available, "COP"),
@@ -197,11 +202,11 @@ export async function simulate(session: ToolSession, rawInput: unknown) {
   const input = parsed.data;
   const account = await session.account();
   const current = monthKey(session.today);
-  const untilMonth = input.horizon?.untilMonth;
+  const untilMonth = input.horizon?.untilMonth ?? undefined;
   if (untilMonth && untilMonth > monthKey(addMonths(`${current}-01`, MAX_SCENARIO_MONTHS))) throw new ToolError("range_out_of_data", `La simulación llega como máximo a ${MAX_SCENARIO_MONTHS} meses.`);
   if (input.options?.fxRate && !new Decimal(input.options.fxRate).gt(0)) invalid("La TRM debe ser mayor que cero.");
   const options: ScenarioOptions = {
-    policy: input.options?.paymentPolicy, habitual: input.options?.includeHabitual, untilMonth,
+    policy: input.options?.paymentPolicy ?? undefined, habitual: input.options?.includeHabitual ?? undefined, untilMonth,
     fxRate: input.options?.fxRate ? new Decimal(input.options.fxRate) : undefined,
     rates: input.options?.rates ? rateOptions(account, input.options.rates) : undefined,
   };

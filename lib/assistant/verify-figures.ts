@@ -22,8 +22,12 @@ function collect(value: unknown, sources: FigureSources) {
   else if (value && typeof value === "object") Object.values(value).forEach((item) => collect(item, sources));
 }
 
+const SPANISH_DATE = /\b(\d{1,2})(?:\s+de)?\s+(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t(?:iembre)?)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)\b/gi;
+const dateKey = (match: RegExpMatchArray) => `${MONTHS[match[2]!.toLocaleLowerCase("es-CO")]}-${Number(match[1])}`;
+
 function collectText(text: string, sources: FigureSources) {
   for (const match of text.matchAll(/(\d{4})-(\d{2})-(\d{2})/g)) sources.dates.add(`${Number(match[2])}-${Number(match[3])}`);
+  for (const match of text.matchAll(SPANISH_DATE)) sources.dates.add(dateKey(match));
   for (const match of text.matchAll(/(-?\d+(?:,\d+)?)\s?%/g)) sources.percents.push(parseLocal(match[1]!));
   // Plain decimals with a dot ("1376545.16", code output) and the figures of the displays ("$1.376.545", "US$ 7,17").
   for (const match of text.replace(/\d{4}-\d{2}-\d{2}/g, " ").matchAll(/-?\d+(?:\.\d+)?/g)) sources.numbers.push(new Decimal(match[0]));
@@ -65,8 +69,6 @@ export function unverifiedFigures(answer: string, sources: FigureSources): strin
     const verified = shownAs(sources.percents, shown, decimals) || shownAs(sources.numbers, shown, decimals) || shownAs(sources.numbers, shown, decimals, 0.01);
     if (!verified) missing.push(match[0]);
   }
-  for (const match of answer.matchAll(/\b(\d{1,2})(?:\s+de)?\s+(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t(?:iembre)?)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)\b/gi)) {
-    if (!sources.dates.has(`${MONTHS[match[2]!.toLocaleLowerCase("es-CO")]}-${Number(match[1])}`)) missing.push(match[0]);
-  }
+  for (const match of answer.matchAll(SPANISH_DATE)) if (!sources.dates.has(dateKey(match))) missing.push(match[0]);
   return [...new Set(missing)];
 }

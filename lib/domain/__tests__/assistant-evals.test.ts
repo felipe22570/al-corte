@@ -2,9 +2,13 @@ import { describe, expect, it } from "vitest";
 import Decimal from "decimal.js";
 import fixtures from "../../ai/evals/fixtures/assistant.json";
 import { habitualSpendingByCard } from "../habitual-spending";
+import { installmentProgress } from "../installments";
 import type { Currency } from "../money";
-import { simulateScenario, type ScenarioFact, type ScenarioFigures, type ScenarioOptions, type ScenarioResult } from "../scenarios";
-import { monthlySpending } from "../totals";
+import { paymentMonth } from "../months";
+import { roundMoney } from "../money";
+import { cardCredit, simulateScenario, type ScenarioFact, type ScenarioFigures, type ScenarioOptions, type ScenarioResult } from "../scenarios";
+import { dueDateFor } from "../statements";
+import { monthlyEquivalent } from "../subscriptions";
 import { ASSISTANT_TODAY, assistantAccount } from "./fixtures/assistant-account";
 
 /**
@@ -15,8 +19,16 @@ type Expectation = {
   source: string; month?: string; cardId?: string; currency?: Currency; field?: string; origin?: string; value: string;
 };
 type Scenario = { facts: Array<Record<string, unknown>>; options?: { policy?: ScenarioOptions["policy"] }; expect: Expectation[] };
+type Engine = {
+  account?: { fxRate: null };
+  scenarios?: Scenario[];
+  purchaseMonth?: Array<{ month: string; currency: Currency; categoryId?: string; value: string }>;
+  habitual?: Array<Record<string, string>>;
+  credit?: Array<{ cardId: string; value: string }>;
+  plans?: Array<{ transactionId: string; current: number; count: number; pendingPrincipal: string; lastPaymentMonth?: string }>;
+  subscriptions?: Array<{ currency: Currency; monthly: string }>;
+};
 
-const account = assistantAccount();
 const zero = new Decimal(0);
 
 function toFact(raw: Record<string, unknown>): ScenarioFact {
@@ -55,20 +67,27 @@ function figure(result: ScenarioResult, item: Expectation): string {
 }
 
 describe("respuestas esperadas del asistente sobre la cuenta ficticia", () => {
-  it("usan la misma fecha de hoy que la cuenta", () => {
+  it("usan la misma fecha de hoy que la cuenta y tienen entre 30 y 40 casos", () => {
     expect(fixtures.today).toBe(ASSISTANT_TODAY);
+    expect(fixtures.cases.length).toBeGreaterThanOrEqual(30);
+    expect(fixtures.cases.length).toBeLessThanOrEqual(40);
   });
 
   for (const testCase of fixtures.cases) {
-    const engine = testCase.engine as null | { scenarios?: Scenario[]; purchaseMonth?: Array<{ month: string; value: string }>; habitual?: Array<Record<string, string>> };
+    const engine = testCase.engine as Engine | null;
     if (!engine) continue;
     it(testCase.name, () => {
+      const account = assistantAccount(engine.account ?? {});
       for (const scenario of engine.scenarios ?? []) {
         const result = simulateScenario(account, scenario.facts.map(toFact), scenario.options ?? {});
         for (const item of scenario.expect) expect(figure(result, item), JSON.stringify(item)).toBe(item.value);
       }
+      // D5 by currency (D33): purchases and advances at their full value, refunds subtract.
       for (const item of engine.purchaseMonth ?? []) {
-        expect(monthlySpending(account.movements.map((movement) => ({ date: movement.date, type: movement.type, amountCop: movement.amountCop })), item.month).toFixed(2)).toBe(item.value);
+        const total = account.movements
+          .filter((movement) => movement.date.startsWith(item.month) && movement.currency === item.currency && (!item.categoryId || movement.categoryId === item.categoryId))
+          .reduce((sum, movement) => movement.type === "refund" ? sum.minus(movement.amount) : movement.type === "purchase" || movement.type === "cash_advance" ? sum.plus(movement.amount) : sum, zero);
+        expect(total.toFixed(2)).toBe(item.value);
       }
       if (engine.habitual) {
         const statements = account.statements.map((statement) => ({ cardId: statement.cardId, cutoffDate: statement.cutoffDate }));
@@ -82,6 +101,29 @@ describe("respuestas esperadas del asistente sobre la cuenta ficticia", () => {
           const range = card.byCurrency[item.currency as Currency];
           expect([range.median.toFixed(2), range.min.toFixed(2), range.max.toFixed(2)]).toEqual([item.median, item.min, item.max]);
         }
+      }
+      for (const item of engine.credit ?? []) {
+        const card = account.cards.find((entry) => entry.id === item.cardId)!;
+        const credit = cardCredit({
+          creditLimit: card.creditLimit, asOf: ASSISTANT_TODAY, fxRate: account.fxRate,
+          movements: account.movements.filter((movement) => movement.cardId === card.id),
+          rows: account.targets.filter((target) => target.cardId === card.id).flatMap((target) => target.rows.map((row) => ({ ...row, currency: target.currency }))),
+        });
+        expect(credit.available.toFixed(2)).toBe(item.value);
+      }
+      for (const item of engine.plans ?? []) {
+        const target = account.targets.find((entry) => entry.id === item.transactionId)!;
+        const progress = installmentProgress(target.rows, ASSISTANT_TODAY);
+        expect([progress.current, progress.count, progress.pendingPrincipal.toFixed(2)]).toEqual([item.current, item.count, item.pendingPrincipal]);
+        if (item.lastPaymentMonth) {
+          const card = account.cards.find((entry) => entry.id === target.cardId)!;
+          expect(paymentMonth(dueDateFor(card.paymentDay, target.rows.at(-1)!.cutoffDate!))).toBe(item.lastPaymentMonth);
+        }
+      }
+      for (const item of engine.subscriptions ?? []) {
+        const monthly = account.subscriptions.filter((subscription) => subscription.status === "active" && subscription.currency === item.currency)
+          .reduce((sum, subscription) => sum.plus(roundMoney(monthlyEquivalent(subscription.amount, subscription.frequency), item.currency)), zero);
+        expect(monthly.toFixed(2)).toBe(item.monthly);
       }
     });
   }

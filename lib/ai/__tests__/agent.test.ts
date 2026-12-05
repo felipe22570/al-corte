@@ -44,7 +44,7 @@ function fakeClient(responses: Array<Message | Error>) {
   return { client, bodies };
 }
 
-function setup(responses: Array<Message | Error>, options: { spent?: string[]; model?: string; client?: null; source?: Parameters<typeof createToolSession>[0]; recordFails?: boolean } = {}) {
+function setup(responses: Array<Message | Error>, options: { spent?: string[]; model?: string; client?: null; source?: Parameters<typeof createToolSession>[0]; recordFails?: boolean; effort?: "low" | "medium" } = {}) {
   const { client, bodies } = fakeClient(responses);
   const rows: AiUsageRecord[] = [];
   const scopes: Array<AiUsageScope | undefined> = [];
@@ -63,7 +63,7 @@ function setup(responses: Array<Message | Error>, options: { spent?: string[]; m
         rows.push(row);
       },
     },
-    config: { monthlyBudgetUsd: new Decimal(5), assistantBudgetUsd: new Decimal(10), modelFor: () => options.model ?? "claude-sonnet-5-5" },
+    config: { monthlyBudgetUsd: new Decimal(5), assistantBudgetUsd: new Decimal(10), assistantEffort: options.effort, modelFor: () => options.model ?? "claude-sonnet-5-5" },
     tools: createToolSession(options.source ?? memoryDataSource(assistantSnapshot()), ASSISTANT_TODAY),
     now: () => new Date("2027-01-20T15:00:00Z"),
   };
@@ -104,11 +104,18 @@ describe("ciclo del asistente", () => {
     expect(blocks(body.system)[0]).toMatchObject({ cache_control: { type: "ephemeral" } });
     expect(blocks(body.system)[1]).toEqual({ type: "text", text: "Hoy es miércoles 20 de enero de 2027 (2027-01-20), hora de Bogotá." });
     expect(blocks(body.tools).map((item) => [item.name, item.strict ?? null, item.type ?? null])).toEqual([
-      ["consultar", true, null], ["simular", true, null], ["code_execution", null, "code_execution_20260521"],
+      ["consultar", true, null], ["simular", null, null], ["code_execution", null, "code_execution_20260521"],
     ]);
     expect(blocks(body.tools).some((item) => "allowed_callers" in item)).toBe(false);
     expect(body.tool_choice).toBeUndefined();
     expect(body.container).toBeUndefined();
+    expect(body.output_config).toBeUndefined();
+  });
+
+  it("pide el esfuerzo de la configuración", async () => {
+    const { run, bodies } = setup([message("end_turn", [text("Hola.")])], { effort: "medium" });
+    await run();
+    expect(bodies[0]!.output_config).toEqual({ effort: "medium" });
   });
 
   it("ejecuta en paralelo las llamadas de una respuesta y devuelve todas en un solo mensaje", async () => {
@@ -170,6 +177,10 @@ describe("ciclo del asistente", () => {
     expect(run1.events).toContainEqual({ type: "method", simulations: [], code: [{ input: "python -c 'print(5)'", output: "{\"promedio\": \"1250000.00\"}" }] });
     expect(run1.events).toContainEqual({ type: "consulted", items: ["Cálculo"] });
     expect(answerOf(run1.events)!.unverified).toEqual(["12 %"]);
+    // The owner's own figures and dates count as known.
+    const said = setup([message("end_turn", [text("Una compra de $2.400.000 el 10 feb, no el 11 feb.")])]);
+    await said.run("Si compro $2.400.000 el 10 de febrero, ¿qué pasa?");
+    expect(answerOf(said.events)!.unverified).toEqual(["11 feb"]);
     expect(run1.rows[0]!.codeExecutions).toBe(1);
 
     const programmatic = { type: "server_tool_use", id: "c", name: "code_execution", input: { code: "print(1)" }, caller: { type: "direct" } };

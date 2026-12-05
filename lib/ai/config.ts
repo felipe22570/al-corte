@@ -9,6 +9,13 @@ export const DEFAULT_AI_MODEL = "claude-opus-5-5";
 export const DEFAULT_MONTHLY_BUDGET_USD = "5";
 /** D69: the assistant's own monthly budget. */
 export const DEFAULT_ASSISTANT_BUDGET_USD = "10";
+/**
+ * D68, step 60: the cheapest model that passed the evals (twice, with low and medium effort). Medium costs the same and
+ * varied less. `AI_MODEL_ASSISTANT` and `AI_ASSISTANT_EFFORT` override them.
+ */
+export const DEFAULT_ASSISTANT_MODEL = "claude-haiku-5-5";
+export const DEFAULT_ASSISTANT_EFFORT = "medium";
+const EFFORTS = ["low", "medium", "high"] as const;
 
 type Env = Record<string, string | undefined>;
 
@@ -27,10 +34,14 @@ export function readAiConfig(env: Env = process.env): AiConfig {
   const monthlyBudgetUsd = budget(env.AI_MONTHLY_BUDGET_USD, DEFAULT_MONTHLY_BUDGET_USD, "AI_MONTHLY_BUDGET_USD");
   const assistantBudgetUsd = budget(env.AI_ASSISTANT_MONTHLY_BUDGET_USD, DEFAULT_ASSISTANT_BUDGET_USD, "AI_ASSISTANT_MONTHLY_BUDGET_USD");
   const fallback = env.AI_MODEL_DEFAULT?.trim() || DEFAULT_AI_MODEL;
+  const effort = env.AI_ASSISTANT_EFFORT?.trim() || DEFAULT_ASSISTANT_EFFORT;
+  if (!(EFFORTS as readonly string[]).includes(effort)) throw new Error("AI_ASSISTANT_EFFORT debe ser low, medium o high.");
   return {
     monthlyBudgetUsd,
     assistantBudgetUsd,
-    modelFor: (taskName) => env[modelVariable(taskName)]?.trim() || fallback,
+    assistantEffort: effort as typeof EFFORTS[number],
+    // The assistant has its own default, chosen with its evals; the capture tasks keep AI_MODEL_DEFAULT.
+    modelFor: (taskName) => env[modelVariable(taskName)]?.trim() || (taskName === "assistant" ? DEFAULT_ASSISTANT_MODEL : fallback),
   };
 }
 
