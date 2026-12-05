@@ -1,10 +1,10 @@
 # Paso 59 — Ciclo del agente, Calcular y ruta en streaming
 
 - **Hito PRD:** H14 (parte 3 de 8)
-- **Estado:** 🟡 En progreso
+- **Estado:** ✅ Terminado
 - **Inicio:** 2026-12-05
-- **Fin:**
-- **Commit:**
+- **Fin:** 2026-12-05
+- **Commit:** 041b2e4
 - **Depende de:** 58
 - **Decisiones aplicables (decididas, ver README):** D67, D69, D76–D78, D82–D84
 
