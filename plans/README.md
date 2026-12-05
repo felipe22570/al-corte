@@ -87,7 +87,7 @@ Prompt sugerido para el agente al iniciar un paso:
 | 57 | [Motor de escenarios y datos de evaluación](57-escenarios-dominio.md) | H14 | ✅ | d7ba1b7 |
 | 58 | [Consultar y Simular](58-herramientas-lectura.md) | H14 | ✅ | 9625c81 |
 | 59 | [Ciclo del agente, Calcular y ruta en streaming](59-ciclo-agente.md) | H14 | ✅ | 041b2e4 |
-| 60 | [Evals del asistente y elección del modelo](60-evals-asistente.md) | H14 | 🟡 | |
+| 60 | [Evals del asistente y elección del modelo](60-evals-asistente.md) | H14 | ✅ | 36926cf |
 | 61 | [Gráficas aisladas](61-graficas-aisladas.md) | H14 | ⬜ | |
 | 62 | [Mockups de los estados que faltan](62-mockups-estados-asistente.md) | H14 | ⬜ | |
 | 63 | [Interfaz del asistente](63-interfaz-asistente.md) | H14 | ⬜ | |

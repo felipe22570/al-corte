@@ -1,10 +1,10 @@
 # Paso 60 — Evals del asistente y elección del modelo
 
 - **Hito PRD:** H14 (parte 4 de 8)
-- **Estado:** 🟡 En progreso
+- **Estado:** ✅ Terminado
 - **Inicio:** 2026-12-05
-- **Fin:**
-- **Commit:**
+- **Fin:** 2026-12-05
+- **Commit:** 36926cf
 - **Depende de:** 59
 - **Decisiones aplicables (decididas, ver README):** D68, D69, D77, D87
 
