@@ -2,8 +2,9 @@ import "server-only";
 
 import type { IsoDate } from "@/lib/domain/dates";
 import type { AssistantAccount, AssistantDataSource } from "./account";
+import type { ChartPayload } from "./chart-safety";
 
-export type ToolErrorCode = "invalid_filter" | "unknown_id" | "too_many_groups" | "range_out_of_data" | "invalid_fact";
+export type ToolErrorCode = "invalid_filter" | "unknown_id" | "too_many_groups" | "range_out_of_data" | "invalid_fact" | "invalid_chart";
 
 /** An error the model can read and correct: returned as a `tool_result` with `is_error` (step 59). */
 export class ToolError extends Error {
@@ -22,6 +23,8 @@ export type ToolSession = {
   account(): Promise<AssistantAccount>;
   nextResultId(): string;
   results: Map<string, unknown>;
+  /** Charts made by Graficar in this turn, sent to the browser apart from the model (step 61). */
+  charts: Map<string, ChartPayload>;
 };
 
 export function createToolSession(source: AssistantDataSource, today: IsoDate): ToolSession {
@@ -32,5 +35,6 @@ export function createToolSession(source: AssistantDataSource, today: IsoDate): 
     account: () => (account ??= source.load(today)),
     nextResultId: () => `r${++count}`,
     results: new Map(),
+    charts: new Map(),
   };
 }

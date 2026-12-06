@@ -7,6 +7,7 @@ import type {
 } from "@anthropic-ai/sdk/resources/messages/messages";
 
 import { sanitizeAnswer, splitFollowUps } from "@/lib/assistant/answer";
+import type { ChartPayload } from "@/lib/assistant/chart-safety";
 import type { ToolSession } from "@/lib/assistant/session";
 import { assistantToolDefinitions, runAssistantTool } from "@/lib/assistant/tools";
 import { figureSources, unverifiedFigures } from "@/lib/assistant/verify-figures";
@@ -46,6 +47,8 @@ export type AgentEvent =
   | { type: "assumptions"; items: string[] }
   | { type: "method"; simulations: Array<{ name: string; facts: unknown[] }>; code: Array<{ input: string; output: string }> }
   | { type: "answer"; text: string; followUps: string[]; unverified: string[] }
+  /** A chart of Graficar (D79): compiled specification, rows and table, drawn in the sandboxed page. */
+  | { type: "chart"; chart: ChartPayload }
   | { type: "error"; reason: AgentFailure };
 
 export type AgentContext = {
@@ -117,6 +120,7 @@ function consultedLabel(name: string, input: Record<string, unknown>, result: Re
 
 function statusLabel(name: string, input: Record<string, unknown>): string {
   if (name === "simular") return "Simulando escenarios";
+  if (name === "graficar") return "Preparando la gráfica";
   return `Consultando ${(DATASET_LABELS[String(input.dataset)] ?? "datos").toLocaleLowerCase("es-CO")}`;
 }
 
@@ -253,7 +257,11 @@ export async function runAgentTurn(conversation: ConversationTurn[], ctx: AgentC
         return "api_error";
       }
       if (outcome.isError) errors.set(use.name, (errors.get(use.name) ?? 0) + 1);
-      else {
+      else if (use.name === "graficar") {
+        // A chart reads a result already consulted; it is not a source of its own in "Consulté".
+        const chart = ctx.tools.charts.get(String(outcome.content.chartId));
+        if (chart) emit({ type: "chart", chart });
+      } else {
         results.push(outcome.content);
         consulted.push(consultedLabel(use.name, input, outcome.content));
         if (use.name === "simular") {

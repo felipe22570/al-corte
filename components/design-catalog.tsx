@@ -1,10 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import type { ChartPayload } from "@/lib/assistant/chart-safety";
 import type { CardColor } from "@/lib/card-colors";
 import { formatMoney } from "@/lib/format";
 import { appRoutes } from "@/lib/routes";
 import { Alert } from "./alert";
 import { Amount } from "./amount";
+import { AssistantChart } from "./assistant/assistant-chart";
 import { Button, ButtonLink } from "./button";
 import { CardDot } from "./card-dot";
 import { Checkbox } from "./checkbox";
@@ -62,7 +64,7 @@ function Box({ children, centered = false }: { children: ReactNode; centered?: b
 }
 
 /** Every component and state with example data (docs/mockups/v2/estados.html), for the gallery in each theme. */
-export function DesignCatalog({ idPrefix }: { idPrefix: string }) {
+export function DesignCatalog({ idPrefix, charts = [] }: { idPrefix: string; charts?: ChartPayload[] }) {
   const id = (name: string) => `${idPrefix}-${name}`;
   return <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-7">
     <Example title="Encabezado" wide>
@@ -137,6 +139,9 @@ export function DesignCatalog({ idPrefix }: { idPrefix: string }) {
         <Button variant="primary">Registrar pago</Button><Button variant="soft">Nuevo gasto</Button><Button>Ver extracto</Button><Button variant="danger">Eliminar</Button><Button variant="link">Conciliar</Button>
       </div></Box>
     </Example>
+    {charts.length > 0 && <Example title="Gráficas del asistente" wide>
+      <div className="grid gap-4 md:grid-cols-2">{charts.map((chart) => <AssistantChart key={chart.id} chart={chart} />)}</div>
+    </Example>}
     <Example title="Montos">
       <Box>
         <Amount size="lg" value="4180300" currency="COP" second={{ value: "148.2", currency: "USD" }} />

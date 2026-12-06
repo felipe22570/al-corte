@@ -16,7 +16,7 @@ import { createSupabaseMonthSource } from "./supabase-months";
 
 type Client = Awaited<ReturnType<typeof createClient>>;
 type RawCard = {
-  id: string; name: string; bank: string; last4: string; archived_at: string | null; credit_limit: string; cutoff_day: number; payment_day: number;
+  id: string; name: string; bank: string; last4: string; color: string; archived_at: string | null; credit_limit: string; cutoff_day: number; payment_day: number;
   purchase_rate_ea: string; advance_rate_ea: string; advance_fee: string; handling_fee: string; amortization_method: AmortizationMethod; interest_mode: InterestMode;
   payment_allocation_rule: AllocationRule; usd_default_installments: number;
 };
@@ -50,7 +50,7 @@ const decimal = (value: string | null) => (value === null ? null : new Decimal(v
  */
 export async function loadAssistantAccount(client: Client, userId: string, today: IsoDate): Promise<AssistantAccount> {
   const [cards, categories, statements, marks, transactions, installments, prepayments, subscriptions, fxRate] = await Promise.all([
-    fetchAllPages((from, to) => client.from("cards").select("id,name,bank,last4,archived_at,credit_limit::text,cutoff_day,payment_day,purchase_rate_ea::text,advance_rate_ea::text,advance_fee::text,handling_fee::text,amortization_method,interest_mode,payment_allocation_rule,usd_default_installments").eq("user_id", userId).order("id").range(from, to)),
+    fetchAllPages((from, to) => client.from("cards").select("id,name,bank,last4,color,archived_at,credit_limit::text,cutoff_day,payment_day,purchase_rate_ea::text,advance_rate_ea::text,advance_fee::text,handling_fee::text,amortization_method,interest_mode,payment_allocation_rule,usd_default_installments").eq("user_id", userId).order("id").range(from, to)),
     fetchAllPages((from, to) => client.from("categories").select("id,name").eq("user_id", userId).order("id").range(from, to)),
     fetchAllPages((from, to) => client.from("statements").select("id,card_id,period_start,cutoff_date,due_date").eq("user_id", userId).order("id").range(from, to)),
     fetchAllPages((from, to) => client.from("statement_balances").select("statement_id,currency,real_minimum::text,real_total::text,paid_at,reconciled_at").eq("user_id", userId).order("id").range(from, to)),
@@ -161,7 +161,7 @@ export async function loadAssistantAccount(client: Client, userId: string, today
         trialEndsAt: subscription.trial_ends_at, status: subscription.status, installmentsCount: subscription.installments_count,
       })),
     },
-    cards: rawCards.map((card) => ({ id: card.id, name: card.name, bank: card.bank, last4: card.last4 })),
+    cards: rawCards.map((card) => ({ id: card.id, name: card.name, bank: card.bank, last4: card.last4, color: card.color })),
     categories: categories as Array<{ id: string; name: string }>,
     merchants: Object.fromEntries(rawTransactions.map((transaction) => [transaction.id, transaction.merchant])),
     bank,

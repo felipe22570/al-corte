@@ -4,7 +4,7 @@ import { formatDateLong } from "@/lib/format";
 import type { IsoDate } from "@/lib/domain/dates";
 
 /** Changing it means running `pnpm test:ai` and writing the result in the step notes (AGENTS.md). */
-export const ASSISTANT_PROMPT_VERSION = "assistant-2026-12-05.4";
+export const ASSISTANT_PROMPT_VERSION = "assistant-2026-12-05.5";
 
 /** Heading of the follow-up questions at the end of an answer; the server takes them out of the text. */
 export const FOLLOW_UP_HEADING = "Preguntas sugeridas:";
@@ -32,6 +32,7 @@ Herramientas
 - En una compra en dólares sin cuotas indicadas, no supongas una cuota: omite installments y el motor usa las cuotas por defecto de la tarjeta (en Bancolombia, 36).
 - Para "¿cuánto suelo gastar?" usa consultar con el dataset habitual. Para sumar ese gasto a un escenario, simular con includeHabitual.
 - Para lo que pasa en meses futuros con hechos nuevos (compras, abonos, pagos, cambios de cuotas o suscripciones), usa simular: el motor sabe en qué mes de pago cae cada cosa.
+- Grafica solo si el dueño pide una gráfica o si la respuesta es una serie de más de 3 valores (meses, categorías). Primero consulta o simula; después llama a graficar con el resultId y el campo de cada canal (por ejemplo x key.paymentMonth, y COP.sum). El servidor pone los datos: nunca copies cifras a la gráfica. Graficar usa todas las filas del resultado: filtra antes el periodo y la moneda en consultar (from y to, o paymentMonthFrom y paymentMonthTo). Ejemplo, "grafica mis pagos de enero a junio": consultar charges con paymentMonthFrom 2027-01, paymentMonthTo 2027-06, currency COP y groupBy paymentMonth; luego graficar con x key.paymentMonth y y COP.sum. Una moneda por gráfica. Para comparar escenarios usa dos capas con series, como Hoy y Con la compra. La app muestra la gráfica con su tabla: en el texto da solo la cifra principal.
 - Si falta un dato para simular (fecha, cuotas, tarjeta), pregunta. Si puedes suponerlo razonablemente, hazlo y escríbelo en assumptions.
 - Si una herramienta devuelve un error, corrige la llamada según el mensaje. Si no puedes, explica qué faltó.
 

@@ -104,7 +104,7 @@ describe("ciclo del asistente", () => {
     expect(blocks(body.system)[0]).toMatchObject({ cache_control: { type: "ephemeral" } });
     expect(blocks(body.system)[1]).toEqual({ type: "text", text: "Hoy es miércoles 20 de enero de 2027 (2027-01-20), hora de Bogotá." });
     expect(blocks(body.tools).map((item) => [item.name, item.strict ?? null, item.type ?? null])).toEqual([
-      ["consultar", true, null], ["simular", null, null], ["code_execution", null, "code_execution_20260521"],
+      ["consultar", true, null], ["simular", null, null], ["graficar", null, null], ["code_execution", null, "code_execution_20260521"],
     ]);
     expect(blocks(body.tools).some((item) => "allowed_callers" in item)).toBe(false);
     expect(body.tool_choice).toBeUndefined();
@@ -130,6 +130,25 @@ describe("ciclo del asistente", () => {
     const assumptions = events.find((event) => event.type === "assumptions") as { items: string[] };
     expect(assumptions.items).toEqual(expect.arrayContaining(["Sin hechos", "Pagas el mínimo de cada extracto el día límite."]));
     expect(events).toContainEqual({ type: "method", simulations: [{ name: "Compra", facts: [] }], code: [] });
+  });
+
+  it("grafica un resultado del turno: manda la gráfica aparte y no la cuenta en Consulté", async () => {
+    const graph = { title: "Pagos por mes", layers: [{ mark: "bar", source: { resultId: "r1", path: "groups" }, encoding: { x: { field: "key.paymentMonth" }, y: { field: "COP.sum" } } }] };
+    const { run, events, bodies } = setup([
+      message("tool_use", [tool("a", "consultar", { dataset: "charges", groupBy: ["paymentMonth"], filters: { currency: "COP", paymentMonthFrom: "2027-01", paymentMonthTo: "2027-03" } })]),
+      message("tool_use", [tool("b", "graficar", graph)]),
+      message("end_turn", [text("En febrero pagas lo más alto.")]),
+    ]);
+    await run("Grafica mis pagos de enero a marzo");
+    expect(events).toContainEqual({ type: "status", label: "Preparando la gráfica" });
+    const chart = events.find((event) => event.type === "chart") as Extract<AgentEvent, { type: "chart" }>;
+    expect(chart.chart).toMatchObject({ id: "c1", title: "Pagos por mes", currency: "COP" });
+    expect(chart.chart.data.layer0!.map((row) => row.x)).toEqual(["ene", "feb", "mar"]);
+    expect(events).toContainEqual({ type: "consulted", items: ["Cargos por mes de pago · 2027-01 a 2027-03"] });
+    // The model only gets a short summary, never the specification.
+    const reply = blocks(bodies[2]!.messages.at(-1)!.content)[0]!;
+    expect(JSON.parse(String(reply.content))).toMatchObject({ chartId: "c1", layers: [{ rows: 3, omitted: 0 }] });
+    expect(String(reply.content)).not.toContain("marks");
   });
 
   it("continúa un turno pausado con el mismo contenedor", async () => {

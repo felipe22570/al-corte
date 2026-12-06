@@ -12,7 +12,8 @@ import type { ScenarioInput } from "@/lib/domain/scenarios";
  */
 export type AssistantAccount = {
   data: ScenarioInput;
-  cards: Array<{ id: string; name: string; bank: string; last4: string }>;
+  /** `color` is the card's identity key (`card-1` to `card-6`), used by the chart series (D79). */
+  cards: Array<{ id: string; name: string; bank: string; last4: string; color: string }>;
   categories: Array<{ id: string; name: string }>;
   /** Merchant of each movement, by id. */
   merchants: Record<string, string | null>;

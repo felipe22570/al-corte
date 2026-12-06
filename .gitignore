@@ -37,6 +37,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# chart page bundle, built by scripts/build-chart-frame.mjs (step 61)
+/public/assistant-chart/frame.js
+
 # Supabase CLI local state (may contain generated secrets)
 /supabase/.temp/
 /supabase/.branches/

@@ -1,0 +1,15 @@
+/* The sandboxed chart page (step 61): transparent, so the chart sits on the app's surface. */
+html,
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+#chart {
+  width: 100%;
+}
+
+#chart svg {
+  display: block;
+}

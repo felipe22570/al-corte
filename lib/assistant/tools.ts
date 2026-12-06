@@ -3,12 +3,13 @@ import "server-only";
 import { transformJSONSchema } from "@anthropic-ai/sdk/lib/transform-json-schema";
 import type { Tool } from "@anthropic-ai/sdk/resources/messages/messages";
 import { z } from "zod";
+import { chart, chartInput } from "./chart";
 import { consult, consultInput } from "./consult";
 import { ToolError, type ToolSession } from "./session";
 import { simulate, simulateInput } from "./simulate";
 
-/** The read tools of the assistant, a closed list (D67). Calcular and Graficar join in steps 59 and 61. */
-export const ASSISTANT_TOOL_NAMES = ["consultar", "simular"] as const;
+/** The read tools of the assistant, a closed list (D67); Calcular is the API's code execution (D76). */
+export const ASSISTANT_TOOL_NAMES = ["consultar", "simular", "graficar"] as const;
 export type AssistantToolName = typeof ASSISTANT_TOOL_NAMES[number];
 
 const descriptions: Record<AssistantToolName, string> = {
@@ -18,13 +19,18 @@ const descriptions: Record<AssistantToolName, string> = {
   simular: "Simula de 1 a 3 escenarios con hechos hipotéticos (compras, avances, pagos, abonos, suscripciones, pausas y cambios de cuotas) y los compara "
     + "con hoy, por mes de pago, tarjeta y moneda. No guarda nada. Los hechos van desde el periodo abierto de cada tarjeta. "
     + "Declara en assumptions lo que supusiste.",
+  graficar: "Dibuja una gráfica con las filas de un resultado de consultar o simular de este turno: barras, líneas, áreas, puntos, torta (arc), "
+    + "reglas o texto, hasta 2 capas. Indica qué campo va en cada canal; el servidor adjunta todas las filas de la lista, así que nunca copies cifras "
+    + "y filtra el periodo antes, en consultar. "
+    + "Una moneda por gráfica: pesos y dólares nunca se mezclan. Títulos con texto simple, sin enlaces.",
 };
-const schemas = { consultar: consultInput, simular: simulateInput };
+const schemas = { consultar: consultInput, simular: simulateInput, graficar: chartInput };
 
 /**
  * Strict schemas guarantee the shape of a call, but the API limits them to 24 optional fields and 16 union-typed ones
- * across all strict tools (checked on 2026-12-05). Consultar fits; Simular's union of seven facts does not, so it goes
- * without `strict` and its input is validated in full with Zod: a wrong call comes back as `invalid_fact` to correct.
+ * across all strict tools (checked on 2026-12-05). Consultar fits; Simular's union of seven facts and Graficar's many
+ * optional channels do not, so they go without `strict` and their input is validated in full with Zod: a wrong call
+ * comes back as `invalid_fact` or `invalid_chart` to correct.
  */
 export const STRICT_TOOLS: ReadonlySet<AssistantToolName> = new Set(["consultar"]);
 
@@ -46,6 +52,7 @@ export async function runAssistantTool(session: ToolSession, name: string, input
   try {
     if (name === "consultar") return { isError: false, content: await consult(session, input) };
     if (name === "simular") return { isError: false, content: await simulate(session, input) };
+    if (name === "graficar") return { isError: false, content: await chart(session, input) };
     return { isError: true, content: { code: "invalid_filter", message: `La herramienta ${name} no existe.` } };
   } catch (error) {
     if (error instanceof ToolError) return { isError: true, content: { code: error.code, message: error.message } };

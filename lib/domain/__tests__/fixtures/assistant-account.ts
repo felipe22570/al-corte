@@ -317,9 +317,9 @@ export function assistantSnapshot(options: { fxRate?: Decimal | null } = {}): As
   return {
     data,
     cards: [
-      { id: "card-a", name: "Visa ficticia", bank: "Banco Ficticio", last4: "1111" },
-      { id: "card-b", name: "Mastercard ficticia", bank: "Banco Ficticio", last4: "2222" },
-      { id: "card-c", name: "Tarjeta archivada", bank: "Otro Banco", last4: "3333" },
+      { id: "card-a", name: "Visa ficticia", bank: "Banco Ficticio", last4: "1111", color: "card-3" },
+      { id: "card-b", name: "Mastercard ficticia", bank: "Banco Ficticio", last4: "2222", color: "card-2" },
+      { id: "card-c", name: "Tarjeta archivada", bank: "Otro Banco", last4: "3333", color: "card-6" },
     ],
     categories: [
       { id: CATEGORIES.market, name: "Mercado" }, { id: CATEGORIES.restaurants, name: "Restaurantes" }, { id: CATEGORIES.technology, name: "Tecnología" },

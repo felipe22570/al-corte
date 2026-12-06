@@ -7,9 +7,9 @@ import { assistantToolDefinitions, runAssistantTool } from "../tools";
 const session = () => createToolSession(memoryDataSource(assistantSnapshot()), ASSISTANT_TODAY);
 
 describe("definiciones de las herramientas", () => {
-  it("son Consultar (estricta) y Simular, con esquemas cerrados", () => {
+  it("son Consultar (estricta), Simular y Graficar, con esquemas cerrados", () => {
     const tools = assistantToolDefinitions();
-    expect(tools.map((tool) => [tool.name, tool.strict ?? false])).toEqual([["consultar", true], ["simular", false]]);
+    expect(tools.map((tool) => [tool.name, tool.strict ?? false])).toEqual([["consultar", true], ["simular", false], ["graficar", false]]);
     const closed = (schema: unknown): boolean => {
       if (!schema || typeof schema !== "object") return true;
       const node = schema as Record<string, unknown>;
@@ -19,6 +19,7 @@ describe("definiciones de las herramientas", () => {
     for (const tool of tools) expect(closed(tool.input_schema), tool.name).toBe(true);
     expect(tools[0]!.input_schema.required).toEqual(["dataset"]);
     expect(tools[1]!.input_schema.required).toEqual(["scenarios", "assumptions"]);
+    expect(tools[2]!.input_schema.required).toEqual(["title", "layers"]);
   });
 
   it("caben en los límites de la API para esquemas estrictos: 24 opcionales y 16 uniones", () => {
@@ -44,6 +45,8 @@ describe("ejecución de una herramienta", () => {
     expect(await runAssistantTool(session(), "consultar", { dataset: "cards", filters: { cardIds: ["nada"] } }))
       .toEqual({ isError: true, content: { code: "unknown_id", message: "No existe la tarjeta nada. Consulta cards para ver las tarjetas." } });
     expect((await runAssistantTool(session(), "simular", { scenarios: [{ name: "Nada", facts: [] }], assumptions: [] })).isError).toBe(false);
+    const chart = await runAssistantTool(session(), "graficar", { title: "Nada", layers: [{ mark: "bar", source: { resultId: "r9", path: "rows" }, encoding: { x: { field: "a" }, y: { field: "b" } } }] });
+    expect(chart).toMatchObject({ isError: true, content: { code: "unknown_id" } });
     expect(await runAssistantTool(session(), "borrar", {})).toEqual({ isError: true, content: { code: "invalid_filter", message: "La herramienta borrar no existe." } });
   });
 

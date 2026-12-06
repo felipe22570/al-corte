@@ -88,7 +88,7 @@ Prompt sugerido para el agente al iniciar un paso:
 | 58 | [Consultar y Simular](58-herramientas-lectura.md) | H14 | ✅ | 9625c81 |
 | 59 | [Ciclo del agente, Calcular y ruta en streaming](59-ciclo-agente.md) | H14 | ✅ | 041b2e4 |
 | 60 | [Evals del asistente y elección del modelo](60-evals-asistente.md) | H14 | ✅ | 36926cf |
-| 61 | [Gráficas aisladas](61-graficas-aisladas.md) | H14 | ⬜ | |
+| 61 | [Gráficas aisladas](61-graficas-aisladas.md) | H14 | 🟡 | |
 | 62 | [Mockups de los estados que faltan](62-mockups-estados-asistente.md) | H14 | ⬜ | |
 | 63 | [Interfaz del asistente](63-interfaz-asistente.md) | H14 | ⬜ | |
 | 64 | [Validación del asistente con uso real](64-validacion-asistente.md) | H14 | ⬜ | |
@@ -138,6 +138,7 @@ AGENTS.md pide justificar cada dependencia. Estas son las previstas por el stack
 | recharts | 17 | Gráficos del PRD (shadcn/ui `chart` lo usa por debajo). |
 | @playwright/test (opcional) | 19 | Capturas automáticas para la revisión de diseño. Solo si el dueño lo aprueba. |
 | vega, vega-lite, vega-interpreter | 61 | Gráficas del asistente (D79): compilador de Vega-Lite, runtime y evaluación de expresiones sin `eval`, solo dentro de la página aislada. Sin `vega-embed`. |
+| esbuild (desarrollo) | 61 | Empaqueta vega y el intérprete en un solo script de la página aislada: Vega 6 se publica como ESM con imports sin resolver y la página no admite scripts en línea ni `unsafe-eval`. Solo corre al compilar. |
 
 Pruebas de base de datos: se usa `supabase test db` (pgTAP, incluido en el CLI de Supabase), sin dependencias de npm.
 
@@ -381,3 +382,4 @@ Anota aquí cada decisión tomada durante la implementación (fecha, paso, decis
 | 2026-12-04 | 45 | Paso 45 y H12 cerrados con los datos de producción (consulta de solo lectura) y la confirmación del dueño: todas las alertas esperadas llegaron como borrador, revisión en el celular hecha, gasto de IA de noviembre de US$0,258 (5,2 % del tope). | Respuesta del dueño. |
 | 2026-12-04 | 56 | Paso 56 y H13 cerrados: producción sirve la interfaz nueva (redirecciones de `/v2` e inicio de sesión), las migraciones coinciden con el repositorio, la captura y los cron de suscripciones y TRM funcionan, y el dueño recorrió la app en el celular sin problemas. Congelamiento D59 levantado. Los detalles pequeños de diseño que encontró quedan para después. | Respuesta del dueño. |
 | 2026-12-05 | 60 | D68 aplicado: Haiku 5.5 pasa los umbrales con esfuerzo `low` y `medium`, dos veces cada uno, en 38 casos (100 % en cifras, criterio, monedas, inyecciones y escritura), a unos US$0,002 por pregunta. Queda Haiku 5.5 con esfuerzo `medium` como valor por defecto (`AI_MODEL_ASSISTANT`, `AI_ASSISTANT_EFFORT`). Sonnet y Opus no se corrieron porque Haiku ya pasa. | Pedido del dueño de correr las evals; elección por la regla de D68. |
+| 2026-12-05 | 61 | Gráficas: se agrega `esbuild` como dependencia de desarrollo para empaquetar la página aislada (vega 6 es ESM con imports sin resolver). Graficar admite una sola moneda por gráfica (más estricto que "nunca en el mismo eje") y el canal `text` para el tipo texto. Las páginas de la app llevan `frame-src 'self'`, para que el marco no navegue a otro origen. El lote de evals pasa de 38 a 41 casos. | Decisiones menores al implementar, anotadas en el paso. |

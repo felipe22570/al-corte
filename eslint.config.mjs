@@ -20,6 +20,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "coverage/**",
     "next-env.d.ts",
+    // Bundle of the chart page, built by scripts/build-chart-frame.mjs (step 61).
+    "public/assistant-chart/frame.js",
   ]),
 ]);
 

@@ -67,10 +67,11 @@ function figure(result: ScenarioResult, item: Expectation): string {
 }
 
 describe("respuestas esperadas del asistente sobre la cuenta ficticia", () => {
-  it("usan la misma fecha de hoy que la cuenta y tienen entre 30 y 40 casos", () => {
+  // Step 60 asked for 30 to 40 cases; step 61 adds the three of the charts.
+  it("usan la misma fecha de hoy que la cuenta y tienen entre 30 y 45 casos", () => {
     expect(fixtures.today).toBe(ASSISTANT_TODAY);
     expect(fixtures.cases.length).toBeGreaterThanOrEqual(30);
-    expect(fixtures.cases.length).toBeLessThanOrEqual(40);
+    expect(fixtures.cases.length).toBeLessThanOrEqual(45);
   });
 
   for (const testCase of fixtures.cases) {
