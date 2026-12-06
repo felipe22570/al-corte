@@ -10,10 +10,11 @@ export const DEFAULT_MONTHLY_BUDGET_USD = "5";
 /** D69: the assistant's own monthly budget. */
 export const DEFAULT_ASSISTANT_BUDGET_USD = "10";
 /**
- * D68, step 60: the cheapest model that passed the evals (twice, with low and medium effort). Medium costs the same and
- * varied less. `AI_MODEL_ASSISTANT` and `AI_ASSISTANT_EFFORT` override them.
+ * D68: Haiku passed in step 60, but with the chart cases of step 61 it missed the thresholds in 2 of 5 runs (one case
+ * each). Sonnet with medium effort passed with the corrected check, at about US$0,03 per question; the owner chose it
+ * (2026-12-05). `AI_MODEL_ASSISTANT` and `AI_ASSISTANT_EFFORT` override them.
  */
-export const DEFAULT_ASSISTANT_MODEL = "claude-haiku-5-5";
+export const DEFAULT_ASSISTANT_MODEL = "claude-sonnet-5-5";
 export const DEFAULT_ASSISTANT_EFFORT = "medium";
 const EFFORTS = ["low", "medium", "high"] as const;
 

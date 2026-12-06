@@ -106,6 +106,7 @@ pnpm build && pnpm start
   - Las dos primeras corridas fallaron en "Compra en dólares con cuotas por defecto". Las respuestas eran correctas, pero la revisión exigía el texto literal "36 cuotas" y el modelo escribía "que son 36". Desde ahora se aceptan esas formas; la cifra en dólares se sigue exigiendo exacta. Es probable que la falla de Haiku en ese caso (corrida 2 de arriba) fuera lo mismo.
   - Con la revisión corregida: Sonnet pasa (100 % en todo, US$0,028 por pregunta y máximo US$0,12, latencia p50 5,6 s y p90 9,3 s). Haiku pasa una corrida y en la otra falla "Pago de marzo" sin cifras, aunque aislado responde bien 4 de 4.
   - Gasto: unos US$4,10, sobre todo en Sonnet.
+  - El dueño eligió Sonnet 5.5 con `medium` como modelo por defecto del asistente (`DEFAULT_ASSISTANT_MODEL`). Haiku sigue disponible con `AI_MODEL_ASSISTANT`.
 - 2026-12-05 — Verificación en el navegador:
   - Con `pnpm build && pnpm start`: cero mensajes de consola y ninguna violación de la política. Ninguna petición de red después de cargar (la lista no cambia en 4 s). El marco solo pide `index.html`, `frame.css` y `frame.js`.
   - Abriendo la página sola (origen `null`): `document.cookie` y `localStorage` dan `SecurityError`, `fetch` e imágenes externas quedan bloqueados por la política y no hay `vega` en `window`.
