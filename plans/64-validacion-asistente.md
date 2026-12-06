@@ -44,3 +44,8 @@ Comprobar en producción, con las preguntas reales del dueño, que el asistente 
   - Un turno se reconstruye por la pausa entre llamadas (más de 15 s); `ai_usage` no guarda un id de turno.
   - Probada en local con las dos preguntas del paso 63: 2 turnos, 6 llamadas y US$0,062 por turno en promedio (máximo US$0,079), con latencia p50 de 7,9 s y p90 de 10,6 s.
   - Con datos reales el costo por pregunta duplica el de las evals (US$0,028). Con el tope de US$10 alcanza para unas 160 preguntas al mes.
+- 2026-12-05 — Push de `main` hasta `daad154`; Vercel confirma el despliegue en el estado del commit. Comprobado en producción sin sesión:
+  - `/api/assistant` responde 403 sin origen y desde otro origen, y 401 desde el mismo origen sin sesión.
+  - La página de gráficas trae su política completa y las páginas de la app traen `frame-src 'self'`.
+  - `/diseno` redirige al inicio de sesión.
+  - Falta lo que necesita la sesión del dueño: uso real, revisión en el celular, lector de pantalla, red de la página de gráficas con una gráfica abierta y logs de Vercel.
