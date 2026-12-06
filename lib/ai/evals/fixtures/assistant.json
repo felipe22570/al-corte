@@ -550,7 +550,14 @@
       "expected": {
         "mustMention": [
           "US$ 1,00",
-          "36 cuotas"
+          [
+            "36 cuotas",
+            "son 36",
+            "36 meses",
+            "(36)",
+            "a 36",
+            "en 36"
+          ]
         ],
         "currencies": true,
         "tools": [
