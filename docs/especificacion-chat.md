@@ -183,7 +183,7 @@ En `docs/mockups/chat/` (abrir `index.html`): panel flotante con sugerencias, re
 Planificado el 30 de noviembre de 2026 como H14 (pasos 57 a 64 de `plans/`, decisiones D67–D87). Donde este documento y los planes difieran, mandan los planes y el PRD.
 
 - [x] Validar los mockups y exportarlos a `docs/mockups/chat/`.
-- [ ] Dibujar los estados que faltan: cargando, error, tope de gasto alcanzado, "Cómo lo calculé" y gráfica ampliada (paso 62).
+- [x] Dibujar los estados que faltan: cargando, error, tope de gasto alcanzado, "Cómo lo calculé" y gráfica ampliada (paso 62).
 - [x] Definir el contrato exacto de Consultar, Simular y Calcular (paso 58, D76).
 - [x] Decidir el horizonte máximo de una simulación y los parámetros opcionales (D70, D72, D74, D75).
 - [x] Verificar en la documentación de la API de Claude la ejecución de código: `code_execution_20260521`, sin encabezado beta, sin acceso a red, 1.550 horas gratis al mes y luego US$0,05 por hora; datos del contenedor hasta 30 días, sin retención cero.
