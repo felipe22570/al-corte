@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CHART_TOKENS, type ChartPalette, type ChartPayload, type ChartRenderMessage } from "@/lib/assistant/chart-safety";
 import { Button } from "../button";
+import { Chip } from "../chip";
 import { DataTable } from "../data-table";
 import { Dialog } from "../dialog";
 
@@ -130,7 +131,7 @@ export function AssistantChart({ chart, height = 180 }: { chart: ChartPayload; h
   const [showData, setShowData] = useState(false);
   return <figure className="m-0 flex min-w-0 flex-col gap-2.5 rounded-block bg-surface p-3.5">
     <figcaption className="flex items-baseline justify-between gap-2 text-support text-text-2">
-      <span className="min-w-0">{chart.title}</span>
+      <span className="min-w-0">{chart.title}{chart.estimated && <Chip variant="estimated" className="ml-1.5">Estimado</Chip>}</span>
       <span className="flex shrink-0 items-baseline gap-3">
         <Button variant="link" aria-expanded={showData} onClick={() => setShowData((value) => !value)}>{showData ? "Ocultar datos" : "Ver datos"}</Button>
         <Dialog title={chart.title} className="md:max-w-form" trigger={<Button variant="link">Ampliar</Button>}>

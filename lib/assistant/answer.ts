@@ -1,6 +1,5 @@
-import "server-only";
-
-import { FOLLOW_UP_HEADING } from "@/lib/ai/assistant/prompt";
+/** Heading of the follow-up questions at the end of an answer; the server takes them out of the text. The panel shares it. */
+export const FOLLOW_UP_HEADING = "Preguntas sugeridas:";
 
 /**
  * D82: the answer only keeps bold and lists. Links keep their text, images, HTML and code go away, and other Markdown

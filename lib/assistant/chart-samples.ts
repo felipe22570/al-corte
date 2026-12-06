@@ -4,6 +4,7 @@ import Decimal from "decimal.js";
 import type { AssistantAccount } from "./account";
 import { chart } from "./chart";
 import type { ChartPayload } from "./chart-safety";
+import type { Conversation } from "./conversation";
 import { money, monthField } from "./present";
 import type { ToolSession } from "./session";
 
@@ -40,4 +41,27 @@ export async function gallerySampleCharts(): Promise<ChartPayload[]> {
     ],
   });
   return [session.charts.get(bars.chartId)!, session.charts.get(lines.chartId)!];
+}
+
+/** A conversation with fictitious data for the gallery: an answer with its chart, tags and follow-ups, and a failure. */
+export async function gallerySampleConversation(): Promise<Conversation> {
+  const [bars] = await gallerySampleCharts();
+  return {
+    nextId: 3,
+    turns: [
+      {
+        id: 1, question: "¿Cuánto he gastado en restaurantes este año?", status: "done", activity: null, draft: "",
+        answer: {
+          text: "Llevas **$1.840.900** en restaurantes en 2026, por mes de compra. Tu mes más alto fue septiembre, con $212.300.\n\n- Promedio: unos $167.000 al mes\n- Diciembre: $180.000 Estimado",
+          followUps: ["¿Y en mercado?", "Grafícalo por tarjeta"], unverified: ["$167.000"],
+        },
+        consulted: ["Movimientos por fecha de compra", "Categoría Restaurantes"], assumptions: ["Diciembre con el gasto de los últimos meses."],
+        engineAssumptions: [], method: { simulations: [], code: [{ input: "print(sum([142000, 118500]))", output: "260500" }] }, charts: [bars!], failure: null,
+      },
+      {
+        id: 2, question: "¿Cuánto pago en marzo con la Visa?", status: "failed", activity: null, draft: "", answer: null,
+        consulted: [], assumptions: [], engineAssumptions: [], method: { simulations: [], code: [] }, charts: [], failure: "api_error",
+      },
+    ],
+  };
 }

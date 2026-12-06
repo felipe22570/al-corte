@@ -87,6 +87,8 @@ export type ChartPayload = {
   data: Record<string, ChartRow[]>;
   table: { columns: Array<{ key: string; label: string; numeric: boolean }>; rows: Array<Record<string, string>> };
   currency: "COP" | "USD" | null;
+  /** Some rows are estimated: the caption carries the "Estimado" tag (the marks are dashed or lighter). */
+  estimated: boolean;
 };
 
 /** Message from the app to the chart page. */

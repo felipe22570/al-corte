@@ -259,6 +259,7 @@ Vienen de lo que la app hace hoy; el rediseño no las cambia, salvo el estado de
 - **Secundario:** borde `strong-border`, fondo transparente.
 - **Enlace de acción:** color `primary`, subrayado. Destructivo: color `danger`.
 - **Selector de opciones** (2 a 3 opciones): fondo `ground`, opción activa `track`.
+- **De icono:** "Enviar" del asistente es un botón de icono con borde `strong-border` y la flecha en `primary` (D81). No es la acción principal de la pantalla, aunque envíe.
 
 ## Estructura
 
@@ -266,7 +267,7 @@ Vienen de lo que la app hace hoy; el rediseño no las cambia, salvo el estado de
 - **Celular:** navegación inferior (Inicio, Tarjetas, botón central de nuevo gasto, Movimientos, Más). Pantallas de detalle con "‹ volver" arriba.
 - **Columnas:** rejillas `repeat(auto-fit, minmax(340px, 1fr))`, que pasan a una columna en pantallas angostas. Tablas anchas con scroll horizontal propio.
 - **Formularios largos** (tarjeta, nuevo gasto, registrar pago, conciliar) son páginas, con la acción principal fija abajo en celular; **formularios cortos** (suscripción, categoría, cambiar cuotas) son diálogos, con lo poco frecuente en "Más opciones". En celular, un diálogo ocupa la pantalla completa.
-- El contenedor de la app debe admitir más adelante un panel lateral derecho para el chat.
+- **Asistente (D81):** botón flotante abajo a la derecha, en `surface-raised` con borde `strong-border` y el icono en `primary`, sin sombra; en el celular va encima de la navegación inferior y se oculta cuando un formulario largo tiene su acción fija abajo. En escritorio abre un panel flotante de 420 px, no modal, con borde `strong-border` y sin sombra; en el celular, el chat ocupa la pantalla completa. El contenido deja espacio al final para que el botón no tape la última fila. La conversación sigue al navegar y se pierde al recargar (D84).
 
 ## Componentes
 
@@ -278,6 +279,7 @@ Inventario en `components/`:
 - **Etiquetas:** `Chip` con variantes pagado, por pagar, atención, problema, estimado (punteado) y neutra.
 - **Formulario:** `Field`, `Input`, `Select`, `Stepper`, `Segmented`, `Switch`, `Checkbox`, `AmountInput`, `InfoTip` (ayuda a demanda).
 - **Específicos:** `PaymentOption`, `PrepaymentTable`, `DraftCard`, `ReconcileTable`, `ImportReview`.
+- **Asistente** (`components/assistant/`): `Assistant` (botón, panel o pantalla completa y conexión), `AssistantPanel` (encabezado con "Nueva" y cerrar, turnos y caja de texto), `AssistantTurn` (la herramienta en curso, la respuesta, "Consulté", "Supuse", "Cómo lo calculé" a demanda, preguntas sugeridas y avisos de falla), `AnswerText` (solo párrafos, listas y negrita; montos en tabulares; "Estimado" como etiqueta punteada y "Sin verificar" como etiqueta neutra con su explicación a demanda) y `AssistantChart` (gráfica aislada con "Ver datos" y "Ampliar").
 
 Iconos de Lucide a 20 px, solo donde aclaran una acción. Sin emojis.
 

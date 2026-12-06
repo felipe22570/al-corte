@@ -127,8 +127,9 @@ describe("ciclo del asistente", () => {
     const replies = blocks(bodies[1]!.messages.at(-1)!.content);
     expect(replies.map((reply) => reply.tool_use_id)).toEqual(["a", "b"]);
     expect(events).toContainEqual({ type: "consulted", items: ["Tarjetas y cupo", "Simulación: Compra"] });
-    const assumptions = events.find((event) => event.type === "assumptions") as { items: string[] };
-    expect(assumptions.items).toEqual(expect.arrayContaining(["Sin hechos", "Pagas el mínimo de cada extracto el día límite."]));
+    const assumptions = events.find((event) => event.type === "assumptions") as { items: string[]; engine: string[] };
+    expect(assumptions.items).toEqual(["Sin hechos"]);
+    expect(assumptions.engine).toEqual(expect.arrayContaining(["Pagas el mínimo de cada extracto el día límite."]));
     expect(events).toContainEqual({ type: "method", simulations: [{ name: "Compra", facts: [] }], code: [] });
   });
 

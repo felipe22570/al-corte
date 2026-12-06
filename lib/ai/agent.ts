@@ -44,7 +44,8 @@ export type AgentEvent =
   | { type: "status"; label: string }
   | { type: "text"; delta: string }
   | { type: "consulted"; items: string[] }
-  | { type: "assumptions"; items: string[] }
+  /** "Supuse" (D78): what the model chose, and apart the engine's own assumptions for "Cómo lo calculé". */
+  | { type: "assumptions"; items: string[]; engine: string[] }
   | { type: "method"; simulations: Array<{ name: string; facts: unknown[] }>; code: Array<{ input: string; output: string }> }
   | { type: "answer"; text: string; followUps: string[]; unverified: string[] }
   /** A chart of Graficar (D79): compiled specification, rows and table, drawn in the sandboxed page. */
@@ -171,6 +172,7 @@ export async function runAgentTurn(conversation: ConversationTurn[], ctx: AgentC
   const errors = new Map<string, number>();
   const consulted: string[] = [];
   const assumptions: string[] = [];
+  const engineAssumptions: string[] = [];
   const simulations: Array<{ name: string; facts: unknown[] }> = [];
   const code: Array<{ input: string; output: string }> = [];
   const results: unknown[] = [];
@@ -268,7 +270,8 @@ export async function runAgentTurn(conversation: ConversationTurn[], ctx: AgentC
           // The facts the model chose (and declared) are known figures too: the date of a hypothetical purchase.
           results.push(input.scenarios);
           const content = outcome.content as { modelAssumptions?: string[]; engineAssumptions?: string[] };
-          assumptions.push(...content.modelAssumptions ?? [], ...content.engineAssumptions ?? []);
+          assumptions.push(...content.modelAssumptions ?? []);
+          engineAssumptions.push(...content.engineAssumptions ?? []);
           simulations.push(...((input.scenarios as Array<{ name: string; facts: unknown[] }> | undefined) ?? []));
         }
       }
@@ -286,7 +289,7 @@ export async function runAgentTurn(conversation: ConversationTurn[], ctx: AgentC
   const { body, followUps } = splitFollowUps(answer.join("\n\n"));
   const text = sanitizeAnswer(body);
   emit({ type: "consulted", items: [...new Set(consulted)] });
-  emit({ type: "assumptions", items: [...new Set(assumptions)] });
+  emit({ type: "assumptions", items: [...new Set(assumptions)], engine: [...new Set(engineAssumptions)] });
   emit({ type: "method", simulations, code });
   // D77: figures come from a result, the code output or the owner's own words (the amounts of a hypothetical purchase).
   const said = [ctx.tools.today, ...conversation.filter((turn) => turn.role === "user").map((turn) => turn.content)];

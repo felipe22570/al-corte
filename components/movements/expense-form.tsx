@@ -456,7 +456,7 @@ export function ExpenseForm({ userId, cards, categories, today, latestRate, exis
         {draftNotice !== "unavailable" && <Button variant="link" onClick={discardFormDraft}>{edit || captured ? "Deshacer cambios" : "Descartar borrador"}</Button>}
       </span>}
 
-      <div className="flex flex-col gap-3 max-md:sticky max-md:bottom-21 max-md:z-20 max-md:-mx-4 max-md:-mb-4 max-md:mt-3 max-md:rounded-b-panel max-md:border-t max-md:border-line max-md:bg-surface max-md:p-4">
+      <div data-form-actions="" className="flex flex-col gap-3 max-md:sticky max-md:bottom-21 max-md:z-20 max-md:-mx-4 max-md:-mb-4 max-md:mt-3 max-md:rounded-b-panel max-md:border-t max-md:border-line max-md:bg-surface max-md:p-4">
         {summary && <span className="md:hidden"><ExpenseSummaryLine data={summary} today={today} /></span>}
         <span className="flex flex-wrap items-center gap-4">
           <Button type="submit" variant="primary" disabled={isSubmitting || !!previewError} className="max-md:flex-1">{isSubmitting ? "Guardando…" : captured ? "Confirmar" : "Guardar"}</Button>

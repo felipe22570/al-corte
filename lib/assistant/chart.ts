@@ -398,8 +398,9 @@ function layerSpec(resolved: Resolved, index: number, input: ChartInput, kinds: 
   if (layer.encoding.text) encoding.text = { field: "text_label", type: "nominal" };
   if (resolved.rows.some((row) => row.estimated)) {
     const dashed = layer.mark === "line" || layer.mark === "rule";
+    // No legend: the caption carries the "Estimado" tag, which fits a narrow panel.
     encoding[dashed ? "strokeDash" : "opacity"] = {
-      field: "est", type: "nominal", title: null,
+      field: "est", type: "nominal", title: null, legend: null,
       scale: { domain: ["Registrado", "Estimado"], range: dashed ? [[1, 0], [4, 3]] : [1, 0.45] },
     };
   }
@@ -507,7 +508,7 @@ export async function chart(session: ToolSession, rawInput: unknown) {
 
   const id = `c${session.charts.size + 1}`;
   const payload: ChartPayload = {
-    id, title: input.title, spec: compiled, currency,
+    id, title: input.title, spec: compiled, currency, estimated: layers.some((resolved) => resolved.rows.some((row) => row.estimated)),
     data: Object.fromEntries(layers.map((resolved, index) => [`layer${index}`, dataRows(resolved, input, ordering, oneYear)])),
     table: { columns: columns.list, rows: layers.flatMap((resolved, index) => resolved.rows.map((row) => columns.cell(index, row))) },
   };

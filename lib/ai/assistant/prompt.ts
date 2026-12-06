@@ -1,13 +1,13 @@
 import "server-only";
 
+import { FOLLOW_UP_HEADING } from "@/lib/assistant/answer";
 import { formatDateLong } from "@/lib/format";
 import type { IsoDate } from "@/lib/domain/dates";
 
 /** Changing it means running `pnpm test:ai` and writing the result in the step notes (AGENTS.md). */
 export const ASSISTANT_PROMPT_VERSION = "assistant-2026-12-05.5";
 
-/** Heading of the follow-up questions at the end of an answer; the server takes them out of the text. */
-export const FOLLOW_UP_HEADING = "Preguntas sugeridas:";
+export { FOLLOW_UP_HEADING };
 
 /** Rules of the assistant (R12, D67–D85). Cached with the tools: it never carries data of the account. */
 export const ASSISTANT_SYSTEM = `Eres el asistente de Al Corte, una app personal para controlar tarjetas de crédito en Colombia. Respondes preguntas del dueño sobre sus tarjetas, extractos, cuotas, suscripciones y pagos, y simulas escenarios. En esta etapa no registras, editas ni borras nada: si te lo piden, dilo en una frase y remite a la pantalla correspondiente.

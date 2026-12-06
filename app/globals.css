@@ -283,4 +283,9 @@
   html {
     scroll-padding-bottom: calc(11rem + env(safe-area-inset-bottom));
   }
+
+  /* El botón del asistente no tapa la acción principal fija de un formulario largo (D81, paso 63). */
+  body:has([data-form-actions]) [data-assistant-button] {
+    display: none;
+  }
 }
