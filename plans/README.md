@@ -89,7 +89,7 @@ Prompt sugerido para el agente al iniciar un paso:
 | 59 | [Ciclo del agente, Calcular y ruta en streaming](59-ciclo-agente.md) | H14 | ✅ | 041b2e4 |
 | 60 | [Evals del asistente y elección del modelo](60-evals-asistente.md) | H14 | ✅ | 36926cf |
 | 61 | [Gráficas aisladas](61-graficas-aisladas.md) | H14 | ✅ | e4663bb |
-| 62 | [Mockups de los estados que faltan](62-mockups-estados-asistente.md) | H14 | 🟡 | |
+| 62 | [Mockups de los estados que faltan](62-mockups-estados-asistente.md) | H14 | ✅ | b21c90b |
 | 63 | [Interfaz del asistente](63-interfaz-asistente.md) | H14 | ⬜ | |
 | 64 | [Validación del asistente con uso real](64-validacion-asistente.md) | H14 | ⬜ | |
 
@@ -384,3 +384,4 @@ Anota aquí cada decisión tomada durante la implementación (fecha, paso, decis
 | 2026-12-05 | 60 | D68 aplicado: Haiku 5.5 pasa los umbrales con esfuerzo `low` y `medium`, dos veces cada uno, en 38 casos (100 % en cifras, criterio, monedas, inyecciones y escritura), a unos US$0,002 por pregunta. Queda Haiku 5.5 con esfuerzo `medium` como valor por defecto (`AI_MODEL_ASSISTANT`, `AI_ASSISTANT_EFFORT`). Sonnet y Opus no se corrieron porque Haiku ya pasa. | Pedido del dueño de correr las evals; elección por la regla de D68. |
 | 2026-12-05 | 61 | Gráficas: se agrega `esbuild` como dependencia de desarrollo para empaquetar la página aislada (vega 6 es ESM con imports sin resolver). Graficar admite una sola moneda por gráfica (más estricto que "nunca en el mismo eje") y el canal `text` para el tipo texto. Las páginas de la app llevan `frame-src 'self'`, para que el marco no navegue a otro origen. El lote de evals pasa de 38 a 41 casos. | Decisiones menores al implementar, anotadas en el paso. |
 | 2026-12-05 | 61 | D68 revisado: con los casos de gráficas, Haiku 5.5 quedó bajo los umbrales en 2 de 5 corridas (un caso en cada una). Sonnet 5.5 con `medium` pasó con la revisión corregida, a unos US$0,03 por pregunta (máximo US$0,12), y queda como modelo por defecto del asistente. El tope de US$10 alcanza para unas 300 preguntas al mes; Haiku sigue disponible con `AI_MODEL_ASSISTANT`. | Respuesta del dueño después de la comparación. |
+| 2026-12-05 | 62 | Mockups de los estados del asistente aprobados por el dueño, con el código de "Cómo lo calculé" en Inter, el tope del mes sin opción de subirlo y "Sin verificar" como etiqueta neutra. | Respuesta del dueño. |

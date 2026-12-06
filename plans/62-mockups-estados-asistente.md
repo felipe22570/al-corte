@@ -1,10 +1,10 @@
 # Paso 62 — Mockups de los estados que faltan
 
 - **Hito PRD:** H14 (parte 6 de 8)
-- **Estado:** 🟡 En progreso
+- **Estado:** ✅ Terminado
 - **Inicio:** 2026-12-05
-- **Fin:**
-- **Commit:**
+- **Fin:** 2026-12-05
+- **Commit:** b21c90b
 - **Depende de:** ninguno (sin código de producto; puede hacerse en paralelo, antes del 63)
 - **Decisiones aplicables (decididas, ver README):** D77, D78, D80–D82, D84
 
@@ -25,7 +25,7 @@ En `docs/mockups/chat/`, con datos ficticios y el sistema de `DESIGN.md`:
 
 ## Verificación
 
-- [ ] Revisión y aprobación del dueño.
+- [x] Revisión y aprobación del dueño.
 - [x] Ningún color, radio ni estilo de texto fuera de `app/globals.css`; sin sombras.
 
 ## Criterios de terminado
@@ -54,4 +54,4 @@ En `docs/mockups/chat/`, con datos ficticios y el sistema de `DESIGN.md`:
   - El código de "Cómo lo calculé" va en Inter, porque la app no tiene fuente monoespaciada.
   - El tope del mes no ofrece subirlo: el tope vive en una variable de entorno (D69), no en Ajustes.
   - "Sin verificar" es una etiqueta neutra (`track`) con un icono de información, distinta de la etiqueta punteada de "Estimado".
-- Pendiente: revisión y aprobación del dueño.
+- 2026-12-05 — El dueño aprueba los mockups ("me parecen bien por el momento"), incluidas las tres decisiones menores.
