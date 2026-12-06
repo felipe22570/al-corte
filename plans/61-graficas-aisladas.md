@@ -1,10 +1,10 @@
 # Paso 61 — Gráficas aisladas
 
 - **Hito PRD:** H14 (parte 5 de 8)
-- **Estado:** 🟡 En progreso
+- **Estado:** ✅ Terminado
 - **Inicio:** 2026-12-05
-- **Fin:**
-- **Commit:**
+- **Fin:** 2026-12-05
+- **Commit:** e4663bb
 - **Depende de:** 59 (puede avanzar en paralelo con el 60)
 - **Decisiones aplicables (decididas, ver README):** D79, D80
 

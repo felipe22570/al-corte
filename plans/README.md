@@ -88,7 +88,7 @@ Prompt sugerido para el agente al iniciar un paso:
 | 58 | [Consultar y Simular](58-herramientas-lectura.md) | H14 | ✅ | 9625c81 |
 | 59 | [Ciclo del agente, Calcular y ruta en streaming](59-ciclo-agente.md) | H14 | ✅ | 041b2e4 |
 | 60 | [Evals del asistente y elección del modelo](60-evals-asistente.md) | H14 | ✅ | 36926cf |
-| 61 | [Gráficas aisladas](61-graficas-aisladas.md) | H14 | 🟡 | |
+| 61 | [Gráficas aisladas](61-graficas-aisladas.md) | H14 | ✅ | e4663bb |
 | 62 | [Mockups de los estados que faltan](62-mockups-estados-asistente.md) | H14 | ⬜ | |
 | 63 | [Interfaz del asistente](63-interfaz-asistente.md) | H14 | ⬜ | |
 | 64 | [Validación del asistente con uso real](64-validacion-asistente.md) | H14 | ⬜ | |
